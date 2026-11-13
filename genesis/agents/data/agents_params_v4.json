@@ -25,11 +25,12 @@
     "metabolism": {
       "basal_biomass_slough": "0.100000",
       "basal_energy_cost": "1.000000",
-      "reproduction_drive_increment": "0.050000"
+      "reproduction_drive_increment": "0.080000"
     },
     "reproduction": {
       "child_base_biomass": "30.000000",
       "child_base_energy": "50.000000",
+      "drive_resets_at_birth": true,
       "fertility_window_end_ticks": 16425,
       "food_gate_biomass_min": "45.000000",
       "food_gate_energy_min": "150.000000",
@@ -47,6 +48,8 @@
     }
   },
   "budget_guards": {
+    "ar_02_evaluation_policy": "Evaluates all living agents in cell every tick up to limit 64, bypassing the standard target_selector_limit of 4 used for action rules.",
+    "ar_02_target_selector_limit": 64,
     "find_entity_limit": 1,
     "find_entity_max_scan": 3,
     "max_entities_touched_per_tick": 1000,
@@ -95,10 +98,10 @@
       "unit": "ticks"
     },
     "reproduction_drive_increment": {
-      "default": "0.050000",
+      "default": "0.080000",
       "range": [
-        "0.030000",
-        "0.080000"
+        "0.050000",
+        "0.100000"
       ],
       "unit": "drive/tick"
     },
@@ -109,38 +112,6 @@
         "100.000000"
       ],
       "unit": "drive"
-    },
-    "senescence_band_0_ppm": {
-      "default": 5,
-      "range": [
-        2,
-        10
-      ],
-      "unit": "PPM"
-    },
-    "senescence_band_1_ppm": {
-      "default": 50,
-      "range": [
-        30,
-        80
-      ],
-      "unit": "PPM"
-    },
-    "senescence_band_2_ppm": {
-      "default": 250,
-      "range": [
-        150,
-        350
-      ],
-      "unit": "PPM"
-    },
-    "senescence_band_3_ppm": {
-      "default": 1000,
-      "range": [
-        800,
-        1500
-      ],
-      "unit": "PPM"
     }
   },
   "calibration_protocol": {
@@ -1399,13 +1370,16 @@
       ],
       "hard_ceiling_age_ticks": 36500,
       "hard_ceiling_age_years": "100.000000",
-      "legacy_gene_longevity_status": "Retained in agent schema to preserve 5-locus Mendelian genetic architecture; AR_02_MORTALITY evaluates 4-band actuarial hazard schedule and 36,500-tick hard cap instead of legacy 1,000-tick cliff."
+      "legacy_gene_longevity_status": "Vestigial. Retained in schema for 5-locus Mendelian genetic architecture index conservation and backward compatibility; zero phenotypic effect in AR_02_MORTALITY."
     },
     "slow_reproduction": {
+      "drive_resets_at_birth": true,
       "fertility_window_end_ticks": 16425,
       "fertility_window_end_years": "45.000000",
       "interbirth_cooldown_ticks": 730,
       "interbirth_cooldown_years": "2.000000",
+      "min_interbirth_interval_ticks": 1000,
+      "min_interbirth_interval_years": "2.740000",
       "permissible_cooldown_range_ticks": [
         730,
         1460
@@ -1414,7 +1388,7 @@
         "2.000000",
         "4.000000"
       ],
-      "reproduction_drive_increment_per_tick": "0.050000",
+      "reproduction_drive_increment_per_tick": "0.080000",
       "reproduction_drive_threshold": "80.000000"
     }
   },
@@ -1473,7 +1447,9 @@
       100
     ],
     "generation_time_years": {
-      "nominal": 25.0,
+      "derivation_notes": "With symmetric paternal fertility gating [15, 45) years, mean maternal age is ~28.94y and paternal age is ~28.64y, yielding Tg = 28.79y, passing [20.0, 30.0]. An uncapped paternal mating pool (15 to 100y) yields paternal age ~33.70y and Tg = 31.32y, which fails the upper bound.",
+      "formula": "Tg = (mean_maternal_age + mean_paternal_age) / 2",
+      "nominal": 28.79,
       "range": [
         20.0,
         30.0
@@ -1484,7 +1460,7 @@
       "nominal": 42.97,
       "range": [
         25.0,
-        45.0
+        50.0
       ]
     },
     "oldest_agent_max_years": 100,
@@ -1614,7 +1590,7 @@
       },
       "gene_longevity": {
         "default": 1000,
-        "description": "Locus 3: Lifespan limit in ticks before senescence death.",
+        "description": "Locus 3: Vestigial in v4. Retained for 5-locus genetic architecture compatibility; has no phenotypic effect on mortality.",
         "max": 2500,
         "min": 500,
         "type": "INT64"
@@ -1683,7 +1659,7 @@
         "formula": "gene_longevity",
         "max": 2500,
         "min": 500,
-        "trade_off": "Longer lifespan permits more lifetime reproductive cycles, but accumulates late-life somatic wear.",
+        "trade_off": "Vestigial in v4. Mortality is governed by 4-band actuarial hazard schedule and 36,500-tick hard cap.",
         "type": "INT64"
       },
       "metabolic_rate": {

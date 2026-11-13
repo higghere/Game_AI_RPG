@@ -1,0 +1,36 @@
+{
+  "total_deaths": 9904,
+  "causes_of_death": {
+    "starvation_energy": 0,
+    "starvation_hunger": 0,
+    "dehydration_thirst": 0,
+    "age_longevity": 0,
+    "other": 9904
+  },
+  "mean_age_at_death_ticks": 555.5850161550889,
+  "mean_age_at_death_years": 1.5221507291920242,
+  "min_age_at_death_ticks": 25,
+  "max_age_at_death_ticks": 1148,
+  "age_structure": {
+    "mean_share_under_15": 1.0,
+    "mean_share_60_plus": 0.0,
+    "mean_population_age_years": 1.0861985860845038
+  },
+  "reproduction": {
+    "total_females": 5060,
+    "total_female_births": 9964,
+    "mean_births_per_female_lifetime": 1.9691699604743083,
+    "interbirth_intervals_count": 6922,
+    "mean_interbirth_interval_ticks": 136.93065587980354,
+    "mean_interbirth_interval_years": 0.37515248186247546
+  },
+  "age_at_death_histogram_0_5y_bins": {
+    "0.0": 2390,
+    "0.5": 1255,
+    "1.0": 1291,
+    "1.5": 1213,
+    "2.0": 1014,
+    "2.5": 2725,
+    "3.0": 16
+  }
+}

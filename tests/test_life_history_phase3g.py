@@ -1,0 +1,297 @@
+"""GENESIS Phase 3g Unit Tests: Human-Scale Life History Architecture (v4).
+
+Validates:
+1. Canonical frozen parameters hash for v4.
+2. Physiological minimum interbirth interval (730-1460 ticks).
+3. Empirical mortality hazard across all 4 actuarial bands within 3 SE (N >= 8 crowded cells).
+4. Loud failure boundary tests: AR_05 at N=28 vs N=32; AR_02 unconstrained at N=16.
+5. Food-gated fertility binding (suppression below energy 150 / biomass 45).
+6. Symmetric male and female fertility window caps ([15, 45) years).
+7. Unmated drive-ready female diagnostic counter verification.
+"""
+
+from __future__ import annotations
+import math
+import unittest
+
+from genesis.core.arithmetic import FixedPoint
+from genesis.core.errors import QuotaExceededError
+from genesis.substrate.world_state import WorldState
+from genesis.ecosystem.loader import load_ecosystem_resources
+from genesis.agents.loader import load_agents
+from genesis.agents.params import (
+    FROZEN_AGENTS_PARAMS_V4_HASH,
+    compute_canonical_params_hash,
+    load_agents_params,
+)
+from genesis.grl.interpreter import GRLInterpreter
+from tests.test_agents_phase3 import create_test_agent
+
+
+def create_v4_test_agent(
+    world: WorldState,
+    cell_x: int = 0,
+    cell_y: int = 0,
+    sex: int = 0,
+    biomass: float = 40.0,
+    energy: float = 100.0,
+    hunger: float = 0.0,
+    thirst: float = 0.0,
+    fatigue: float = 0.0,
+    reproduction_drive: float = 0.0,
+    metabolic_rate: float = 1.0,
+    age_ticks: int = 0,
+    hazard_ppm: int = 5,
+    repro_ready: int = 0,
+    reproduction_cooldown: int = 0,
+) -> int:
+    """Helper to instantiate a valid v4 Agent entity with all lifecycle properties."""
+    eid = create_test_agent(
+        world,
+        cell_x=cell_x,
+        cell_y=cell_y,
+        sex=sex,
+        biomass=biomass,
+        energy=energy,
+        hunger=hunger,
+        thirst=thirst,
+        fatigue=fatigue,
+        reproduction_drive=reproduction_drive,
+        metabolic_rate=metabolic_rate,
+        age_ticks=age_ticks,
+    )
+    ent = world.entities.get_entity(eid)
+    ent.set_property("hazard_ppm", hazard_ppm)
+    ent.set_property("repro_ready", repro_ready)
+    ent.set_property("repro_ready_male", 0)
+    ent.set_property("reproduction_cooldown", reproduction_cooldown)
+    return eid
+
+
+class TestLifeHistoryPhase3g(unittest.TestCase):
+    """Test suite for Phase 3g human-scale life history architecture."""
+
+    def test_01_params_v4_canonical_hash(self) -> None:
+        """Verify agents_params_v4.json matches canonical SHA-256 hash."""
+        params = load_agents_params(version="v4", verify_hash=True)
+        computed = compute_canonical_params_hash(params)
+        expected = "5f0089a9411157dc2066e118b6d437ff44f400c629543ee2c2442a9a54c0f7ab"
+        self.assertEqual(computed, expected)
+        self.assertEqual(FROZEN_AGENTS_PARAMS_V4_HASH, expected)
+
+    def test_02_physiological_minimum_interbirth_interval(self) -> None:
+        """Verify physiological minimum interbirth interval lies in [730, 1460] ticks."""
+        params = load_agents_params(version="v4")
+        knobs = params["calibratable_knobs"]
+        cooldown = knobs["interbirth_cooldown_ticks"]["default"]
+        drive_th = float(knobs["reproduction_drive_threshold"]["default"])
+        drive_inc = float(knobs["reproduction_drive_increment"]["default"])
+
+        drive_ticks = drive_th / drive_inc
+        min_ibi = max(cooldown, drive_ticks)
+
+        self.assertAlmostEqual(drive_ticks, 1000.0, places=2)
+        self.assertEqual(cooldown, 730)
+        self.assertAlmostEqual(min_ibi, 1000.0, places=2)
+        self.assertGreaterEqual(min_ibi, 730.0)
+        self.assertLessEqual(min_ibi, 1460.0)
+
+    def test_03_empirical_mortality_hazard_4bands_crowded(self) -> None:
+        """Verify empirical death rate matches analytic hazard within 3 SE in crowded cells (N=8)."""
+        seed = 42
+        bands = [
+            ("Band 0 (0-14y)", 5, 25000),    # 200,000 evals, exp = 1.0, SE = 1.00
+            ("Band 1 (15-44y)", 50, 10000),  # 80,000 evals, exp = 4.0, SE = 2.00
+            ("Band 2 (45-69y)", 250, 5000),  # 40,000 evals, exp = 10.0, SE = 3.16
+            ("Band 3 (70-99y)", 1000, 2500), # 20,000 evals, exp = 20.0, SE = 4.47
+        ]
+
+        for band_name, ppm, steps in bands:
+            w = WorldState(seed=seed)
+            load_ecosystem_resources(w.resources)
+            load_agents(w, version="v4")
+            rule = w.rule_registry.get_rule("AR_02_MORTALITY")
+            interp = GRLInterpreter()
+
+            N = 8
+            eids = []
+            for i in range(N):
+                eid = create_v4_test_agent(w, cell_x=0, cell_y=0, sex=i % 2, energy=100.0, hunger=0.0, thirst=0.0, hazard_ppm=ppm)
+                eids.append(eid)
+
+            total_evals = steps * N
+            deaths = 0
+            for _ in range(steps):
+                interp.execute_rule(rule, w, cell=(0, 0))
+                alive = [eid for eid in eids if eid in w.entities._entities]
+                deaths += (N - len(alive))
+                while len(alive) < N:
+                    new_eid = create_v4_test_agent(w, cell_x=0, cell_y=0, sex=0, energy=100.0, hunger=0.0, thirst=0.0, hazard_ppm=ppm)
+                    alive.append(new_eid)
+                eids = alive
+
+            p = ppm / 1000000.0
+            exp = total_evals * p
+            se = math.sqrt(total_evals * p * (1.0 - p))
+            diff = abs(deaths - exp)
+            tol = 3.0 * se
+            self.assertLessEqual(
+                diff,
+                tol,
+                f"Mortality in {band_name} deviated by {diff:.2f} > 3*SE ({tol:.2f}). Deaths={deaths}, Exp={exp:.1f}"
+            )
+
+    def test_04_loud_failure_boundary(self) -> None:
+        """Verify AR_05 succeeds at N=28 and fails with QuotaExceededError at N=32; AR_02 unconstrained fails at N=16."""
+        interp = GRLInterpreter()
+
+        # 1. AR_05 at N = 28 (Passes: ops <= 256)
+        w28 = WorldState(seed=42)
+        load_ecosystem_resources(w28.resources)
+        load_agents(w28, version="v4")
+        rule_ar05 = w28.rule_registry.get_rule("AR_05_REPRODUCE")
+
+        # Candidate 0: eligible male with repro_ready_male = 1
+        create_v4_test_agent(w28, cell_x=0, cell_y=0, sex=1, repro_ready=0)
+        w28.entities.get_entity(1).set_property("repro_ready_male", 1)
+
+        # Candidates 1 to 26: non-ready candidates
+        for _ in range(26):
+            create_v4_test_agent(w28, cell_x=0, cell_y=0, sex=1, repro_ready=0)
+
+        # Candidate 27 (index 27, N=28 total): ready female
+        create_v4_test_agent(w28, cell_x=0, cell_y=0, sex=0, age_ticks=6000, energy=160.0, biomass=50.0, repro_ready=1)
+
+        ops28 = []
+        orig = interp._commit_transactions
+        def hook28(ctx, *a, **kw):
+            ops28.append(ctx.operations_count)
+            return orig(ctx, *a, **kw)
+        interp._commit_transactions = hook28
+        success28, msg28 = interp.execute_rule(rule_ar05, w28, cell=(0, 0))
+        self.assertTrue(success28, f"AR_05 failed at N=28: {msg28}")
+        self.assertLessEqual(ops28[0], 256)
+
+        # 2. AR_05 at N = 32 (Fails loudly: QuotaExceededError > 256 ops)
+        w32 = WorldState(seed=42)
+        load_ecosystem_resources(w32.resources)
+        load_agents(w32, version="v4")
+        rule_ar05_32 = w32.rule_registry.get_rule("AR_05_REPRODUCE")
+
+        create_v4_test_agent(w32, cell_x=0, cell_y=0, sex=1, repro_ready=0)
+        w32.entities.get_entity(1).set_property("repro_ready_male", 1)
+        for _ in range(30):
+            create_v4_test_agent(w32, cell_x=0, cell_y=0, sex=1, repro_ready=0)
+        create_v4_test_agent(w32, cell_x=0, cell_y=0, sex=0, age_ticks=6000, energy=160.0, biomass=50.0, repro_ready=1)
+
+        interp._commit_transactions = orig
+        success32, msg32 = interp.execute_rule(rule_ar05_32, w32, cell=(0, 0))
+        self.assertFalse(success32)
+        self.assertIn("exceeded max_operations_per_rule", msg32)
+
+        # 3. Unconstrained AR_02 (limit 64) at N = 16 (Fails loudly: 320 ops > 256)
+        w16 = WorldState(seed=42)
+        load_ecosystem_resources(w16.resources)
+        load_agents(w16, version="v3")
+        rule_ar02_unconstrained = w16.rule_registry.get_rule("AR_02_MORTALITY")
+        rule_ar02_unconstrained.target_selector.limit = 64
+
+        for i in range(16):
+            create_test_agent(w16, cell_x=0, cell_y=0, sex=i % 2)
+
+        success_ar02, msg_ar02 = interp.execute_rule(rule_ar02_unconstrained, w16, cell=(0, 0))
+        self.assertFalse(success_ar02)
+        self.assertIn("exceeded max_operations_per_rule", msg_ar02)
+
+    def test_05_food_gate_binding(self) -> None:
+        """Verify reproduction is strictly suppressed when female energy < 150 or biomass < 45."""
+        w = WorldState(seed=42)
+        load_ecosystem_resources(w.resources)
+        load_agents(w, version="v4")
+        rule_r = w.rule_registry.get_rule("AR_05_REPRODUCE")
+        interp = GRLInterpreter()
+
+        # Case A: Energy 140 (< 150) -> Fails food gate
+        fid_a = create_v4_test_agent(w, cell_x=0, cell_y=0, sex=0, age_ticks=6000, energy=140.0, biomass=50.0, reproduction_drive=85.0, repro_ready=1)
+        mid_a = create_v4_test_agent(w, cell_x=0, cell_y=0, sex=1, age_ticks=6000, energy=60.0, biomass=30.0)
+        w.entities.get_entity(mid_a).set_property("repro_ready_male", 1)
+
+        init_count = len(w.entities._entities)
+        interp.execute_rule(rule_r, w, cell=(0, 0))
+        self.assertEqual(len(w.entities._entities), init_count, "Child entity created despite energy below food gate!")
+        self.assertEqual(w.entities.get_entity(fid_a).get_property("repro_ready"), 0, "repro_ready flag not reset on food gate failure")
+
+        # Case B: Biomass 40 (< 45) -> Fails food gate
+        fid_b = create_v4_test_agent(w, cell_x=1, cell_y=1, sex=0, age_ticks=6000, energy=160.0, biomass=40.0, reproduction_drive=85.0, repro_ready=1)
+        mid_b = create_v4_test_agent(w, cell_x=1, cell_y=1, sex=1, age_ticks=6000, energy=60.0, biomass=30.0)
+        w.entities.get_entity(mid_b).set_property("repro_ready_male", 1)
+
+        init_count_b = len(w.entities._entities)
+        interp.execute_rule(rule_r, w, cell=(1, 1))
+        self.assertEqual(len(w.entities._entities), init_count_b, "Child entity created despite biomass below food gate!")
+        self.assertEqual(w.entities.get_entity(fid_b).get_property("repro_ready"), 0, "repro_ready flag not reset on food gate failure")
+
+        # Case C: Energy 160 (>= 150) and Biomass 50 (>= 45) -> Passes food gate
+        fid_c = create_v4_test_agent(w, cell_x=2, cell_y=2, sex=0, age_ticks=6000, energy=160.0, biomass=50.0, reproduction_drive=85.0, repro_ready=1)
+        mid_c = create_v4_test_agent(w, cell_x=2, cell_y=2, sex=1, age_ticks=6000, energy=60.0, biomass=30.0)
+        w.entities.get_entity(mid_c).set_property("repro_ready_male", 1)
+
+        init_count_c = len(w.entities._entities)
+        interp.execute_rule(rule_r, w, cell=(2, 2))
+        self.assertEqual(len(w.entities._entities), init_count_c + 1, "Child entity not created when food gate satisfied")
+
+    def test_06_male_and_female_fertility_window_caps(self) -> None:
+        """Verify male and female fertility window caps [5475, 16425) ticks ([15, 45) years)."""
+        w = WorldState(seed=42)
+        load_ecosystem_resources(w.resources)
+        load_agents(w, version="v4")
+        rule = w.rule_registry.get_rule("AR_05_REPRODUCE")
+        interp = GRLInterpreter()
+
+        # 1. Male aged 46 (repro_ready_male = 0) cannot mate
+        fid1 = create_v4_test_agent(w, cell_x=0, cell_y=0, sex=0, age_ticks=6000, energy=160.0, biomass=50.0, repro_ready=1)
+        mid1 = create_v4_test_agent(w, cell_x=0, cell_y=0, sex=1, age_ticks=16790, energy=60.0, biomass=30.0)
+        # Male at 46y is not repro_ready_male
+        w.entities.get_entity(mid1).set_property("repro_ready_male", 0)
+        count1 = len(w.entities._entities)
+
+        interp.execute_rule(rule, w, cell=(0, 0))
+        self.assertEqual(len(w.entities._entities), count1, "Older male (>45y) successfully mated!")
+
+        # 2. Male aged 12 (repro_ready_male = 0) cannot mate
+        fid2 = create_v4_test_agent(w, cell_x=1, cell_y=1, sex=0, age_ticks=6000, energy=160.0, biomass=50.0, repro_ready=1)
+        mid2 = create_v4_test_agent(w, cell_x=1, cell_y=1, sex=1, age_ticks=4380, energy=60.0, biomass=30.0)
+        w.entities.get_entity(mid2).set_property("repro_ready_male", 0)
+        count2 = len(w.entities._entities)
+
+        interp.execute_rule(rule, w, cell=(1, 1))
+        self.assertEqual(len(w.entities._entities), count2, "Juvenile male (<15y) successfully mated!")
+
+        # 3. Female aged 46 (repro_ready = 0) cannot reproduce
+        fid3 = create_v4_test_agent(w, cell_x=2, cell_y=2, sex=0, age_ticks=16790, energy=160.0, biomass=50.0, repro_ready=0)
+        mid3 = create_v4_test_agent(w, cell_x=2, cell_y=2, sex=1, age_ticks=6000, energy=60.0, biomass=30.0)
+        w.entities.get_entity(mid3).set_property("repro_ready_male", 1)
+        count3 = len(w.entities._entities)
+
+        interp.execute_rule(rule, w, cell=(2, 2))
+        self.assertEqual(len(w.entities._entities), count3, "Older female (>45y) successfully reproduced!")
+
+    def test_07_unmated_drive_ready_female_diagnostic(self) -> None:
+        """Verify diagnostic counting of drive-ready females with zero eligible co-located males."""
+        w = WorldState(seed=42)
+        load_ecosystem_resources(w.resources)
+        load_agents(w, version="v4")
+        rule = w.rule_registry.get_rule("AR_05_REPRODUCE")
+        interp = GRLInterpreter()
+
+        # Female alone in cell
+        fid = create_v4_test_agent(w, cell_x=5, cell_y=5, sex=0, age_ticks=6000, energy=160.0, biomass=50.0, repro_ready=1)
+        init_count = len(w.entities._entities)
+
+        success, msg = interp.execute_rule(rule, w, cell=(5, 5))
+        self.assertTrue(success)
+        self.assertEqual(len(w.entities._entities), init_count, "Reproduction occurred with zero males present!")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -17,9 +17,9 @@ from genesis.substrate.world_state import WorldState
 DATA_DIR = Path(__file__).resolve().parent / "data"
 
 
-def load_agent_schemas(registry: SchemaRegistry) -> None:
+def load_agent_schemas(registry: SchemaRegistry, version: str = "v3") -> None:
     """Load and register the agent entity schema from JSON declaration."""
-    schemas_dir = DATA_DIR / "schemas"
+    schemas_dir = DATA_DIR / ("schemas" if version == "v3" else f"schemas_{version}")
     schema_files = sorted(schemas_dir.glob("*.json"))
     for file_path in schema_files:
         with open(file_path, "r", encoding="utf-8") as f:
@@ -58,9 +58,10 @@ def load_agent_rules(
     rule_registry: RuleRegistry,
     world: WorldState,
     mutation_rate_per_thousand: int = 10,
+    version: str = "v3",
 ) -> None:
     """Parse and register agent behavior GRL rules."""
-    rules_dir = DATA_DIR / "rules"
+    rules_dir = DATA_DIR / ("rules" if version == "v3" else f"rules_{version}")
     rule_files = sorted(rules_dir.glob("*.json"))
     parser = GRLParser()
     for file_path in rule_files:
@@ -74,9 +75,18 @@ def load_agent_rules(
         rule_registry.register_rule(rule, world=world)
 
 
-def load_agents(world: WorldState, mutation_rate_per_thousand: int = 10) -> None:
+def load_agents(
+    world: WorldState,
+    mutation_rate_per_thousand: int = 10,
+    version: str = "v3",
+) -> None:
     """Initialize world with full agent definitions: schema and behavior rules."""
-    load_agent_schemas(world.schema_registry)
+    load_agent_schemas(world.schema_registry, version=version)
     if world.rule_registry is None:
         world.rule_registry = RuleRegistry(world.config)
-    load_agent_rules(world.rule_registry, world, mutation_rate_per_thousand=mutation_rate_per_thousand)
+    load_agent_rules(
+        world.rule_registry,
+        world,
+        mutation_rate_per_thousand=mutation_rate_per_thousand,
+        version=version,
+    )

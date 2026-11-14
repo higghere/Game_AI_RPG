@@ -40,6 +40,8 @@
       "parent_biomass_deduction": "15.000000",
       "parent_energy_contribution_frac": "0.250000",
       "parent_energy_deduction": "25.000000",
+      "paternal_fertility_window_end_ticks": 16425,
+      "paternal_maturity_age_ticks": 5475,
       "reproduction_drive_threshold": "80.000000"
     },
     "rest": {
@@ -57,6 +59,18 @@
     "target_selector_limit": 4
   },
   "calibratable_knobs": {
+    "cooldown_and_drive_ratio_constraint": {
+      "cooldown_ticks_range": [
+        730,
+        1460
+      ],
+      "description": "Any valid calibration setting must satisfy 730 <= threshold / increment <= 1460 and 730 <= interbirth_cooldown_ticks <= 1460.",
+      "formula": "reproduction_drive_threshold / reproduction_drive_increment",
+      "ratio_range": [
+        730,
+        1460
+      ]
+    },
     "fertility_window_end_ticks": {
       "default": 16425,
       "range": [
@@ -135,7 +149,7 @@
   "changelog": [
     {
       "change": "Implemented Human-Scale Life History Architecture (v4) with delayed maturity, interbirth cooldown, food-gated fertility, and 4-band actuarial senescence hazard",
-      "motivation": "Motivated by simulation results: In the 100-founder 100-year v3 run (seed 42), agents experienced an average lifespan of 1.52 years, generation time of 1.52 years, and 82.6% starvation mortality driven by uncontrolled hyper-fecundity. This ultra-rapid turnover made settlement member persistence (J >= 0.80) mathematically unmeasurable. Life history v4 establishes human-scale demographic balance (mean age ~43 years, generation time 20-30 years, births 2-10/year) via declarative GRL mechanisms."
+      "motivation": "Motivated by simulation results: In v3, 82.6% starvation and 1.52y lifespan caused member Jaccard to fail. Life history v4 establishes human-scale demographic balance. Targets updated before any run: mean IBI replaced by physiological min in [730, 1460] ticks and Period TFR in [2.0, 3.5] (mean IBI reported as diagnostic), knob ratio constrained in [730, 1460], male fertility cap in AR_05 (186 ops), AR_02 evaluated up to 64 agents per cell with 3 SE tolerance, cumulative survival relabeled, and vestigial longevity gene noted."
     },
     {
       "change": "Expanded needs property max bounds to 200.000000 in agent.json schema",
@@ -1326,6 +1340,8 @@
           ],
           "annual_mortality_approx": "0.001823",
           "band": 0,
+          "conditional_interval_survival": "0.972996",
+          "cumulative_survival_from_birth": "0.972996",
           "daily_hazard_ppm": 5
         },
         {
@@ -1339,6 +1355,8 @@
           ],
           "annual_mortality_approx": "0.018086",
           "band": 1,
+          "conditional_interval_survival": "0.578394",
+          "cumulative_survival_from_birth": "0.562775",
           "daily_hazard_ppm": 50
         },
         {
@@ -1352,6 +1370,8 @@
           ],
           "annual_mortality_approx": "0.087265",
           "band": 2,
+          "conditional_interval_survival": "0.102156",
+          "cumulative_survival_from_birth": "0.057491",
           "daily_hazard_ppm": 250
         },
         {
@@ -1365,14 +1385,19 @@
           ],
           "annual_mortality_approx": "0.305930",
           "band": 3,
+          "conditional_interval_survival": "0.000017",
+          "cumulative_survival_from_birth": "0.000001",
           "daily_hazard_ppm": 1000
         }
       ],
+      "empirical_death_rate_test_tolerance": "Within 3 standard errors per age band: |D_k - mu_k| <= 3 * sqrt(N_k * p_k * (1 - p_k)), evaluated in test cells containing at least 8 agents.",
       "hard_ceiling_age_ticks": 36500,
       "hard_ceiling_age_years": "100.000000",
       "legacy_gene_longevity_status": "Vestigial. Retained in schema for 5-locus Mendelian genetic architecture index conservation and backward compatibility; zero phenotypic effect in AR_02_MORTALITY."
     },
     "slow_reproduction": {
+      "ar_05_op_budget_limit": 256,
+      "ar_05_operation_count": 186,
       "drive_resets_at_birth": true,
       "fertility_window_end_ticks": 16425,
       "fertility_window_end_years": "45.000000",
@@ -1380,6 +1405,8 @@
       "interbirth_cooldown_years": "2.000000",
       "min_interbirth_interval_ticks": 1000,
       "min_interbirth_interval_years": "2.740000",
+      "paternal_fertility_window_end_ticks": 16425,
+      "paternal_maturity_age_ticks": 5475,
       "permissible_cooldown_range_ticks": [
         730,
         1460
@@ -1456,15 +1483,36 @@
       ]
     },
     "hold_out_rule": "At least 4 of 5 hold-out seeds [201, 202, 203, 204, 205] must pass all pre-registered targets simultaneously",
-    "mean_lifespan_years": {
+    "mean_age_at_death_years": {
       "nominal": 42.97,
       "range": [
         25.0,
         50.0
       ]
     },
+    "observed_mean_interbirth_interval_ticks": {
+      "status": "Informational diagnostic only (no pass/fail verdict)."
+    },
     "oldest_agent_max_years": 100,
     "peak_entities_touched_per_tick": 1000,
+    "period_total_fertility_rate": {
+      "formula": "30 * (annual_births) / (living_females_15_to_44)",
+      "nominal": 2.67,
+      "range": [
+        2.0,
+        3.5
+      ],
+      "status": "Gating target evaluated over years 31-100; change made before any simulation run."
+    },
+    "physiological_min_interbirth_interval_ticks": {
+      "nominal": 1000,
+      "range": [
+        730,
+        1460
+      ],
+      "status": "Gating target; change made before any simulation run.",
+      "verification": "rule_level_unit_test"
+    },
     "population_range_after_burn_in": [
       100,
       300

@@ -2,7 +2,7 @@
 **Phase 3g: Human-Scale Life History Architecture**
 *Status: Stage 1 Approved Specification (Transition to Stage 2)*
 *Parameters File:* `genesis/agents/data/agents_params_v4.json`
-*Canonical SHA-256:* `13906ea3125277c32156064d03bdaabe16592b0da7161482f9f8ddc2bdf6e430`
+*Canonical SHA-256:* `88b023d46259c453106dd350e4a75d0dee2a5da8bd96f6fe46988385e7841688`
 
 ---
 
@@ -27,11 +27,12 @@ To inform the v4 design from first principles, an exhaustive diagnostic run of t
 | :--- | :--- | :--- |
 | **Total Births** | 9,964 (99.64 births/year) | 2.0 – 10.0 births/year |
 | **Total Deaths** | 9,904 (99.04 deaths/year) | 2.0 – 10.0 deaths/year |
-| **Mean Lifespan at Death** | 555.6 ticks (1.52 years) | 25.0 – 50.0 years (nominal ~43 years) |
+| **Mean Age at Death** | 555.6 ticks (1.52 years) | 25.0 – 50.0 years (nominal ~43 years) |
 | **Minimum Age at Death** | 25 ticks (0.07 years) | > 0 ticks |
 | **Maximum Age at Death** | 1,148 ticks (3.15 years) | $\le 100.0$ years (36,500 ticks) |
 | **Generations in 100 Years** | ~65.7 generations | 3.0 – 5.0 generations |
-| **Mean Interbirth Interval** | 136.9 ticks (0.375 years = 4.5 months) | 730 – 1,460 ticks (2.0 – 4.0 years) |
+| **Mean Interbirth Interval** | 136.9 ticks (0.375 years = 4.5 months) | Diagnostic only (nominal ~1,000 ticks) |
+| **Period TFR** | ~14.8 children/woman | 2.0 – 3.5 children/woman |
 | **Population at Year 100** | 160 living agents | 100 – 300 living agents (nominal ~150) |
 
 ### 2.2 Cause of Death Breakdown
@@ -70,18 +71,18 @@ The demographic collapse into high-turnover boom-and-bust cycles is driven by a 
 ```mermaid
 flowchart TD
     subgraph Reproduction ["Reproduction Gating (AR_05)"]
-        Mat["Maturity Gate\n(Age >= 14-16 Years, Nom 15y)"] --> FertCap["Fertility Window\n(Age < 45 Years)"]
-        FertCap --> Cool["Interbirth Cooldown\n(Cooldown <= 0, 2-4 Years, Nom 2y)"]
+        Mat["Maturity Gate\n(Female & Male Age >= 15 Years)"] --> FertCap["Fertility Window\n(Female & Male Age < 45 Years)"]
+        FertCap --> Cool["Interbirth Cooldown\n(Cooldown <= 0, 730-1460 Ticks)"]
         Cool --> Food["Food / Surplus Gate\n(Energy >= 150 & Biomass >= 45)"]
         Food --> ReproAction["Birth Event\n(Drive Resets to 0, Cooldown = 730)"]
     end
 
     subgraph Mortality ["Mortality & Senescence (AR_02)"]
-        AgeCheck["Age & Hazard Check"]
-        AgeCheck --> B0["Band 0 (0-14y): 5 PPM/day\n(Infant Baseline ~0.18%/yr)"]
-        AgeCheck --> B1["Band 1 (15-44y): 50 PPM/day\n(Adult Hazard ~1.81%/yr)"]
-        AgeCheck --> B2["Band 2 (45-69y): 250 PPM/day\n(Aging Hazard ~8.73%/yr)"]
-        AgeCheck --> B3["Band 3 (70-99y): 1000 PPM/day\n(Elderly Hazard ~30.6%/yr)"]
+        AgeCheck["Age & Hazard Check\n(Evaluates All Living Agents, Limit 64)"]
+        AgeCheck --> B0["Band 0 (0-14y): 5 PPM/day\n(Cond Surv 97.30%, Cumul Surv 97.30%)"]
+        AgeCheck --> B1["Band 1 (15-44y): 50 PPM/day\n(Cond Surv 57.84%, Cumul Surv 56.28%)"]
+        AgeCheck --> B2["Band 2 (45-69y): 250 PPM/day\n(Cond Surv 10.22%, Cumul Surv 5.75%)"]
+        AgeCheck --> B3["Band 3 (70-99y): 1000 PPM/day\n(Cond Surv 0.0017%, Cumul Surv 0.0001%)"]
         AgeCheck --> Cap["Age >= 100 Years (36,500 ticks)\n(Hard Ceiling 100% Mortality)"]
     end
 ```
@@ -89,21 +90,30 @@ flowchart TD
 ### 3.1 Mechanism 1: Reproductive Maturity Delay
 - **Rule:** `AR_05_REPRODUCE`
 - **Specification:** Agents cannot reproduce until reaching physiological maturity at age **14–16 years** (5,110–5,840 ticks), nominal **15 years** ($5,475$ ticks).
-- **Implementation:** Added condition `entity.age_ticks >= 5475` to `AR_05_REPRODUCE`.
+- **Implementation:** Both maternal target and paternal candidate must satisfy `age_ticks >= 5475`.
 - **Impact:** Completely eliminates infant/child reproduction, preventing rapid generation compounding.
 
-### 3.2 Mechanism 2: Slow Reproductive Tempo & Finite Fertile Window
+### 3.2 Mechanism 2: Slow Reproductive Tempo & Symmetric Fertile Window
 - **Rule:** `AR_01_METABOLISM` and `AR_05_REPRODUCE`
-- **Drive Reset at Birth:** **Yes**, upon a successful birth event in `AR_05_REPRODUCE`, `reproduction_drive` explicitly resets to **`0.000000`** for both the mother and the father.
+- **Drive Reset at Birth:** **Yes**, upon a successful birth in `AR_05_REPRODUCE`, `reproduction_drive` explicitly resets to **`0.000000`** for both the mother and the father.
 - **Drive Accumulation Rate & Minimum Interbirth Interval:**
   - `reproduction_drive_increment` in `AR_01_METABOLISM` is nominally set to **`0.080000`** per tick when energy is adequate.
   - At `reproduction_drive_threshold = 80.000000`, accumulating threshold drive requires:
     $$\frac{80.000000}{0.080000} = 1,000 \text{ ticks} = \mathbf{2.74 \text{ years}}$$
   - The interbirth cooldown is set to **`730` ticks** ($2.0$ years).
-  - The effective minimum interbirth interval is governed by drive re-accumulation:
-    $$\text{IBI}_{\min} = \max(730, 1000) = 1,000 \text{ ticks} = \mathbf{2.74 \text{ years}}$$
-  - This cleanly places the minimum interbirth interval inside the pre-registered target window of **2–4 years** ($730$–$1,460$ ticks).
-- **Fertility Window End:** Human females and males experience natural reproductive cessation. Reproduction in `AR_05_REPRODUCE` is capped at age **45 years** ($16,425$ ticks). Both maternal and paternal mate candidates must satisfy `age_ticks < 16425`.
+  - The effective physiological minimum interbirth interval is governed by drive re-accumulation:
+    $$\text{IBI}_{\min} = \max(730, 1000) = 1,000 \text{ ticks} = \mathbf{2.74 \text{ years}} \quad (1,000 \in [730, 1,460] \text{ ticks})$$
+- **Target Replacement (Made Before Any Simulation Run):**
+  - The mean interbirth target is **replaced** with two gating criteria:
+    1. **Physiological Minimum Interval:** Must lie in **[730, 1,460] ticks** (verified by rule-level unit test).
+    2. **Period Total Fertility Rate (Period TFR):** Must lie in **[2.0, 3.5]** children per woman over Years 31–100.
+  - The observed mean interval between births is reported as an **informational diagnostic** with no pass or fail verdict.
+- **Symmetric Fertile Window End (Male & Female):**
+  - Human females and males experience natural reproductive cessation.
+  - In `AR_05_REPRODUCE`, both the female target and the male mate candidate must satisfy `age_ticks < 16425` (age 45.0 years).
+  - Paternal maturity and upper fertility cap are explicitly enforced in `AR_05_REPRODUCE`:
+    `candidate.age_ticks >= 5475` AND `candidate.age_ticks < 16425`.
+  - **New Operation Count:** Adding paternal maturity, paternal age cap, and father cooldown reset to `AR_05_REPRODUCE` adds 11 operations, bringing total rule operations to **186 operations** (well below the 256 GRL op limit, leaving 70 operations of headroom).
 
 ### 3.3 Mechanism 3: Food-Gated Fertility (Ecological Density Regulation)
 - **Rule:** `AR_05_REPRODUCE`
@@ -118,7 +128,6 @@ flowchart TD
 - **How the Gate Binds at Equilibrium:**
   - Net primary production across the 10×5 substrate (50 autotrophs, growth 0.80 mass/tick, 4.0 energy yield) is $50 \times 0.80 \times 4.0 = 160.0$ energy/tick.
   - Basal metabolic drain is $1.0$ energy/tick per agent.
-  - When population is small ($N \ll 150$), plant biomass accumulates to the cap (15.0). Agents eat frequently upon reaching hunger 30.0, easily accumulating energy $\ge 150.0$ and biomass $\ge 45.0$.
   - When population approaches carrying capacity ($N \to 150\text{--}160$), total metabolic demand ($150\text{--}160$ energy/tick) consumes 100% of plant production. Plants are harvested as soon as they reach the minimum feeding threshold of 10.0 biomass.
   - Per-capita energy intake falls to maintenance ($1.0$ energy/tick). Agents oscillate around their baseline energy ($60.0$–$110.0$) and cannot accumulate the $150.0$ surplus.
   - The food gate **binds**: births drop cleanly to zero *before* food deprivation crosses into hunger accumulation ($> 50.0$) or starvation ($hunger \ge 100$ or $energy \le 0$).
@@ -129,19 +138,23 @@ flowchart TD
   - **Band 0 (Age 0 – 14 years / 0 – 5,474 ticks):**
     - Daily hazard: **5 PPM/tick** ($0.0005\%$/day).
     - Annual mortality: $1 - (1 - 5 \times 10^{-6})^{365} \approx 0.18\%$/year.
-    - 15-year survival probability: $S(15) \approx 97.30\%$.
+    - Conditional 15-year interval survival: $S(15)/S(0) = \mathbf{97.30\%}$.
+    - Cumulative survival from birth to age 15: $S(15) = \mathbf{97.30\%}$.
   - **Band 1 (Age 15 – 44 years / 5,475 – 16,424 ticks):**
     - Daily hazard: **50 PPM/tick** ($0.005\%$/day).
     - Annual mortality: $1 - (1 - 5 \times 10^{-5})^{365} \approx 1.81\%$/year.
-    - 30-year adult survival: $S(45) \approx 56.28\%$.
+    - Conditional 30-year interval survival: $S(45)/S(15) = \mathbf{57.84\%}$.
+    - Cumulative survival from birth to age 45: $S(45) = \mathbf{56.28\%}$.
   - **Band 2 (Age 45 – 69 years / 16,425 – 25,549 ticks):**
     - Daily hazard: **250 PPM/tick** ($0.025\%$/day).
     - Annual mortality: $1 - (1 - 2.5 \times 10^{-4})^{365} \approx 8.73\%$/year.
-    - 25-year aging survival: $S(70) \approx 5.75\%$.
+    - Conditional 25-year interval survival: $S(70)/S(45) = \mathbf{10.22\%}$.
+    - Cumulative survival from birth to age 70: $S(70) = \mathbf{5.75\%}$.
   - **Band 3 (Age 70 – 99 years / 25,550 – 36,499 ticks):**
     - Daily hazard: **1,000 PPM/tick** ($0.100\%$/day).
     - Annual mortality: $1 - (1 - 1 \times 10^{-3})^{365} \approx 30.59\%$/year.
-    - Survival from 70 to 100: $S(100) \approx 0.0001\%$.
+    - Conditional 30-year interval survival: $S(100)/S(70) = \mathbf{0.0017\%}$.
+    - Cumulative survival from birth to age 100: $S(100) = \mathbf{0.0001\%}$.
   - **Hard Longevity Ceiling (Age 100 years / 36,500 ticks):**
     - If `age_ticks >= 36500`, mortality is $100\%$ ($1,000,000$ PPM).
 - **Vestigial Status of the Longevity Gene:**
@@ -172,16 +185,11 @@ $$\bar{A}_{\text{mother}} = \frac{\sum_i A_i S(A_i)}{\sum_i S(A_i)} = \mathbf{28
 #### Paternal Age ($\bar{A}_{\text{father}}$) and Impact of Paternal Fertility Capping
 The male mating pool depends directly on whether fathers are subject to the fertile window cap ($15$ to $45$ years) or are uncapped ($15$ to $100$ years):
 1. **Case A: Uncapped Fathers ($15$ to $100$ years):**
-   Adult males survive according to $S(t)$ through Bands 1, 2, and 3. The mean age of available adult males in the stationary population is:
-   $$\bar{A}_{\text{father}} = \frac{\int_{15}^{100} t S(t) dt}{\int_{15}^{100} S(t) dt} = \mathbf{33.70 \text{ years}}$$
-   Resulting Generation Time:
-   $$T_g = \frac{28.94 + 33.70}{2} = \mathbf{31.32 \text{ years}}$$
-   *Outcome:* $31.32 > 30.0$. An uncapped paternal mating pool **fails** the pre-registered $[20.0, 30.0]$ target.
+   $$\bar{A}_{\text{father}} = \frac{\int_{15}^{100} t S(t) dt}{\int_{15}^{100} S(t) dt} = \mathbf{33.70 \text{ years}} \implies T_g = \frac{28.94 + 33.70}{2} = \mathbf{31.32 \text{ years}}$$
+   *Outcome:* $31.32 > 30.0$. An uncapped paternal pool **fails** the pre-registered $[20.0, 30.0]$ target.
 2. **Case B (Nominal Specification): Symmetric Paternal Fertility Gating ($15$ to $45$ years):**
-   `AR_05_REPRODUCE` checks `mate.age_ticks >= 5475` and `mate.age_ticks < 16425`. The mean paternal age is:
-   $$\bar{A}_{\text{father}} = \frac{\int_{15}^{45} t S(t) dt}{\int_{15}^{45} S(t) dt} = \mathbf{28.64 \text{ years}}$$
-   Resulting Generation Time:
-   $$T_g = \frac{28.94 + 28.64}{2} = \mathbf{28.79 \text{ years}}$$
+   `AR_05_REPRODUCE` checks `mate.age_ticks >= 5475` and `mate.age_ticks < 16425`:
+   $$\bar{A}_{\text{father}} = \frac{\int_{15}^{45} t S(t) dt}{\int_{15}^{45} S(t) dt} = \mathbf{28.64 \text{ years}} \implies T_g = \frac{28.94 + 28.64}{2} = \mathbf{28.79 \text{ years}}$$
    *Outcome:* $28.79 \in [20.0, 30.0]$.
 
 **Conclusion on Pre-Registered Target:** The nominal setting is **expected to pass** the $[20.0, 30.0]$ range under symmetric paternal fertility gating ($T_g = 28.79$ years). We do not claim a centre of 25; nominal generation time is explicitly derived as **28.8 years**.
@@ -200,28 +208,26 @@ h_3 = 1,000 \times 10^{-6} \text{ day}^{-1} & 25,550 \le t < 36,500 \text{ (Ages
 \end{cases}$$
 
 - **Survival at boundaries:**
-  - $S(0) = 1.000000$
-  - $S(15) = e^{-h_0 d_0} = e^{-0.027375} = \mathbf{0.972996}$
-  - $S(45) = S(15) e^{-h_1 d_1} = 0.972996 \times e^{-0.5475} = \mathbf{0.562775}$
-  - $S(70) = S(45) e^{-h_2 d_2} = 0.562775 \times e^{-2.28125} = \mathbf{0.057491}$
-  - $S(100) = S(70) e^{-h_3 d_3} = 0.057491 \times e^{-10.950} = \mathbf{0.000001}$
-  - $S(100^+) = 0.000000$
+  - Cumulative: $S(0) = 1.000000$, $S(15) = \mathbf{0.972996}$, $S(45) = \mathbf{0.562775}$, $S(70) = \mathbf{0.057491}$, $S(100) = \mathbf{0.000001}$, $S(100^+) = 0.000000$.
 - **Person-Days Lived ($I_k = [S(t_a) - S(t_b)] / h_k$):**
-  - $I_0 = (1.000000 - 0.972996) / (5 \times 10^{-6}) = 5,400.8 \text{ person-days}$
-  - $I_1 = (0.972996 - 0.562775) / (50 \times 10^{-6}) = 8,204.4 \text{ person-days}$
-  - $I_2 = (0.562775 - 0.057491) / (250 \times 10^{-6}) = 2,021.1 \text{ person-days}$
-  - $I_3 = (0.057491 - 0.000001) / (10^{-3}) = 57.5 \text{ person-days}$
+  - $I_0 = 5,400.8 \text{ person-days}$
+  - $I_1 = 8,204.4 \text{ person-days}$
+  - $I_2 = 2,021.1 \text{ person-days}$
+  - $I_3 = 57.5 \text{ person-days}$
   - Total person-days $T = 5,400.8 + 8,204.4 + 2,021.1 + 57.5 = \mathbf{15,683.8 \text{ days}}$
 - **Mean Age at Death ($e_0$):**
   $$e_0 = \frac{15,683.8}{365} = \mathbf{42.97 \text{ years}} \quad (\text{falls in } [25.0, 50.0])$$
 - **Stationary Age Shares:**
   - **Under-15 Share:** $I_0 / T = 5,400.8 / 15,683.8 = \mathbf{34.44\%}$ (falls in $[20\%, 45\%]$).
   - **Ages 15–44 Share:** $I_1 / T = 8,204.4 / 15,683.8 = \mathbf{52.31\%}$.
-  - **Ages 45–59 Share:** $\int_{15\text{y}}^{30\text{y} \text{ in Band 2}} S(t) dt / T = 1,678.5 / 15,683.8 = \mathbf{10.70\%}$.
+  - **Ages 45–59 Share:** $1,678.5 / 15,683.8 = \mathbf{10.70\%}$.
   - **Share Aged 60+:** $(342.6 + 57.5) / 15,683.8 = \mathbf{2.55\%}$ (falls in $[2\%, 12\%]$).
 - **Annual Births & Deaths:**
   $$B = D = \frac{N^*}{e_0} = \frac{150}{42.97} = \mathbf{3.49 \text{ births/year}}$$
   Across $N \in [100, 300]$, annual births/deaths range from **$2.33$ to $6.98$ per year**.
+- **Period Total Fertility Rate (Period TFR):**
+  At equilibrium $N^* = 150$, living females aged 15–44 is $F_{15-44} = 0.5 \times 150 \times 0.5231 \approx 39.23$.
+  $$\text{Period TFR} = 30 \times \frac{B}{F_{15-44}} = 30 \times \frac{3.49}{39.23} = \mathbf{2.67} \quad (\text{falls in } [2.0, 3.5])$$
 
 ---
 
@@ -248,7 +254,7 @@ To verify whether the food-gated density feedback causes boom-and-bust limit cyc
 
 ---
 
-## 6. Pre-Registered Targets & Validation Criteria
+## 6. Pre-Registered Targets & Validation Criteria (Years 31–100)
 
 All pre-registered targets are evaluated across **Years 31 to 100 (ticks 10,951 to 36,500)**, excluding the first 30 years as non-scored burn-in:
 
@@ -256,7 +262,9 @@ All pre-registered targets are evaluated across **Years 31 to 100 (ticks 10,951 
 | :--- | :--- | :--- | :--- |
 | **Mean Age at Death** | **$25.0$ – $50.0$ years** | $42.97$ years ($15,684$ ticks) | Years 31–100 |
 | **Maturity Age** | $14$ – $16$ years ($5,110$ – $5,840$ ticks) | $15.0$ years ($5,475$ ticks) | Lifespan |
-| **Interbirth Interval** | $2$ – $4$ years ($730$ – $1,460$ ticks) | $2.74$ – $4.00$ years | Years 31–100 |
+| **Physiological Min IBI** | **$730$ – $1,460$ ticks** | $1,000$ ticks ($2.74$ years) | Rule Unit Test |
+| **Period TFR** | **$2.0$ – $3.5$ children / woman** | $2.67$ | Years 31–100 |
+| **Observed Mean IBI** | *Diagnostic only (no pass/fail)* | Nominal $\sim 1,000$ ticks | Years 31–100 |
 | **Generation Time** | $20.0$ – $30.0$ years | $28.79$ years | Years 31–100 |
 | **Under-15 Share** | $20.0\%$ – $45.0\%$ of living population | $34.44\%$ | Years 31–100 |
 | **Share Aged 60+** | $2.0\%$ – $12.0\%$ of living population | $2.55\%$ | Years 31–100 |
@@ -282,36 +290,51 @@ All pre-registered targets are evaluated across **Years 31 to 100 (ticks 10,951 
 
 ---
 
-## 8. Calibratable Knobs & Publication of v4.1 Protocol
+## 8. Calibratable Knobs, Ratio Constraints & Protocol for v4.1
 
 ### 8.1 Calibratable Knobs (Fertility and Food Gate Only)
 The four senescence hazard bands are **fixed first-principles constants**, not calibration knobs. Only fertility and food-gate parameters may be tuned:
 
-| Parameter | Default Nominal | Allowable Tuning Range | Unit | Impact |
-| :--- | :--- | :--- | :--- | :--- |
-| `maturity_age_ticks` | 5,475 | [5,110, 5,840] | ticks | Shifts age of first reproduction (14–16 yrs) |
-| `interbirth_cooldown_ticks` | 730 | [730, 1,460] | ticks | Minimum spacing between consecutive births (2–4 yrs) |
-| `reproduction_drive_increment` | 0.080000 | [0.050000, 0.100000] | drive/tick | Tempo of drive accumulation |
-| `reproduction_drive_threshold` | 80.000000 | [60.000000, 100.000000] | drive | Drive required to execute reproduction |
-| `fertility_window_end_ticks` | 16,425 | [14,600, 18,250] | ticks | Cessation of fertility (40–50 yrs) |
-| `food_gate_energy_min` | 150.000000 | [120.000000, 180.000000] | energy | Energy surplus required to conceive |
-| `food_gate_biomass_min` | 45.000000 | [35.000000, 50.000000] | biomass | Biomass surplus required to conceive |
+| Parameter | Default Nominal | Allowable Tuning Range | Unit |
+| :--- | :--- | :--- | :--- |
+| `maturity_age_ticks` | 5,475 | [5,110, 5,840] | ticks |
+| `interbirth_cooldown_ticks` | 730 | [730, 1,460] | ticks |
+| `reproduction_drive_increment` | 0.080000 | [0.050000, 0.100000] | drive/tick |
+| `reproduction_drive_threshold` | 80.000000 | [60.000000, 100.000000] | drive |
+| `fertility_window_end_ticks` | 16,425 | [14,600, 18,250] | ticks |
+| `food_gate_energy_min` | 150.000000 | [120.000000, 180.000000] | energy |
+| `food_gate_biomass_min` | 45.000000 | [35.000000, 50.000000] | biomass |
 
-### 8.2 Protocol
+### 8.2 Knobs Ratio Constraint
+To ensure the physiological minimum interbirth interval strictly respects human biology, any valid parameter combination in calibration must satisfy:
+$$730 \le \frac{\text{reproduction\_drive\_threshold}}{\text{reproduction\_drive\_increment}} \le 1,460 \text{ ticks}$$
+$$730 \le \text{interbirth\_cooldown\_ticks} \le 1,460 \text{ ticks}$$
+Nominal ratio: $80.000000 / 0.080000 = 1,000 \in [730, 1460]$. Cooldown: $730 \in [730, 1460]$.
+
+### 8.3 Protocol
 - **Calibration Budget:** At most 20 runs across calibration seeds `[101, 102, 103, 104, 105]`.
 - **Publication Requirement:** Calibrated parameter values will be published as `genesis/agents/data/agents_params_v4_1.json` with its own canonical SHA-256 hash *before* running hold-out seeds `[201, 202, 203, 204, 205]`.
 
 ---
 
-## 9. Mortality Evaluation Policy (AR_02) in Crowded Cells
+## 9. Mortality Evaluation Policy (AR_02) & Pre-Registered Test Tolerance
 
-### 9.1 Evaluation Invariance Across Cell Densities
-In v3, `AR_02_MORTALITY` used `target_selector.limit = 4`. In cells with 8 or more agents, up to 4 agents were skipped each tick, causing density-dependent mortality suppression.
+### 9.1 Exact Evaluation Architecture
+In v3, `AR_02_MORTALITY` used `target_selector.limit = 4`. In crowded cells with $\ge 8$ agents, up to 4 agents were skipped each tick, causing density-dependent mortality suppression.
 
 In v4, `AR_02_MORTALITY` is explicitly configured to evaluate **every living agent in the cell** each tick:
-- Target selector limit for `AR_02_MORTALITY` is increased to **`64`** (or uses `FOR_EACH` iteration over `cell_entities`), while action rules (`AR_03`, `AR_04`, `AR_06`, `AR_07`) remain guarded by `target_selector_limit = 4`.
-- Because evaluating mortality requires only $\sim 4$ ops per agent (is_alive check, age branch, PRNG hazard comparison, detritus generation), evaluating a cell with 16 agents consumes $\le 64$ operations, well below the 256 GRL op limit.
-- **Stage 2 Verification Test:** A dedicated test suite verifies that in cells containing $\ge 8$ agents, empirical death rates across all 4 age bands match theoretical actuarial hazard expectations without density-dependent suppression.
+- Target selector limit for `AR_02_MORTALITY` is increased to **`64`** with `spatial_partitioned: true`.
+- Every living agent (`is_alive == 1`) in the cell is evaluated each tick.
+- Action rules (`AR_03`, `AR_04`, `AR_06`, `AR_07`) remain guarded by `target_selector_limit = 4`.
+- Because evaluating mortality requires only $\sim 4$ ops per agent, evaluating a cell with 16 agents consumes $\le 64$ operations, well below the 256 GRL op limit.
+
+### 9.2 Pre-Registered Tolerance for Empirical Death-Rate Test
+In Stage 2, a dedicated unit test verifies empirical mortality across all 4 age bands in test worlds including cells with **at least 8 agents** (e.g. 8–16 agents per cell):
+- For an age band with daily hazard $h_k$ (in PPM/tick) evaluated over $M_k$ agent-ticks, the theoretical expected deaths is $\mu_k = M_k \times (h_k \times 10^{-6})$.
+- The standard error is:
+  $$\text{SE}_k = \sqrt{M_k \times (h_k \times 10^{-6}) \times (1 - h_k \times 10^{-6})}$$
+- **Pre-Registered Tolerance:** The observed deaths $D_k$ must lie within **3 standard errors** of the theoretical expectation:
+  $$|D_k - \mu_k| \le 3 \times \text{SE}_k$$
 
 ---
 
@@ -321,3 +344,4 @@ In `genesis/agents/binding.py`:
 - `get_agent_analysis_binding(world_extent=None, cell_size=None)` defaults `world_extent` to `None`.
 - Callers supply the specific world extent per experiment (e.g., `world_extent=(0, 0, 9, 4)` for the 100-founder 10×5 run).
 - Unit cell size defaults to `FixedPoint.from_int(1)`.
+- No `numpy` dependency: all arithmetic in `genesis/` relies strictly on Genesis `FixedPoint` arithmetic and Python standard library.

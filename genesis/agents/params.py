@@ -24,6 +24,10 @@ FROZEN_AGENTS_PARAMS_V3_HASH: str = (
     "e04918798b87c58d4578d0a6896bd1d9a099597fcbe1fae6537c374bf4e2d809"
 )
 
+FROZEN_AGENTS_PARAMS_V4_HASH: str = (
+    "88b023d46259c453106dd350e4a75d0dee2a5da8bd96f6fe46988385e7841688"
+)
+
 _CACHED_PARAMS: Dict[str, Dict[str, Any]] = {}
 
 
@@ -56,6 +60,7 @@ def load_agents_params(version: str = "v3", verify_hash: bool = True) -> Dict[st
             FROZEN_AGENTS_PARAMS_V1_HASH if version == "v1"
             else FROZEN_AGENTS_PARAMS_V2_HASH if version == "v2"
             else FROZEN_AGENTS_PARAMS_V3_HASH if version == "v3"
+            else FROZEN_AGENTS_PARAMS_V4_HASH if version == "v4"
             else None
         )
         if expected_hash is not None and computed_hash != expected_hash:

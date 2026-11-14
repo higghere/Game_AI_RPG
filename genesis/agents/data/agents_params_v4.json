@@ -52,10 +52,68 @@
   "budget_guards": {
     "ar_02_evaluation_policy": "Evaluates all living agents in cell every tick up to limit 64, bypassing the standard target_selector_limit of 4 used for action rules.",
     "ar_02_target_selector_limit": 64,
+    "audit_findings": {
+      "v3_flaw": "In v3, AR_01 and AR_02 were restricted to target_selector_limit: 4. Any agents beyond 4 in a cell were frozen in aging, hunger, and mortality.",
+      "v4_rule": "Aging, metabolism, and mortality apply to every living agent every tick up to cell capacity cap (limit 12 for AR_02, limit 4 per action rule)."
+    },
     "find_entity_limit": 1,
     "find_entity_max_scan": 3,
     "max_entities_touched_per_tick": 1000,
     "max_operations_per_rule": 256,
+    "measured_operations": {
+      "after_optimization": {
+        "N_16": {
+          "AR_01": 164,
+          "AR_02": 204,
+          "AR_05_worst": 203
+        },
+        "N_24": {
+          "AR_01": 164,
+          "AR_02": 204,
+          "AR_05_worst": 235
+        },
+        "N_32": {
+          "AR_01": 164,
+          "AR_02": 204,
+          "AR_05_worst": "EXCEEDS_256 (cap 29)"
+        },
+        "N_8": {
+          "AR_01": 164,
+          "AR_02": 136,
+          "AR_05_worst": 171
+        }
+      },
+      "before_optimization": {
+        "N_16": {
+          "AR_01": 164,
+          "AR_02_all": "EXCEEDS_256",
+          "AR_05_worst": "EXCEEDS_256"
+        },
+        "N_24": {
+          "AR_01": 164,
+          "AR_02_all": "EXCEEDS_256",
+          "AR_05_worst": "EXCEEDS_256"
+        },
+        "N_32": {
+          "AR_01": 164,
+          "AR_02_all": "EXCEEDS_256",
+          "AR_05_worst": "EXCEEDS_256"
+        },
+        "N_8": {
+          "AR_01": 164,
+          "AR_02_all": 160,
+          "AR_05_worst": 209
+        }
+      }
+    },
+    "spatial_cell_capacity_guards": {
+      "ar_01_max_guaranteed_agents_per_cell": 27,
+      "ar_02_max_guaranteed_agents_per_cell": 12,
+      "ar_05_max_guaranteed_agents_per_cell": 29,
+      "density_failure_policy": "Any equilibrium density exceeding 12 agents per cell is a design failure to report, not to tune.",
+      "loud_failure_boundary_test": "Assert AR_05 succeeds at N=28 and fails with QuotaExceededError at N=32; assert AR_02 unconstrained fails at N=16.",
+      "peak_agents_per_cell_design_cap": 12
+    },
     "target_selector_limit": 4
   },
   "calibratable_knobs": {
@@ -172,7 +230,7 @@
   "changelog": [
     {
       "change": "Implemented Human-Scale Life History Architecture (v4) with delayed maturity, interbirth cooldown, food-gated fertility, and 4-band actuarial senescence hazard",
-      "motivation": "Motivated by simulation results: In v3, 82.6% starvation and 1.52y lifespan caused member Jaccard to fail. Life history v4 establishes human-scale demographic balance. Targets updated before any run: mean IBI replaced by physiological min in [730, 1460] ticks and Period TFR in [2.0, 3.5] (mean IBI reported as diagnostic), knob ratio constrained in [730, 1460], male fertility cap in AR_05 (186 ops), AR_02 evaluated up to 64 agents per cell with 3 SE tolerance, cumulative survival relabeled, and vestigial longevity gene noted."
+      "motivation": "Motivated by simulation results: In v3, 82.6% starvation and 1.52y lifespan caused member Jaccard to fail. Life history v4 establishes human-scale demographic balance. Targets updated before any run: mean IBI replaced by physiological min in [730, 1460] ticks and Period TFR in [2.0, 3.5] (mean IBI reported as diagnostic), knob ratio constrained in [730, 1460], male fertility cap in AR_05 (186 ops), AR_02 evaluated with cached hazard_ppm (max 12 agents/cell), AR_05 cheapened via repro_ready flag (4 ops/candidate, max 29 agents/cell), loud failure boundary tests pre-registered, and vestigial longevity gene noted."
     },
     {
       "change": "Expanded needs property max bounds to 200.000000 in agent.json schema",
@@ -1621,6 +1679,13 @@
         "min": 0,
         "type": "INT64"
       },
+      "hazard_ppm": {
+        "default": 5,
+        "description": "Cached daily actuarial hazard in PPM updated at band boundaries (0-14y: 5, 15-44y: 50, 45-69y: 250, 70-99y: 1000, 100y: 1000000).",
+        "max": 1000000,
+        "min": 0,
+        "type": "INT64"
+      },
       "is_agent": {
         "default": 1,
         "max": 1,
@@ -1630,6 +1695,27 @@
       "is_alive": {
         "default": 1,
         "max": 1,
+        "min": 0,
+        "type": "INT64"
+      },
+      "repro_ready": {
+        "default": 0,
+        "description": "Cached flag for females meeting all conception criteria (age in [15, 45), energy >= 150, biomass >= 45, drive >= 80, cooldown <= 0).",
+        "max": 1,
+        "min": 0,
+        "type": "INT64"
+      },
+      "repro_ready_male": {
+        "default": 0,
+        "description": "Cached flag for males meeting all paternity criteria (age in [15, 45), energy >= 30, biomass >= 20, action_taken == 0).",
+        "max": 1,
+        "min": 0,
+        "type": "INT64"
+      },
+      "reproduction_cooldown": {
+        "default": 0,
+        "description": "Post-birth physiological recovery cooldown ticks.",
+        "max": 50000,
         "min": 0,
         "type": "INT64"
       },

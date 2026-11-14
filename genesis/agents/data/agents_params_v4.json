@@ -136,6 +136,29 @@
       104,
       105
     ],
+    "fixed_seeds": {
+      "calibration_seeds": [
+        101,
+        102,
+        103,
+        104,
+        105
+      ],
+      "crowded_cell_unit_test_seed": 42,
+      "founder_allele_unit_test_seeds": [
+        42,
+        1337,
+        2026
+      ],
+      "hold_out_seeds": [
+        201,
+        202,
+        203,
+        204,
+        205
+      ],
+      "reference_100y_seed": 42
+    },
     "hold_out_seeds": [
       201,
       202,
@@ -1465,6 +1488,10 @@
     },
     "burn_in_ticks": 10950,
     "burn_in_years": 30,
+    "diagnostic_unmated_drive_ready_females": {
+      "description": "Diagnostic counter tracking living females aged 15-44 with energy >= 150, biomass >= 45, drive >= 80, cooldown <= 0 in cells containing 0 eligible males.",
+      "status": "Diagnostic only (no pass/fail verdict)"
+    },
     "evaluation_window_ticks": [
       10951,
       36500

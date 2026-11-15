@@ -560,15 +560,46 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
             "preconditions": [],
             "effects": [
                 {"op": "ADJUST_PROPERTY", "entity": "target", "property": "hunger", "delta": {"op": "GET_PROPERTY", "entity": "target", "property": "metabolic_rate"}},
-                {"op": "ADJUST_PROPERTY", "entity": "target", "property": "thirst", "delta": {"op": "LITERAL", "type": "FIXED_POINT", "value": "0.500000"}},
+                {"op": "ADJUST_PROPERTY", "entity": "target", "property": "thirst", "delta": {"op": "LITERAL", "type": "FIXED_POINT", "value": "1.000000"}},
+            ]
+        }
+        ar_02a_def = {
+            "rule_id": "AR_02A_STARVATION_MORTALITY",
+            "name": "Agent Starvation and Dehydration Mortality",
+            "version": "2.0.0",
+            "author": "genesis_phase3g",
+            "priority": 86,
+            "spatial_partitioned": True,
+            "target_selector": {"entity_type": "agent", "limit": 12},
+            "preconditions": [],
+            "effects": [
+                {
+                    "op": "IF",
+                    "condition": {
+                        "op": "OR",
+                        "left": {
+                            "op": "OR",
+                            "left": {"op": "LESS_THAN_OR_EQUAL", "left": {"op": "GET_PROPERTY", "entity": "target", "property": "energy"}, "right": {"op": "LITERAL", "type": "FIXED_POINT", "value": "0.000000"}},
+                            "right": {"op": "GREATER_THAN_OR_EQUAL", "left": {"op": "GET_PROPERTY", "entity": "target", "property": "hunger"}, "right": {"op": "LITERAL", "type": "FIXED_POINT", "value": "100.000000"}}
+                        },
+                        "right": {"op": "GREATER_THAN_OR_EQUAL", "left": {"op": "GET_PROPERTY", "entity": "target", "property": "thirst"}, "right": {"op": "LITERAL", "type": "FIXED_POINT", "value": "100.000000"}}
+                    },
+                    "then": [
+                        {"op": "PRODUCE_RESOURCE", "pool": "detritus", "amount": {"op": "GET_PROPERTY", "entity": "target", "property": "biomass"}},
+                        {"op": "DESTROY_ENTITY", "entity": "target"}
+                    ],
+                    "else": []
+                }
             ]
         }
 
         del w.rule_registry._rules["AR_01_METABOLISM"]
+        del w.rule_registry._rules["AR_02_MORTALITY"]
         w.rule_registry.register_rule(parser.parse_rule(ar_01a_def), world=w)
         w.rule_registry.register_rule(parser.parse_rule(ar_01d_def), world=w)
+        w.rule_registry.register_rule(parser.parse_rule(ar_02a_def), world=w)
 
-        # 12 agents in cell (0, 0) with sufficient energy/biomass to survive up to tick 98
+        # 12 agents in cell (0, 0) with sufficient energy/biomass to survive up to tick 99
         eids = [create_v4_test_agent(w, cell_x=0, cell_y=0, sex=i % 2, age_ticks=100, energy=200.0, biomass=50.0, hunger=0.0, thirst=0.0, hazard_ppm=0) for i in range(12)]
 
         # Step 90 ticks: all 12 must survive and age by exactly 90
@@ -581,15 +612,26 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
             self.assertIsNotNone(ent)
             self.assertEqual(ent.get_property("age_ticks"), 190, f"Agent {eid} did not age by 90 ticks")
             self.assertAlmostEqual(float(str(ent.get_property("hunger"))), 90.0, places=1)
-            self.assertGreater(float(str(ent.get_property("thirst"))), 0.0)
 
-        # Step remaining 10 ticks to tick 100: at tick 100 hunger reaches 100, mortality triggers for all
+        # Step remaining 10 ticks to tick 100: at tick 100 hunger reaches 100, mortality triggers for all 12
+        death_tick = None
         for tick in range(10):
             w.advance_tick()
+            alive_count = sum(1 for eid in eids if w.entities.get_entity(eid) is not None)
+            if alive_count == 0 and death_tick is None:
+                death_tick = w.clock.current_tick
 
-        # At tick 100, hunger reached 100.0 -> AR_02 mortality destroyed all 12 starving agents
-        dead_count = sum(1 for eid in eids if w.entities.get_entity(eid) is None)
-        self.assertEqual(dead_count, 12, "Mortality did not evaluate and eliminate all 12 starving agents")
+        self.assertEqual(death_tick, 100, f"Expected all 12 agents to starve at tick 100, got {death_tick}")
+
+        # Assert event journal on death tick: exactly 12 entity_destroyed, 0 rule_execution_failed
+        death_tick_events = [e for e in w.event_journal._records if e.tick == death_tick]
+        destroyed_events = [e for e in death_tick_events if e.event_type == "entity_destroyed"]
+        failed_events = [e for e in death_tick_events if e.event_type == "rule_execution_failed"]
+
+        self.assertEqual(len(destroyed_events), 12, f"Expected 12 entity_destroyed events, got {len(destroyed_events)}")
+        self.assertEqual(len(failed_events), 0, f"Expected 0 rule_execution_failed events, got {len(failed_events)}")
+        destroyed_ids = {int(e.payload["entity_id"]) for e in destroyed_events}
+        self.assertEqual(destroyed_ids, set(eids), "Destroyed entity IDs do not match the 12 test agents")
 
     def test_13_drive_reset_at_birth_and_menopause_clears_repro_ready(self) -> None:
         """Verify reproduction drive resets to 0.0 at birth (mother, father, child) and menopause clears readiness at 45y."""
@@ -769,6 +811,47 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
         self.assertTrue(success, f"Execution failed: {msg}")
         self.assertLessEqual(ops[0], 256, f"12 simultaneous crossings exceeded quota: {ops[0]} ops")
         self.assertEqual(ops[0], 180, f"Expected 180 ops for 12 simultaneous maturity crossings, got {ops[0]}")
+
+    def test_16_v4_500_tick_golden_hash(self) -> None:
+        """Verify cross-platform bit-identical state and journal hashes for v4 over 500 ticks on seed 42."""
+        w = WorldState(seed=42)
+        load_ecosystem_resources(w.resources)
+        load_agents(w, version="v4")
+        grid_w, grid_h = 10, 5
+
+        # 150 deterministic founders from stationary quantiles
+        p = load_agents_params("v4", verify_hash=True)
+        founders = p["founder_schedule"]["founders"]
+
+        for i, f in enumerate(founders):
+            cx = i % grid_w
+            cy = (i // grid_w) % grid_h
+            age = f["age_ticks"]
+            sex = f["sex"]
+            cd = f["initial_reproduction_cooldown"]
+            ppm = 5 if age < 5475 else 50 if age < 16425 else 250 if age < 25550 else 1000 if age < 36500 else 1000000
+
+            eid = create_v4_test_agent(
+                w, cell_x=cx, cell_y=cy,
+                sex=sex, age_ticks=age,
+                biomass=50.0, energy=100.0,
+                reproduction_cooldown=cd,
+                hazard_ppm=ppm
+            )
+            if sex == 1 and 5475 <= age < 16425:
+                w.entities.get_entity(eid).set_property("repro_ready_male", 1)
+
+        for _ in range(500):
+            w.advance_tick()
+
+        computed_state_hash = w.compute_state_hash()
+        computed_journal_hash = w.event_journal.last_hash
+
+        expected_state_hash = "4b760ef39a19c050400d209f0a8a283231dbdeab2e40fce25d7faebd9beadfbd"
+        expected_journal_hash = "ecece2abe0bc1dd184529fa83ac7dd747814450c36f8f2961f8c05ed61cf38fb"
+
+        self.assertEqual(computed_state_hash, expected_state_hash, "v4 500-tick state hash drifted")
+        self.assertEqual(computed_journal_hash, expected_journal_hash, "v4 500-tick journal hash drifted")
 
     @staticmethod
     def _run_cell_census(world: WorldState, cap: int = 12) -> tuple[int, dict[tuple[int, int], int]]:

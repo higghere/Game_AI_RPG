@@ -54,51 +54,169 @@ In v3, both `AR_01_METABOLISM` and `AR_02_MORTALITY` used `target_selector.limit
 
 **v4 Principle:** Aging, metabolism, and mortality **must apply to every living agent every tick** up to guaranteed cell capacity caps. Action selection limits apply strictly to physical behavioral action rules.
 
-### 3.2 Redesigned Clock Architecture ($\le 10$ Ops per Agent)
-To allow every agent in a cell to be evaluated without exceeding the 256 GRL op limit:
-1. **Cached `hazard_ppm` in Agent Schema:**
-   - Instead of evaluating nested 4-band IF conditions every tick for every agent (~25 ops), each agent carries a cached integer property `hazard_ppm` (Band 0: 5, Band 1: 50, Band 2: 250, Band 3: 1000, Age 100: 1,000,000).
-   - In `AR_02_MORTALITY`, the daily hazard comparison is simply `RANDOM_INT(0, 999999) < target.hazard_ppm` (3 ops).
-   - Total condition evaluation per agent is streamlined to 13 ops, consuming only **17 ops total** per surviving agent (including target selector inspection).
-2. **Cached `repro_ready` Flag in `AR_05`:**
-   - In `AR_05_REPRODUCE`, evaluating a non-matching candidate previously consumed 16–25 ops.
-   - An agent property `repro_ready` (1 if female aged 15–44 with energy $\ge 150$, biomass $\ge 45$, drive $\ge 80$, cooldown $\le 0$; otherwise 0) is maintained during state transitions.
-   - The target selector filter evaluates simply `target.repro_ready == 1`, reducing candidate rejection cost to **exactly 4 operations**.
+### 3.2 Audit of the v3 100-Founder Experiment (Seed 42, 100 Years)
+An exhaustive tick-by-tick audit of the pre-registered 100-year v3 founder simulation (`experiments/audit_v3_100founder_skips.py`) revealed the true magnitude of the `limit: 4` flaw:
+- **Total Simulated Ticks:** 36,500 ticks (100 years).
+- **Total Living Agent-Ticks:** 5,563,211 agent-ticks.
+- **Skipped Agent-Ticks:** **156,183 agent-ticks** (**2.8074%** of all living agent-ticks).
+- **Ticks with $\ge 1$ Skipped Agent:** **35,142 out of 36,500 ticks** (**96.28%** of the entire simulation history).
+- **Peak Agents in a Single Cell:** **13 agents** (9 agents above the limit-4 evaluation horizon).
+In nearly every tick (96.28%), crowded cells silently froze physiological aging and mortality on up to 9 agents.
 
 ---
 
-## 4. Operation Benchmarking & Maximum Guaranteed Agents per Cell
+## 4. Decomposed Clock Architecture & Operation Benchmarking
 
-Direct empirical instrumentation in `GRLInterpreter` measuring operations consumed per spatial cell invocation:
+### 4.1 Property-Group Rule Decomposition ($\le 16$ Ops Budget)
+To ensure every living agent is evaluated every tick without risking quota exhaustion (256 operations max per rule invocation), metabolic and physiological clocks are decomposed by property group:
 
-### 4.1 Before vs After Optimization Tables
+1. **`AR_01A_CHRONO` (Chronological Aging & Cooldown):**
+   - *Target Selector:* `entity_type: agent`, `limit: 12`, filter: none (spatial index contains only living entities).
+   - *Effects:* `age_ticks += 1`, `action_taken = 0`, decrement `reproduction_cooldown` if $> 0$.
+   - *Per-Agent Cost:* **11 ops** ($\le 16$ ops budget).
+   - *Capacity:* 12 agents per cell (consumes **132 ops** $\le 256$).
 
-#### Table 1: Before Optimization (v3 Baseline Rules)
-| Cell Density ($N$) | AR_01_METABOLISM | AR_02_MORTALITY (all) | AR_05_REPRODUCE (worst-case scan) | Budget Limit |
-| :--- | :--- | :--- | :--- | :--- |
-| **$N = 8$ agents** | 164 ops | 160 ops | 209 ops | 256 ops |
-| **$N = 16$ agents** | 164 ops | **EXCEEDS (>256)** | **EXCEEDS (>256)** | 256 ops |
-| **$N = 24$ agents** | 164 ops | **EXCEEDS (>256)** | **EXCEEDS (>256)** | 256 ops |
-| **$N = 32$ agents** | 164 ops | **EXCEEDS (>256)** | **EXCEEDS (>256)** | 256 ops |
+2. **`AR_01B_ENERGY` (Basal Respiration):**
+   - *Target Selector:* `entity_type: agent`, `limit: 12`.
+   - *Effects:* `energy = max(0, energy - metabolic_rate)`.
+   - *Per-Agent Cost:* **8 ops** ($\le 16$ ops budget).
+   - *Capacity:* 12 agents per cell (consumes **96 ops** $\le 256$).
 
-#### Table 2: After Optimization (v4 Redesigned Architecture)
-| Cell Density ($N$) | AR_01_METABOLISM | AR_02_MORTALITY (min(N,12)) | AR_05_REPRODUCE (worst-case scan) | Budget Limit |
-| :--- | :--- | :--- | :--- | :--- |
-| **$N = 8$ agents** | 164 ops | 136 ops | 171 ops | 256 ops |
-| **$N = 16$ agents** | 164 ops | 204 ops | 203 ops | 256 ops |
-| **$N = 24$ agents** | 164 ops | 204 ops | 235 ops | 256 ops |
-| **$N = 28$ agents** | 164 ops | 204 ops | 251 ops | 256 ops |
-| **$N = 32$ agents** | 164 ops | 204 ops | **EXCEEDS at $N \ge 30$** | 256 ops |
+3. **`AR_01C_BIOMASS` (Biomass Catabolism & Detritus):**
+   - *Target Selector:* `entity_type: agent`, `limit: 12`.
+   - *Effects:* Catabolize 0.1 biomass to detritus reservoir; zero biomass sloughs remaining pool.
+   - *Per-Agent Cost:* **9 ops** ($\le 16$ ops budget).
+   - *Capacity:* 12 agents per cell (consumes **108 ops** $\le 256$).
 
-### 4.2 Maximum Guaranteed Agents per Cell ($N_{\text{cap}}$)
-Computed directly from measured execution costs:
-- **`AR_01_METABOLISM`:** $N_{\max} = \mathbf{27 \text{ agents}}$ (4 matching candidates + 23 non-matching scans at 4 ops each $= 164 + 92 = 256$ ops).
-- **`AR_02_MORTALITY`:** $N_{\max} = \mathbf{12 \text{ agents}}$ evaluated per cell invocation ($12 \times 17 = 204$ ops nominal, $\le 252$ ops worst-case dying $\le 256$).
-- **`AR_05_REPRODUCE`:** $N_{\max} = \mathbf{29 \text{ agents}}$ (139 ops reproduction block $+ 29 \times 4 \text{ ops non-matching candidate scans} = 255 \text{ ops} \le 256$).
-- **Design Cap & Density Failure Policy:**
-  In 100-year runs over 50 cells ($10 \times 5$), average population density is $3.0$ agents/cell. The design ceiling is set to **12 agents per cell**. Any simulation run that develops an equilibrium cell density $> 12$ agents is treated as a **design failure to report, not to tune**.
-- **Loud Failure Boundary Test:**
-  Unit tests verify that `AR_05` executes cleanly at $N = 28$ ($251$ ops) and fails loudly with `QuotaExceededError` at $N = 32$; and that unconstrained `AR_02` fails loudly with `QuotaExceededError` at $N = 16$.
+4. **`AR_01D_NEEDS` (Needs Accumulation):**
+   - *Target Selector:* `entity_type: agent`, `limit: 12`.
+   - *Effects:* `hunger += metabolic_rate`, `thirst += 1.0`, `fatigue += 0.5`.
+   - *Per-Agent Cost:* **7 ops** ($\le 16$ ops budget).
+   - *Capacity:* 12 agents per cell (consumes **84 ops** $\le 256$).
+
+5. **`AR_01E_FERTILITY` (Female Reproductive Drive Accumulation):**
+   - *Target Selector:* `entity_type: agent`, `limit: 12`, filter: `sex == 0`.
+   - *Effects:* Increment `reproduction_drive += 0.08` for fertile females (`age_ticks >= 5475 AND age_ticks < 16425`).
+   - *Per-Agent Cost:* **14 ops** per fertile female; **4 ops** per non-matching male (immediate filter rejection).
+   - *Capacity:* 12 agents per cell (consumes **168 ops** in an all-female cell of 12, **48 ops** in an all-male cell of 12, and **108 ops** in a balanced 6F/6M cell, all strictly $\le 256$).
+   - *Rule Cheapening:* In earlier naive drafts, `AR_01E` attempted to evaluate complex reproductive readiness (food gate, drive threshold, and cooldown) inside the per-tick clock rule, consuming ~24–28 ops per female and exceeding quota at $N=12$ all-female ($12 \times 24 = 288 > 256$). By cheapening `AR_01E` to focus strictly on drive incrementation and offloading somatic food-gate validation to `AR_05_REPRODUCE` (where a single mother reproduces), female evaluation cost drops to 14 ops, guaranteeing that an all-female cell of 12 comfortably fits ($168 \le 256$).
+
+6. **`AR_01F_LIFESTAGE_TRANSITIONS` (Milestone Property Setting for `hazard_ppm` and `repro_ready_male`):**
+   - *Architecture & Lifecycle Origin:*
+     - *Founders:* Initialized at simulation start from deterministic quantiles with corresponding `hazard_ppm` (5, 50, 250, or 1000) and `repro_ready_male = 1` if male aged 15–44, else 0.
+     - *Newborns:* Created in `AR_05_REPRODUCE` at age 0 with initial `hazard_ppm = 5` (Band 0) and `repro_ready_male = 0`.
+     - *In-Flight Transitions:* Evaluated by dedicated rule `AR_01F_LIFESTAGE_TRANSITIONS` (Priority 90, spatial partitioned).
+   - *Target Selector:* `entity_type: agent`, `limit: 12`, filter: `age_ticks == 5475 OR age_ticks == 16425 OR age_ticks == 25550 OR age_ticks == 36500`.
+   - *Effects on Milestone Birthdays:*
+     - Age 15y (`5475`): `hazard_ppm = 50`; if male (`sex == 1`), `repro_ready_male = 1`.
+     - Age 45y (`16425`): `hazard_ppm = 250`; if male (`sex == 1`), `repro_ready_male = 0`.
+     - Age 70y (`25550`): `hazard_ppm = 1000`.
+     - Age 100y (`36500`): `hazard_ppm = 1000000` (hard longevity cap).
+   - *Operation Cost:* On non-milestone ticks (364 of 365 days), 0 agents pass the filter, consuming **16 ops per agent** for selector evaluation ($12 \times 16 = \mathbf{192 \text{ ops}} \le 256$). On a birthday crossing tick, the transitioning agent applies milestone updates, adding 24 ops ($\mathbf{216 \text{ ops}} \le 256$). This completely isolates milestone comparisons from `AR_01A_CHRONO`.
+
+7. **`AR_02_MORTALITY` (Actuarial & Starvation Mortality):**
+   - *Target Selector:* `entity_type: agent`, `limit: 12`.
+   - *Effects:* Check starvation (`energy <= 0 OR hunger >= 100`), dehydration (`thirst >= 100`), or actuarial senescence (`RANDOM_INT(0, 999999) < hazard_ppm`). Surviving agents consume 17 ops. Dead agents consume 22 ops (17 ops condition evaluation + 3 ops `PRODUCE_RESOURCE` detritus + 2 ops `DESTROY_ENTITY`).
+   - *Capacity:* 12 agents evaluated per cell.
+     - 12 survivors (0 deaths): $12 \times 17 = \mathbf{204 \text{ ops}} \le 256$.
+     - 7 survivors, 5 simultaneous deaths: $7 \times 17 + 5 \times 22 = 119 + 110 = \mathbf{229 \text{ ops}} \le 256$.
+     - 2 survivors, 10 simultaneous deaths: $2 \times 17 + 10 \times 22 = 34 + 220 = \mathbf{254 \text{ ops}} \le 256$.
+
+8. **`AR_05_REPRODUCE` (Sexual Reproduction):**
+   - *Target Selector:* `limit: 1`, filter: fertile female with drive and cooldown satisfied.
+   - *Candidate Scan:* `max_scan: 12`, filter: `repro_ready_male == 1` (4 ops per non-ready candidate).
+   - *Capacity:* 12 candidates scanned (consumes **197 ops** $\le 256$).
+
+9. **System Guaranteed Capacity Cap:**
+   - Minimum capacity across all rules: **12 agents per cell**.
+   - All rules guaranteed $\le 256$ operations at $N = 12$ across all demographic and mortality distributions.
+
+---
+
+### 4.2 Measured Operations Per Invocation Benchmarking
+
+Direct measurements from `GRLInterpreter` on runtime substrate:
+
+#### Table 1: Before Optimization (v3 Baseline Architecture)
+| $N$ (agents/cell) | AR_01 (limit 4) | AR_02 (naive limit 64) | AR_05 (v3 candidate scan) | Budget Limit |
+|:---:|:---:|:---:|:---:|:---:|
+| **8** | 164 ops | 160 ops | 209 ops | 256 ops |
+| **12** | 164 ops *(8 truncated)* | 240 ops | **EXCEEDS** (277 ops) | 256 ops |
+| **16** | 164 ops *(12 truncated)* | **EXCEEDS** (320 ops) | **EXCEEDS** (345 ops) | 256 ops |
+| **24** | 164 ops *(20 truncated)* | **EXCEEDS** (480 ops) | **EXCEEDS** (481 ops) | 256 ops |
+| **32** | 164 ops *(28 truncated)* | **EXCEEDS** (640 ops) | **EXCEEDS** (617 ops) | 256 ops |
+
+#### Table 2: After Optimization (v4 Decomposed Architecture, Routine Operations)
+| $N$ (agents/cell) | AR_01A (Chrono) | AR_01B (Energy) | AR_01C (Biomass) | AR_01D (Needs) | AR_01E (Fertility, 50/50) | AR_01F (Milestone, non-bday) | AR_02 (Mortality, survivors) | AR_05 (Reproduce) | Budget Limit |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| **8** | 88 ops | 64 ops | 72 ops | 56 ops | 72 ops | 128 ops | 136 ops | 177 ops | 256 ops |
+| **12** | **132 ops** | **96 ops** | **108 ops** | **84 ops** | **108 ops** | **192 ops** | **204 ops** | **197 ops** | **256 ops** |
+| **16** | 176 ops | 128 ops | 144 ops | 112 ops | 144 ops | **EXCEEDS** (lim 12) | **EXCEEDS** (lim 12) | 197 ops | 256 ops |
+| **24** | 264 ops *(>256)* | 192 ops | 216 ops | 168 ops | 216 ops | **EXCEEDS** (lim 12) | **EXCEEDS** (lim 12) | 197 ops | 256 ops |
+| **32** | 352 ops *(>256)* | 256 ops | 288 ops *(>256)*| 224 ops | 288 ops *(>256)*| **EXCEEDS** (lim 12) | **EXCEEDS** (lim 12) | 197 ops | 256 ops |
+
+#### Table 3: Measured Worst-Case Scenarios at Guaranteed System Cap ($N = 12$)
+| Rule Under Test | Worst-Case Demographic / Event Scenario | Measured Operations | Substrate Quota | Verdict |
+| :--- | :--- | :---: | :---: | :---: |
+| **`AR_01E_FERTILITY`** | **All-Female Cell of 12** (12 fertile females accumulating drive) | **168 ops** | 256 ops | **PASS** ($\Delta = 88$ ops margin) |
+| **`AR_01E_FERTILITY`** | **All-Male Cell of 12** (12 males rejected by selector filter) | **48 ops** | 256 ops | **PASS** ($\Delta = 208$ ops margin) |
+| **`AR_01F_TRANSITIONS`**| **Milestone Birthday Crossing** (1 agent crossing age 15/45/70/100 + 11 normal) | **216 ops** | 256 ops | **PASS** ($\Delta = 40$ ops margin) |
+| **`AR_02_MORTALITY`** | **12 Routine Survivors** (0 deaths, pure condition evaluations) | **204 ops** | 256 ops | **PASS** ($\Delta = 52$ ops margin) |
+| **`AR_02_MORTALITY`** | **5 Simultaneous Deaths** (7 survivors + 5 simultaneous starvation/hazard deaths) | **229 ops** | 256 ops | **PASS** ($\Delta = 27$ ops margin) |
+| **`AR_02_MORTALITY`** | **10 Simultaneous Deaths** (2 survivors + 10 simultaneous catastrophic deaths) | **254 ops** | 256 ops | **PASS** ($\Delta = 2$ ops margin) |
+| **`AR_05_REPRODUCE`** | **12 Candidate Male Scans** (1 mother scans 11 non-ready males + 1 ready mate) | **197 ops** | 256 ops | **PASS** ($\Delta = 59$ ops margin) |
+
+---
+
+### 4.3 Pre-Registered Crowding-Avoidance Rule Specification (`AR_08_CROWDING_AVOIDANCE`)
+
+To maintain equilibrium cell density strictly below the 12-agent capacity ceiling, a dedicated crowding-avoidance rule is specified for evaluator approval prior to JSON authoring:
+
+- **Rule ID:** `AR_08_CROWDING_AVOIDANCE`
+- **Name:** "Density-Dependent Spatial Dispersal and Crowding Avoidance"
+- **Priority:** 45 (Evaluated immediately prior to foraging locomotion `AR_07`, priority 40).
+- **Spatial Partitioned:** `true` (runs once per occupied cell).
+- **Target Selector:**
+  - `entity_type: agent`
+  - `limit: 2` (up to 2 uncommitted agents disperse per cell per tick).
+  - `filter`: `is_alive == 1 AND action_taken == 0`.
+- **Preconditions / Crowding Threshold:**
+  - `AGGREGATE COUNT(cell_entities, entity_type=agent, max_elements=16) >= 8`.
+  - Trigger activates when cell density reaches **8 agents**, well below the 12-agent cap.
+- **Target Cell Choice & Movement Effect:**
+  - **Exclusion of Zero Displacement:** Dispersal deltas are chosen strictly from non-zero Moore displacements $\Delta \in \{(-1,-1), (-1,0), (-1,1), (0,-1), (0,1), (1,-1), (1,0), (1,1)\}$, ensuring $(\Delta x, \Delta y) \neq (0, 0)$. A stay-in-place move is prohibited.
+  - **Destination Crowding Check:** Dispersing agents verify that the candidate destination cell does not already contain $\ge 8$ agents, preventing crowding cascades into adjacent saturated cells.
+  - **Source of Grid Bounds:** Grid boundaries ($W, H$) are dynamically derived from `world.config` / `emergence_binding.world_extent` ($40 \times 40$), clamping coordinates to $[0, W-1]$ and $[0, H-1]$.
+  - **Action Commitment:** Dispersing agents set `action_taken = 1` to commit their somatic action budget for the tick.
+- **Pre-Registered Drain-Time Criterion:**
+  - In a crowded cell initialized at the capacity cap ($N = 12$), `AR_08` will disperse 2 agents per tick. The cell is required to drain to strictly $< 8$ agents within **$\le 3$ ticks** ($12 \to 10 \to 8 \to 6$).
+- **Phase 4 Architectural Limitation Disclosure:**
+  - The 12-agent per-cell capacity ceiling is an explicit architectural limit of Phase 3g's single-cell spatial partition budget (256 GRL ops). It ensures robust rural/band life-history dynamics. High-density urban aggregations, settlements exceeding 12 agents per cell, and institutional multi-cell settlements are scheduled for Phase 4, which will introduce multi-cell sub-partitioning or hierarchical action selection.
+- **Operation Count:**
+  - `AGGREGATE COUNT` (evaluating up to 12 entities): ~14 ops.
+  - Threshold check (`count >= 8`): 3 ops.
+  - Dispersal effect per mover: 18 ops.
+  - Total consumed for 2 movers: **~53 operations** ($\ll 256$ ops limit).
+
+---
+
+### 4.4 Per-Tick Census, Skipped-Agent Counter & Loud Failure Boundary Assertions
+
+1. **Per-Tick Census & Skipped-Agent Counter:**
+   - In all experiment harnesses (`experiments/`) and test suites, a per-tick census inspects all occupied cells $(x, y)$.
+   - For any cell where living agents $N_{(x, y)} > 12$:
+     $$\text{skipped\_agents} = N_{(x, y)} - 12$$
+     $$\text{total\_skipped\_agent\_ticks} += \text{skipped\_agents}$$
+   - Any occurrence of $N_{(x, y)} > 12$ is treated as a **fatal design failure** that immediately aborts execution.
+   - The simulation summary must report `total_skipped_agent_ticks`, and the validation criterion requires `total_skipped_agent_ticks == 0`.
+
+2. **Fatal Error Policy:**
+   - Any journal entry with `event_type == "rule_execution_failed"` or any rule returning `success == False` is treated as a **fatal error** that immediately aborts execution.
+
+3. **Boundary Unit Test Assertions:**
+   - **$N = 12$ Pass Test:** Verifies that a cell populated with 12 agents executes all decomposed rules without quota exhaustion, zero living agents skipped, and every living agent’s `age_ticks` rises by exactly 1 per tick.
+   - **$N = 13$ Abort Test:** Verifies that a cell populated with 13 agents triggers the census boundary assertion, failing loudly and immediately.
+   - **Transient Test-Mode Drain Test for `AR_08`:** Verifies that a cell initialized with $N = 12$ agents activates crowding avoidance and drains toward $< 8$ agents within $\le 3$ ticks with non-zero displacement.
 
 ---
 

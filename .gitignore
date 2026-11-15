@@ -6,3 +6,5 @@ __pycache__/
 *.tmp
 /data/
 reference_r3f/
+engine/
+tests/controller/

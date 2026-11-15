@@ -371,4 +371,16 @@ The transition from Version 1.0/1.1 (`agents_params_v1.json`) to Version 2.0 (`a
   2. Synchronized `thirst_satisfaction` ($50.0$) and `child_base_energy` ($50.0$) to maintain exact rule-to-params parity in `test_rule_constants_match_params_file`.
   3. Reconciled calibration log and changelog entries.
 
+---
+
+### 13.4 Substrate Audit Caveat: v3 Limit-4 Clock & Mortality Truncation
+A full 36,500-tick audit of the pre-registered 100-year founder run under `agents_params_v3.json` (`experiments/audit_v3_100founder_skips.py`) revealed an unphysical density-dependent suppression caused by `target_selector.limit = 4` in `AR_01_METABOLISM` and `AR_02_MORTALITY`:
+- **Total Simulated Ticks:** 36,500 ticks (100 years).
+- **Total Living Agent-Ticks:** 5,563,211 agent-ticks.
+- **Skipped Agent-Ticks:** **156,183 agent-ticks** (**2.8074%** of all living agent-ticks).
+- **Ticks with $\ge 1$ Skipped Agent:** **35,142 out of 36,500 ticks** (**96.28%** of all ticks).
+- **Peak Agents in a Single Cell:** **13 agents** (9 agents above the limit-4 evaluation window).
+Whenever local density exceeded 4 agents in a cell, any agents beyond the 4th were silently skipped by aging, needs growth, basal respiration, and mortality. This structural limitation motivated the Phase 3g clock decomposition architecture (`AR_01A`–`AR_01E` and `AR_02`) with a guaranteed cell capacity of at least 12 agents.
+
+
 

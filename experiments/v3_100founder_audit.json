@@ -1,0 +1,9 @@
+{
+  "total_ticks": 36500,
+  "total_agent_ticks": 5563211,
+  "skipped_agent_ticks": 156183,
+  "fraction_agent_ticks_skipped_pct": 2.8074254239143546,
+  "ticks_with_skips": 35142,
+  "fraction_ticks_with_skips_pct": 96.27945205479452,
+  "peak_agents_in_cell": 13
+}

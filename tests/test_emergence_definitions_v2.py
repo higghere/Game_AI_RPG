@@ -753,6 +753,7 @@ class TestEmergenceDefinitionsV2(unittest.TestCase):
     # 5. Calibration Tests (FPR <= 3%, Power >= 95%)
     # =========================================================================
 
+    @unittest.skipIf(os.environ.get("SKIP_SLOW_TESTS") == "1", "Skipping slow Monte Carlo calibration test on non-primary CI runner")
     def test_settlement_v2_calibration_false_positive_rate(self) -> None:
         """Evaluates 200 independent uniform random worlds; FPR must be <= 3% (bound: 6/200)."""
         extent = (0, 0, 19, 19)
@@ -783,6 +784,7 @@ class TestEmergenceDefinitionsV2(unittest.TestCase):
         fpr_percentage = (fp_count / 200.0) * 100.0
         self.assertLessEqual(fp_count, 6, f"FPR exceeded 3% bound: {fp_count}/200 ({fpr_percentage:.1f}%)")
 
+    @unittest.skipIf(os.environ.get("SKIP_SLOW_TESTS") == "1", "Skipping slow Monte Carlo calibration test on non-primary CI runner")
     def test_settlement_v2_calibration_power_n100_and_n300(self) -> None:
         """Statistical power at 3x expectation must be >= 95% at N=100 and N=300 across 100 worlds."""
         # N=100 on 20x20

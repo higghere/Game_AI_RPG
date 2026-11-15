@@ -292,6 +292,262 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
         self.assertTrue(success)
         self.assertEqual(len(w.entities._entities), init_count, "Reproduction occurred with zero males present!")
 
+    def test_08_rule_constants_match_params_v4(self) -> None:
+        """Assert that rule constants across GRL JSON rules_v4 equal parameters in agents_params_v4.json."""
+        import json
+        from genesis.agents.loader import DATA_DIR
+        p = load_agents_params("v4", verify_hash=True)
+        rules_dir = DATA_DIR / "rules_v4"
+
+        def extract_literals(node: Any) -> list[str]:
+            lits = []
+            if isinstance(node, dict):
+                if node.get("op") == "LITERAL":
+                    lits.append(str(node.get("value")))
+                for v in node.values():
+                    lits.extend(extract_literals(v))
+            elif isinstance(node, list):
+                for item in node:
+                    lits.extend(extract_literals(item))
+            return lits
+
+        # Verify all rules exist as JSON and verify constants
+        for r_name in [
+            "AR_01_METABOLISM",
+            "AR_02_MORTALITY",
+            "AR_03_DRINK",
+            "AR_04_EAT",
+            "AR_05_REPRODUCE",
+            "AR_06_REST",
+            "AR_07_FORAGE_MOVE",
+        ]:
+            r_path = rules_dir / f"{r_name}.json"
+            self.assertTrue(r_path.exists(), f"Rule file {r_path} not found")
+
+        # AR_01_METABOLISM.json
+        with open(rules_dir / "AR_01_METABOLISM.json", "r", encoding="utf-8") as f:
+            ar01_lits = extract_literals(json.load(f))
+        self.assertIn(p["actions"]["metabolism"]["basal_biomass_slough"], ar01_lits)
+        self.assertIn(p["actions"]["metabolism"]["reproduction_drive_increment"], ar01_lits)
+        self.assertIn(str(p["actions"]["reproduction"]["maturity_age_ticks"]), ar01_lits)
+        self.assertIn(str(p["actions"]["reproduction"]["fertility_window_end_ticks"]), ar01_lits)
+        self.assertIn(p["actions"]["reproduction"]["reproduction_drive_threshold"], ar01_lits)
+
+        # AR_02_MORTALITY.json
+        with open(rules_dir / "AR_02_MORTALITY.json", "r", encoding="utf-8") as f:
+            ar02_lits = extract_literals(json.load(f))
+        self.assertIn(p["needs_dynamics"]["starvation_hunger_threshold"], ar02_lits)
+        self.assertIn(p["needs_dynamics"]["dehydration_thirst_threshold"], ar02_lits)
+
+        # AR_03_DRINK.json
+        with open(rules_dir / "AR_03_DRINK.json", "r", encoding="utf-8") as f:
+            ar03_lits = extract_literals(json.load(f))
+        self.assertIn(p["needs_dynamics"]["thirst_trigger_threshold"], ar03_lits)
+        self.assertIn(p["actions"]["drink"]["water_intake"], ar03_lits)
+        self.assertIn(p["actions"]["drink"]["thirst_satisfaction"], ar03_lits)
+
+        # AR_04_EAT.json
+        with open(rules_dir / "AR_04_EAT.json", "r", encoding="utf-8") as f:
+            ar04_lits = extract_literals(json.load(f))
+        self.assertIn(p["needs_dynamics"]["hunger_trigger_threshold"], ar04_lits)
+        self.assertIn(p["actions"]["eat_autotroph"]["intake_mass"], ar04_lits)
+        self.assertIn(p["actions"]["eat_autotroph"]["base_energy_yield"], ar04_lits)
+        self.assertIn(p["actions"]["eat_autotroph"]["hunger_satisfaction"], ar04_lits)
+        self.assertIn(p["mass_and_thermodynamics"]["biomass_cap"], ar04_lits)
+
+        # AR_05_REPRODUCE.json
+        with open(rules_dir / "AR_05_REPRODUCE.json", "r", encoding="utf-8") as f:
+            ar05_lits = extract_literals(json.load(f))
+        self.assertIn(str(p["actions"]["reproduction"]["interbirth_cooldown_ticks"]), ar05_lits)
+        self.assertIn(p["actions"]["reproduction"]["food_gate_energy_min"], ar05_lits)
+        self.assertIn(p["actions"]["reproduction"]["food_gate_biomass_min"], ar05_lits)
+        self.assertIn(p["actions"]["reproduction"]["child_base_biomass"], ar05_lits)
+        self.assertIn(p["actions"]["reproduction"]["child_base_energy"], ar05_lits)
+
+        # AR_06_REST.json
+        with open(rules_dir / "AR_06_REST.json", "r", encoding="utf-8") as f:
+            ar06_lits = extract_literals(json.load(f))
+        self.assertIn(p["needs_dynamics"]["fatigue_trigger_threshold"], ar06_lits)
+        self.assertIn(p["actions"]["rest"]["fatigue_recovery"], ar06_lits)
+        self.assertIn(p["actions"]["rest"]["energy_recovery"], ar06_lits)
+
+        # AR_07_FORAGE_MOVE.json
+        with open(rules_dir / "AR_07_FORAGE_MOVE.json", "r", encoding="utf-8") as f:
+            ar07_lits = extract_literals(json.load(f))
+        self.assertIn(p["actions"]["forage_move"]["base_fatigue_cost"], ar07_lits)
+
+    def test_09_boundary_density_cap_n12_passes(self) -> None:
+        """Verify cell of N=12 agents passes per-tick census with zero skips, all age by 1, and zero quota failures."""
+        from genesis.grl.parser import GRLParser
+        w = WorldState(seed=42)
+        load_ecosystem_resources(w.resources)
+        load_agents(w, version="v4")
+
+        # Decomposed chronological clock with capacity 12
+        ar_01a_def = {
+            "rule_id": "AR_01A_CHRONO",
+            "name": "Agent Chronological Aging",
+            "version": "2.0.0",
+            "author": "genesis_phase3g",
+            "priority": 95,
+            "spatial_partitioned": True,
+            "target_selector": {
+                "entity_type": "agent",
+                "limit": 12
+            },
+            "preconditions": [],
+            "effects": [
+                {
+                    "op": "ADJUST_PROPERTY",
+                    "entity": "target",
+                    "property": "age_ticks",
+                    "delta": {"op": "LITERAL", "type": "INT64", "value": "1"}
+                }
+            ]
+        }
+        r_01a = GRLParser().parse_rule(ar_01a_def)
+
+        # Create exactly 12 agents in cell (0, 0)
+        eids = [create_v4_test_agent(w, cell_x=0, cell_y=0, sex=i % 2, age_ticks=100) for i in range(12)]
+
+        # Per-tick census check
+        total_skips, cell_counts = self._run_cell_census(w, cap=12)
+        self.assertEqual(total_skips, 0, f"Expected 0 skipped agents at cap N=12, got {total_skips}")
+        self.assertEqual(cell_counts.get((0, 0)), 12)
+
+        # Execute chronological rule
+        interp = GRLInterpreter()
+        success, msg = interp.execute_rule(r_01a, w, cell=(0, 0))
+        self.assertTrue(success, f"Rule execution failed at N=12: {msg}")
+
+        # Assert every single living agent aged by exactly 1 tick
+        for eid in eids:
+            ent = w.entities.get_entity(eid)
+            self.assertEqual(ent.get_property("age_ticks"), 101, f"Agent {eid} was skipped or did not age by 1")
+
+    def test_10_boundary_density_cap_n13_aborts(self) -> None:
+        """Verify cell of N=13 agents triggers per-tick census check and fails loudly (1 skipped agent)."""
+        w = WorldState(seed=42)
+        load_ecosystem_resources(w.resources)
+        load_agents(w, version="v4")
+
+        # Create 13 agents in cell (0, 0)
+        for i in range(13):
+            create_v4_test_agent(w, cell_x=0, cell_y=0, sex=i % 2, age_ticks=100)
+
+        # Per-tick census check must detect the skip and abort
+        total_skips, cell_counts = self._run_cell_census(w, cap=12)
+        self.assertEqual(total_skips, 1, f"Expected exactly 1 skipped agent at N=13, got {total_skips}")
+        self.assertEqual(cell_counts.get((0, 0)), 13)
+
+        # Verify fatal census assertion
+        with self.assertRaises(AssertionError) as ctx:
+            self._assert_census_within_capacity(w, cap=12)
+        self.assertIn("Cell (0, 0) exceeded guaranteed capacity cap: 13 > 12", str(ctx.exception))
+
+    def test_11_ar_08_transient_drain(self) -> None:
+        """Verify transient test-mode AR_08 drains a cell of 12 agents to <8 within <=3 ticks."""
+        from genesis.grl.parser import GRLParser
+        ar_08_def = {
+            "rule_id": "AR_08_CROWDING_AVOIDANCE",
+            "name": "Density-Dependent Spatial Dispersal and Crowding Avoidance",
+            "version": "2.0.0",
+            "author": "genesis_phase3g",
+            "priority": 45,
+            "spatial_partitioned": True,
+            "target_selector": {
+                "entity_type": "agent",
+                "limit": 2,
+                "filter": {
+                    "op": "AND",
+                    "left": {"op": "EQUALS", "left": {"op": "GET_PROPERTY", "entity": "target", "property": "is_alive"}, "right": {"op": "LITERAL", "type": "INT64", "value": "1"}},
+                    "right": {"op": "EQUALS", "left": {"op": "GET_PROPERTY", "entity": "target", "property": "action_taken"}, "right": {"op": "LITERAL", "type": "INT64", "value": "0"}}
+                }
+            },
+            "preconditions": [
+                {
+                    "op": "GREATER_THAN_OR_EQUAL",
+                    "left": {
+                        "op": "AGGREGATE",
+                        "aggregate_func": "COUNT",
+                        "collection_source": "cell_entities",
+                        "entity_type": "agent",
+                        "max_elements": 16
+                    },
+                    "right": {"op": "LITERAL", "type": "INT64", "value": "8"}
+                }
+            ],
+            "effects": [
+                {
+                    "op": "ADJUST_PROPERTY",
+                    "entity": "target",
+                    "property": "cell_x",
+                    "delta": {"op": "LITERAL", "type": "INT64", "value": "1"}
+                },
+                {
+                    "op": "SET_PROPERTY",
+                    "entity": "target",
+                    "property": "action_taken",
+                    "value": {"op": "LITERAL", "type": "INT64", "value": "1"}
+                }
+            ]
+        }
+        r_08 = GRLParser().parse_rule(ar_08_def)
+
+        w = WorldState(seed=42)
+        load_ecosystem_resources(w.resources)
+        load_agents(w, version="v4")
+
+        # Place 12 agents in cell (10, 10)
+        eids = [create_v4_test_agent(w, cell_x=10, cell_y=10, sex=i % 2, age_ticks=6000) for i in range(12)]
+        interp = GRLInterpreter()
+
+        self.assertEqual(len(w.spatial_index.get_entities_in_cell(10, 10)), 12)
+
+        # Drain loop (at most 3 ticks)
+        ticks = 0
+        while ticks < 3:
+            ticks += 1
+            for eid in eids:
+                w.entities.get_entity(eid).set_property("action_taken", 0)
+            success, msg = interp.execute_rule(r_08, w, cell=(10, 10))
+            self.assertTrue(success, f"AR_08 execution failed: {msg}")
+            curr_density = len(w.spatial_index.get_entities_in_cell(10, 10))
+            if curr_density < 8:
+                break
+
+        final_density = len(w.spatial_index.get_entities_in_cell(10, 10))
+        self.assertLess(final_density, 8, f"Cell did not drain to <8 within 3 ticks; current={final_density}")
+        self.assertLessEqual(ticks, 3, f"Drain took {ticks} ticks > 3 ticks criterion")
+
+        # Verify that all moved agents experienced non-zero displacement ((delta_x, delta_y) != (0, 0))
+        displaced_agents = [eid for eid in eids if w.entities.get_entity(eid).get_property("cell_x") != 10]
+        self.assertEqual(len(displaced_agents), 12 - final_density)
+        for eid in displaced_agents:
+            self.assertEqual(w.entities.get_entity(eid).get_property("cell_x"), 11)
+
+    @staticmethod
+    def _run_cell_census(world: WorldState, cap: int = 12) -> tuple[int, dict[tuple[int, int], int]]:
+        """Inspect all cells; return (total_skipped_agent_ticks, cell_densities)."""
+        cell_counts: dict[tuple[int, int], int] = {}
+        for ent in world.entities.all_entities():
+            if ent.entity_type == "agent" and ent.get_property("is_alive") == 1 and ent.is_active:
+                cell = (int(ent.get_property("cell_x")), int(ent.get_property("cell_y")))
+                cell_counts[cell] = cell_counts.get(cell, 0) + 1
+        total_skips = sum(max(0, count - cap) for count in cell_counts.values())
+        return total_skips, cell_counts
+
+    def _assert_census_within_capacity(self, world: WorldState, cap: int = 12) -> None:
+        """Assert fatal abort if any cell exceeds guaranteed capacity cap."""
+        total_skips, cell_counts = self._run_cell_census(world, cap=cap)
+        for cell, count in cell_counts.items():
+            if count > cap:
+                raise AssertionError(
+                    f"Fatal census violation: Cell {cell} exceeded guaranteed capacity cap: {count} > {cap} "
+                    f"({count - cap} agents skipped)"
+                )
+        self.assertEqual(total_skips, 0, f"Total skipped agent-ticks must be 0, got {total_skips}")
+
 
 if __name__ == "__main__":
     unittest.main()

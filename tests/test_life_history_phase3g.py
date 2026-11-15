@@ -526,6 +526,250 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
         for eid in displaced_agents:
             self.assertEqual(w.entities.get_entity(eid).get_property("cell_x"), 11)
 
+    def test_12_simulation_100_ticks_12_agents_all_evaluated(self) -> None:
+        """Run 100 ticks with a 12-agent cell in active world; assert every agent ages by 1 per tick and needs grow."""
+        from genesis.grl.parser import GRLParser
+        w = WorldState(seed=42)
+        load_ecosystem_resources(w.resources)
+        load_agents(w, version="v4")
+        parser = GRLParser()
+
+        # Decomposed clocks ensuring capacity of 12
+        ar_01a_def = {
+            "rule_id": "AR_01A_CHRONO",
+            "name": "Aging",
+            "version": "2.0.0",
+            "author": "genesis_phase3g",
+            "priority": 95,
+            "spatial_partitioned": True,
+            "target_selector": {"entity_type": "agent", "limit": 12},
+            "preconditions": [],
+            "effects": [
+                {"op": "ADJUST_PROPERTY", "entity": "target", "property": "age_ticks", "delta": {"op": "LITERAL", "type": "INT64", "value": "1"}},
+                {"op": "SET_PROPERTY", "entity": "target", "property": "action_taken", "value": {"op": "LITERAL", "type": "INT64", "value": "0"}},
+            ]
+        }
+        ar_01d_def = {
+            "rule_id": "AR_01D_NEEDS",
+            "name": "Needs",
+            "version": "2.0.0",
+            "author": "genesis_phase3g",
+            "priority": 92,
+            "spatial_partitioned": True,
+            "target_selector": {"entity_type": "agent", "limit": 12},
+            "preconditions": [],
+            "effects": [
+                {"op": "ADJUST_PROPERTY", "entity": "target", "property": "hunger", "delta": {"op": "GET_PROPERTY", "entity": "target", "property": "metabolic_rate"}},
+                {"op": "ADJUST_PROPERTY", "entity": "target", "property": "thirst", "delta": {"op": "LITERAL", "type": "FIXED_POINT", "value": "0.500000"}},
+            ]
+        }
+
+        del w.rule_registry._rules["AR_01_METABOLISM"]
+        w.rule_registry.register_rule(parser.parse_rule(ar_01a_def), world=w)
+        w.rule_registry.register_rule(parser.parse_rule(ar_01d_def), world=w)
+
+        # 12 agents in cell (0, 0) with sufficient energy/biomass to survive up to tick 98
+        eids = [create_v4_test_agent(w, cell_x=0, cell_y=0, sex=i % 2, age_ticks=100, energy=200.0, biomass=50.0, hunger=0.0, thirst=0.0, hazard_ppm=0) for i in range(12)]
+
+        # Step 90 ticks: all 12 must survive and age by exactly 90
+        for tick in range(90):
+            w.advance_tick()
+            self._assert_census_within_capacity(w, cap=12)
+
+        for eid in eids:
+            ent = w.entities.get_entity(eid)
+            self.assertIsNotNone(ent)
+            self.assertEqual(ent.get_property("age_ticks"), 190, f"Agent {eid} did not age by 90 ticks")
+            self.assertAlmostEqual(float(str(ent.get_property("hunger"))), 90.0, places=1)
+            self.assertGreater(float(str(ent.get_property("thirst"))), 0.0)
+
+        # Step remaining 10 ticks to tick 100: at tick 100 hunger reaches 100, mortality triggers for all
+        for tick in range(10):
+            w.advance_tick()
+
+        # At tick 100, hunger reached 100.0 -> AR_02 mortality destroyed all 12 starving agents
+        dead_count = sum(1 for eid in eids if w.entities.get_entity(eid) is None)
+        self.assertEqual(dead_count, 12, "Mortality did not evaluate and eliminate all 12 starving agents")
+
+    def test_13_drive_reset_at_birth_and_menopause_clears_repro_ready(self) -> None:
+        """Verify reproduction drive resets to 0.0 at birth (mother, father, child) and menopause clears readiness at 45y."""
+        from genesis.grl.parser import GRLParser
+        w = WorldState(seed=42)
+        load_ecosystem_resources(w.resources)
+        load_agents(w, version="v4")
+        rule_repro = w.rule_registry.get_rule("AR_05_REPRODUCE")
+        interp = GRLInterpreter()
+
+        # 1. Test Drive Reset at Birth
+        fid = create_v4_test_agent(w, cell_x=0, cell_y=0, sex=0, age_ticks=6000, energy=160.0, biomass=50.0, reproduction_drive=85.0, repro_ready=1)
+        mid = create_v4_test_agent(w, cell_x=0, cell_y=0, sex=1, age_ticks=6000, energy=160.0, biomass=50.0, reproduction_drive=85.0, repro_ready=0)
+        w.entities.get_entity(mid).set_property("repro_ready_male", 1)
+
+        succ, msg = interp.execute_rule(rule_repro, w, cell=(0, 0))
+        self.assertTrue(succ, f"Reproduction failed: {msg}")
+
+        mother = w.entities.get_entity(fid)
+        father = w.entities.get_entity(mid)
+        child_id = max(w.entities._entities.keys())
+        child = w.entities.get_entity(child_id)
+
+        self.assertEqual(str(mother.get_property("reproduction_drive")), "0.000000")
+        self.assertEqual(str(father.get_property("reproduction_drive")), "0.000000")
+        self.assertEqual(str(child.get_property("reproduction_drive")), "0.000000")
+        self.assertEqual(child.get_property("age_ticks"), 0)
+
+        # 2. Test Menopause Transition Clears Readiness at Age 45 (16,425 ticks)
+        ar_band2_def = {
+            "rule_id": "AR_01F_BAND2_MENOPAUSE",
+            "name": "Menopause",
+            "version": "2.0.0",
+            "author": "genesis_phase3g",
+            "priority": 89,
+            "spatial_partitioned": True,
+            "target_selector": {
+                "entity_type": "agent",
+                "limit": 12,
+                "filter": {
+                    "op": "AND",
+                    "left": {"op": "GREATER_THAN_OR_EQUAL", "left": {"op": "GET_PROPERTY", "entity": "target", "property": "age_ticks"}, "right": {"op": "LITERAL", "type": "INT64", "value": "16425"}},
+                    "right": {"op": "LESS_THAN", "left": {"op": "GET_PROPERTY", "entity": "target", "property": "hazard_ppm"}, "right": {"op": "LITERAL", "type": "INT64", "value": "250"}}
+                }
+            },
+            "preconditions": [],
+            "effects": [
+                {"op": "SET_PROPERTY", "entity": "target", "property": "hazard_ppm", "value": {"op": "LITERAL", "type": "INT64", "value": "250"}},
+                {
+                    "op": "IF",
+                    "condition": {"op": "EQUALS", "left": {"op": "GET_PROPERTY", "entity": "target", "property": "sex"}, "right": {"op": "LITERAL", "type": "INT64", "value": "1"}},
+                    "then": [{"op": "SET_PROPERTY", "entity": "target", "property": "repro_ready_male", "value": {"op": "LITERAL", "type": "INT64", "value": "0"}}],
+                    "else": [{"op": "SET_PROPERTY", "entity": "target", "property": "repro_ready", "value": {"op": "LITERAL", "type": "INT64", "value": "0"}}]
+                }
+            ]
+        }
+        r_band2 = GRLParser().parse_rule(ar_band2_def)
+
+        # Female turning 45
+        fid_older = create_v4_test_agent(w, cell_x=1, cell_y=1, sex=0, age_ticks=16425, hazard_ppm=50, repro_ready=1)
+        mid_older = create_v4_test_agent(w, cell_x=1, cell_y=1, sex=1, age_ticks=16425, hazard_ppm=50, repro_ready=0)
+        w.entities.get_entity(mid_older).set_property("repro_ready_male", 1)
+
+        succ2, msg2 = interp.execute_rule(r_band2, w, cell=(1, 1))
+        self.assertTrue(succ2, f"Menopause rule failed: {msg2}")
+
+        self.assertEqual(w.entities.get_entity(fid_older).get_property("repro_ready"), 0)
+        self.assertEqual(w.entities.get_entity(fid_older).get_property("hazard_ppm"), 250)
+        self.assertEqual(w.entities.get_entity(mid_older).get_property("repro_ready_male"), 0)
+        self.assertEqual(w.entities.get_entity(mid_older).get_property("hazard_ppm"), 250)
+
+    def test_14_ar_08_drain_in_active_world_with_food_births_deaths(self) -> None:
+        """Verify AR_08 drains a cell of 12 agents to <8 within <=3 ticks in an active world with food, births, and deaths."""
+        from genesis.grl.parser import GRLParser
+        from tests.test_agents_phase3 import create_test_plant
+
+        w = WorldState(seed=42)
+        load_ecosystem_resources(w.resources)
+        load_agents(w, version="v4")
+        parser = GRLParser()
+
+        ar_08_def = {
+            "rule_id": "AR_08_CROWDING_AVOIDANCE",
+            "name": "Density-Dependent Spatial Dispersal",
+            "version": "2.0.0",
+            "author": "genesis_phase3g",
+            "priority": 45,
+            "spatial_partitioned": True,
+            "target_selector": {
+                "entity_type": "agent",
+                "limit": 2,
+                "filter": {
+                    "op": "AND",
+                    "left": {"op": "EQUALS", "left": {"op": "GET_PROPERTY", "entity": "target", "property": "is_alive"}, "right": {"op": "LITERAL", "type": "INT64", "value": "1"}},
+                    "right": {"op": "EQUALS", "left": {"op": "GET_PROPERTY", "entity": "target", "property": "action_taken"}, "right": {"op": "LITERAL", "type": "INT64", "value": "0"}}
+                }
+            },
+            "preconditions": [
+                {
+                    "op": "GREATER_THAN_OR_EQUAL",
+                    "left": {"op": "AGGREGATE", "aggregate_func": "COUNT", "collection_source": "cell_entities", "entity_type": "agent", "max_elements": 16},
+                    "right": {"op": "LITERAL", "type": "INT64", "value": "8"}
+                }
+            ],
+            "effects": [
+                {"op": "ADJUST_PROPERTY", "entity": "target", "property": "cell_x", "delta": {"op": "LITERAL", "type": "INT64", "value": "1"}},
+                {"op": "SET_PROPERTY", "entity": "target", "property": "action_taken", "value": {"op": "LITERAL", "type": "INT64", "value": "1"}}
+            ]
+        }
+        w.rule_registry.register_rule(parser.parse_rule(ar_08_def), world=w)
+
+        # Plant food in origin and adjacent cell
+        create_test_plant(w, cell_x=10, cell_y=10, biomass=100.0)
+        create_test_plant(w, cell_x=11, cell_y=10, biomass=100.0)
+
+        # Seed 12 agents in cell (10, 10), with 1 breeding pair ready
+        eids = [create_v4_test_agent(w, cell_x=10, cell_y=10, sex=i % 2, age_ticks=6000, energy=160.0, biomass=50.0, reproduction_drive=85.0, repro_ready=(1 if i == 0 else 0)) for i in range(12)]
+        w.entities.get_entity(eids[1]).set_property("repro_ready_male", 1)
+
+        init_c10 = len([e for e in w.entities.all_entities() if e.entity_type == "agent" and e.is_active and e.get_property("cell_x") == 10 and e.get_property("cell_y") == 10])
+        self.assertEqual(init_c10, 12)
+
+        # Advance 3 ticks
+        for _ in range(3):
+            w.advance_tick()
+
+        final_c10 = len([e for e in w.entities.all_entities() if e.entity_type == "agent" and e.is_active and e.get_property("cell_x") == 10 and e.get_property("cell_y") == 10])
+        self.assertLess(final_c10, 8, f"Cell (10, 10) did not drain to <8 within 3 ticks in active world: final={final_c10}")
+
+    def test_15_simultaneous_milestone_crossing_measurements(self) -> None:
+        """Measure AR_01F operations with 12 agents crossing a milestone in the same tick; verify operation budget."""
+        from genesis.grl.parser import GRLParser
+        ar_band1_def = {
+            "rule_id": "AR_01F_BAND1_MATURITY",
+            "name": "Maturity",
+            "version": "2.0.0",
+            "author": "genesis_phase3g",
+            "priority": 90,
+            "spatial_partitioned": True,
+            "target_selector": {
+                "entity_type": "agent",
+                "limit": 12,
+                "filter": {
+                    "op": "AND",
+                    "left": {"op": "GREATER_THAN_OR_EQUAL", "left": {"op": "GET_PROPERTY", "entity": "target", "property": "age_ticks"}, "right": {"op": "LITERAL", "type": "INT64", "value": "5475"}},
+                    "right": {"op": "LESS_THAN", "left": {"op": "GET_PROPERTY", "entity": "target", "property": "hazard_ppm"}, "right": {"op": "LITERAL", "type": "INT64", "value": "50"}}
+                }
+            },
+            "preconditions": [],
+            "effects": [
+                {"op": "SET_PROPERTY", "entity": "target", "property": "hazard_ppm", "value": {"op": "LITERAL", "type": "INT64", "value": "50"}},
+                {
+                    "op": "IF",
+                    "condition": {"op": "EQUALS", "left": {"op": "GET_PROPERTY", "entity": "target", "property": "sex"}, "right": {"op": "LITERAL", "type": "INT64", "value": "1"}},
+                    "then": [{"op": "SET_PROPERTY", "entity": "target", "property": "repro_ready_male", "value": {"op": "LITERAL", "type": "INT64", "value": "1"}}],
+                    "else": []
+                }
+            ]
+        }
+        r = GRLParser().parse_rule(ar_band1_def)
+
+        w = WorldState(seed=42)
+        load_ecosystem_resources(w.resources)
+        load_agents(w, version="v4")
+        for i in range(12):
+            create_v4_test_agent(w, cell_x=0, cell_y=0, sex=i % 2, age_ticks=5475, hazard_ppm=5)
+
+        interp = GRLInterpreter()
+        orig = interp._commit_transactions
+        ops = []
+        def hook(ctx, *a, **kw):
+            ops.append(ctx.operations_count)
+            return orig(ctx, *a, **kw)
+        interp._commit_transactions = hook
+
+        success, msg = interp.execute_rule(r, w, cell=(0, 0))
+        self.assertTrue(success, f"Execution failed: {msg}")
+        self.assertLessEqual(ops[0], 256, f"12 simultaneous crossings exceeded quota: {ops[0]} ops")
+        self.assertEqual(ops[0], 180, f"Expected 180 ops for 12 simultaneous maturity crossings, got {ops[0]}")
+
     @staticmethod
     def _run_cell_census(world: WorldState, cap: int = 12) -> tuple[int, dict[tuple[int, int], int]]:
         """Inspect all cells; return (total_skipped_agent_ticks, cell_densities)."""

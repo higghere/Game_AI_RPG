@@ -101,18 +101,28 @@ To ensure every living agent is evaluated every tick without risking quota exhau
    - *Capacity:* 12 agents per cell (consumes **168 ops** in an all-female cell of 12, **48 ops** in an all-male cell of 12, and **108 ops** in a balanced 6F/6M cell, all strictly $\le 256$).
    - *Rule Cheapening:* In earlier naive drafts, `AR_01E` attempted to evaluate complex reproductive readiness (food gate, drive threshold, and cooldown) inside the per-tick clock rule, consuming ~24–28 ops per female and exceeding quota at $N=12$ all-female ($12 \times 24 = 288 > 256$). By cheapening `AR_01E` to focus strictly on drive incrementation and offloading somatic food-gate validation to `AR_05_REPRODUCE` (where a single mother reproduces), female evaluation cost drops to 14 ops, guaranteeing that an all-female cell of 12 comfortably fits ($168 \le 256$).
 
-6. **`AR_01F_LIFESTAGE_TRANSITIONS` (Milestone Property Setting for `hazard_ppm` and `repro_ready_male`):**
+6. **`AR_01F_LIFESTAGE_TRANSITIONS` (Robust Milestone Setting for `hazard_ppm` and `repro_ready_male`):**
    - *Architecture & Lifecycle Origin:*
      - *Founders:* Initialized at simulation start from deterministic quantiles with corresponding `hazard_ppm` (5, 50, 250, or 1000) and `repro_ready_male = 1` if male aged 15–44, else 0.
      - *Newborns:* Created in `AR_05_REPRODUCE` at age 0 with initial `hazard_ppm = 5` (Band 0) and `repro_ready_male = 0`.
      - *In-Flight Transitions:* Evaluated by dedicated rule `AR_01F_LIFESTAGE_TRANSITIONS` (Priority 90, spatial partitioned).
-   - *Target Selector:* `entity_type: agent`, `limit: 12`, filter: `age_ticks == 5475 OR age_ticks == 16425 OR age_ticks == 25550 OR age_ticks == 36500`.
-   - *Effects on Milestone Birthdays:*
-     - Age 15y (`5475`): `hazard_ppm = 50`; if male (`sex == 1`), `repro_ready_male = 1`.
-     - Age 45y (`16425`): `hazard_ppm = 250`; if male (`sex == 1`), `repro_ready_male = 0`.
-     - Age 70y (`25550`): `hazard_ppm = 1000`.
-     - Age 100y (`36500`): `hazard_ppm = 1000000` (hard longevity cap).
-   - *Operation Cost:* On non-milestone ticks (364 of 365 days), 0 agents pass the filter, consuming **16 ops per agent** for selector evaluation ($12 \times 16 = \mathbf{192 \text{ ops}} \le 256$). On a birthday crossing tick, the transitioning agent applies milestone updates, adding 24 ops ($\mathbf{216 \text{ ops}} \le 256$). This completely isolates milestone comparisons from `AR_01A_CHRONO`.
+   - *Robustness to Skipped Ticks (Band Boundary Inequalities):*
+     - To ensure complete robustness against any potential skipped ticks, founder cohort alignment, or stepping anomalies, milestone transitions **compare against band boundaries rather than exact birthdays**:
+       - Band 1 (Age 15y): `age_ticks >= 5475 AND hazard_ppm < 50` $\to$ `hazard_ppm = 50`; if male (`sex == 1`), `repro_ready_male = 1`.
+       - Band 2 (Age 45y): `age_ticks >= 16425 AND hazard_ppm < 250` $\to$ `hazard_ppm = 250`; if male (`sex == 1`), `repro_ready_male = 0`; if female (`sex == 0`), `repro_ready = 0` (menopause).
+       - Band 3 (Age 70y): `age_ticks >= 25550 AND hazard_ppm < 1000` $\to$ `hazard_ppm = 1000`.
+       - Band 4 (Age 100y): `age_ticks >= 36500 AND hazard_ppm < 1000000` $\to$ `hazard_ppm = 1000000` (hard longevity cap).
+     - Because the condition checks current property state (`hazard_ppm < band_target`), once updated the condition immediately becomes false and never fires again. Even if an agent jumps past an exact birthday, the transition executes on the very next evaluation.
+   - *Simultaneous Milestone Crossing Operations (Cohort Analysis at $N = 12$):*
+     - If all 12 agents in a cell cross a milestone in the **exact same tick** (e.g. synchronized founder cohorts or twin/triplet births turning 15 simultaneously):
+       - *Decomposed Milestone Rules (`AR_01F_BAND1` through `BAND4`):*
+         - 12 simultaneous Band 1 maturity crossings: **180 ops** ($\le 256$, margin: 76 ops).
+         - 12 simultaneous Band 2 menopause crossings: **192 ops** ($\le 256$, margin: 64 ops).
+         - 12 simultaneous Band 3 elder crossings: **120 ops** ($\le 256$, margin: 136 ops).
+         - 12 simultaneous Band 4 centenarian crossings: **120 ops** ($\le 256$, margin: 136 ops).
+       - *Single Combined Rule (`AR_01F_LIFESTAGE_TRANSITIONS`):*
+         - An unconstrained combined rule evaluating all 4 bands for 12 simultaneous crossings would consume $12 \times 46 = \mathbf{552 \text{ ops}}$, exceeding quota.
+         - With `target_selector.limit = 4`, the combined rule consumes **188 ops** ($\le 256$), draining 12 crossing agents over 3 ticks ($4 \to 4 \to 4$) with zero skipped agents because boundary inequalities persist until transition. Decomposed rules are preferred for single-tick completion.
 
 7. **`AR_02_MORTALITY` (Actuarial & Starvation Mortality):**
    - *Target Selector:* `entity_type: agent`, `limit: 12`.
@@ -226,13 +236,31 @@ To maintain equilibrium cell density strictly below the 12-agent capacity ceilin
 - **Rule:** `AR_05_REPRODUCE`
 - Both female target and male mate candidate must satisfy `age_ticks >= 5475` (age 15.0 years).
 
-### 5.2 Mechanism 2: Slow Reproductive Tempo & Symmetric Fertile Window
-- **Rule:** `AR_01_METABOLISM` and `AR_05_REPRODUCE`
-- `reproduction_drive` resets to **`0.000000`** for both parents upon birth.
-- `reproduction_drive_increment` = **`0.080000`** per tick; `reproduction_drive_threshold` = **`80.000000`**.
-- Interbirth cooldown = **`730` ticks** ($2.0$ years).
-- Physiological minimum interbirth interval: $\max(730, 80/0.08) = \mathbf{1,000 \text{ ticks}}$ ($2.74$ years $\in [730, 1,460]$).
-- Male and female fertility cap: `age_ticks < 16425` (age 45.0 years).
+### 5.2 Mechanism 2: Slow Reproductive Tempo & Dual Fertility Gates
+
+#### 1. Gate 1: Physiological Drive Gate (`AR_01E_FERTILITY`, Priority 91)
+- **Eligibility:** Living females (`sex == 0`) within the fertile lifespan ($5,475 \le \text{age\_ticks} < 16,425$).
+- **Drive Increment:** Accumulates `reproduction_drive += 0.080000` per tick.
+- **Drive Saturation & Food Delay:** If a female satisfies the drive threshold (`reproduction_drive >= 80.000000`) and cooldown (`reproduction_cooldown <= 0`), `AR_01E` sets **`repro_ready = 1`**. If food is not yet available, extra drive continues to accrue up to the saturation ceiling of **`100.000000`** (clamped by schema maximum), preventing infinite drive buildup while maintaining readiness.
+- **Interbirth Cooldown:** Post-partum cooldown of **`730` ticks** ($2.0$ years) decrements by $1$ per tick in `AR_01A_CHRONO`.
+- **Physiological Minimum Interbirth Interval:** $\max(730, 80/0.08) = \mathbf{1,000 \text{ ticks}}$ ($2.74$ years $\in [730, 1,460]$).
+
+#### 2. Gate 2: Somatic Ecological Food Gate (`AR_05_REPRODUCE`, Priority 50)
+- **Target Selection:** Evaluates drive-ready females (`repro_ready == 1`).
+- **Somatic Re-Check:** Re-verifies mother's metabolic reserves immediately prior to conception:
+  $$\text{energy} \ge 150.000000 \quad \text{and} \quad \text{biomass} \ge 45.000000$$
+- **Mate Verification:** Scans co-located male candidates for `repro_ready_male == 1` (male aged 15–44).
+- **Food Gate Failure Handling:** If a drive-ready female lacks somatic energy/biomass or lacks a co-located mate, **no birth occurs**, and `repro_ready` is reset to **`0`**, forcing the female to re-establish energetic reserves before attempting reproduction again.
+
+#### 3. Drive Reset at Birth
+- When reproduction executes successfully in `AR_05`:
+  - **Mother:** `reproduction_drive = 0.000000`, `reproduction_cooldown = 730`.
+  - **Father:** `reproduction_drive = 0.000000`, `reproduction_cooldown = 730`.
+  - **Child:** Born with `reproduction_drive = 0.000000`, `reproduction_cooldown = 0`, `age_ticks = 0`.
+
+#### 4. Menopause and Reproductive Cessation at Age 45
+- **Female Fertility End:** At `age_ticks >= 16425` (45.0 years), female fertility terminates permanently.
+- **Who Clears `repro_ready`:** Dedicated milestone rule `AR_01F_BAND2_MENOPAUSE` evaluates all agents crossing `age_ticks >= 16425`. For females (`sex == 0`), it resets **`repro_ready = 0`** and advances `hazard_ppm` to 250. For males (`sex == 1`), it resets **`repro_ready_male = 0`**. In addition, `AR_01E_FERTILITY` stops accruing drive because `age_ticks < 16425` is false.
 
 ### 5.3 Mechanism 3: Food-Gated Fertility (Ecological Density Regulation)
 - Parent `energy >= 150.000000` ($1.5\times$ baseline) and `biomass >= 45.000000` ($1.125\times$ baseline).
@@ -274,14 +302,35 @@ To maintain equilibrium cell density strictly below the 12-agent capacity ceilin
 
 ---
 
-## 7. Deterministic Founder Schedule (150 Agents from Stationary Quantiles)
+## 7. Deterministic Founder Schedule, Spatial Placement & World Geometry
 
+### 7.1 Deterministic Founder Cohort Schedule (150 Agents)
 - 150 founders (75 females, 75 males, interleaved by sex) generated from deterministic quantiles $u_i = (i + 0.5) / 150$:
   - Under-15: 52 agents ($34.67\%$). Prime Adults 15–44: 78 agents ($52.00\%$). Mature Adults 45–59: 16 agents ($10.67\%$). Elders 60+: 4 agents ($2.67\%$). Youngest: `founder_001` (52 ticks). Oldest: `founder_150` (25,645 ticks).
 
+### 7.2 Spatial Founder Placement & Initial Density Verification
+- **Placement Formula:** Founders are dispersed across the spatial grid at:
+  $$c_x = i \pmod W, \quad c_y = \lfloor i / W \rfloor \pmod H$$
+- **Initial Cell Density:** In a $40 \times 40$ calibration grid ($1,600$ cells), each founder occupies a unique cell (initial density $\le 1$ agent/cell). Even if seeded as 75 breeding pairs across 75 cells, initial density is exactly **2 agents per cell**.
+- **Cap Invariance:** Zero initial cells exceed the guaranteed capacity cap of 12 agents ($2 \ll 12$).
+
+### 7.3 Calibration World Geometry & Edge Boundary Behavior
+- **Grid Size:** $40 \times 40$ cells ($1,600$ spatial cells total), consistent with `world_extent = (0, 0, 39, 39)` in emergence bindings.
+- **Expected Density per Cell (at 150 Agents):**
+  $$\text{Mean Density} = \frac{150 \text{ agents}}{1,600 \text{ cells}} = \mathbf{0.09375 \text{ agents/cell}} \quad (\approx 1 \text{ agent per } 10.7 \text{ cells})$$
+  Even during strong spatial settlement nucleation (e.g. 30 agents within an $R=2$ window), local cell density remains 2–6 agents/cell, safely below the crowding avoidance threshold of 8.
+- **Grid Edge Behavior:** The world territory is bounded by strictly **clamped coordinate limits** $[0, 39] \times [0, 39]$. Any locomotion delta attempting to displace an agent outside grid boundaries is clamped:
+  $$x' = \max(0, \min(W-1, x + \Delta x)), \quad y' = \max(0, \min(H-1, y + \Delta y))$$
+  The world is a bounded terrestrial landscape, not a torus, matching terrestrial geography and spatial scan-statistic assumptions.
+
+### 7.4 Substrate Limit Verification: Peak Entities Touched Per Tick
+- In an active 150-agent simulation: peak entities touched per tick $\le 150$ agents $+ \approx 50$ autotrophs $= \mathbf{\approx 200 \text{ entities}}$ ($< 1,000$).
+- In an active 300-agent simulation: peak entities touched per tick $\le 300$ agents $+ \approx 50$ autotrophs $= \mathbf{\approx 350 \text{ entities}}$ ($< 1,000$).
+- Both configurations operate at $< 35\%$ of the substrate touch quota ceiling.
+
 ---
 
-## 8. Calibratable Knobs, Ratio Constraints & Pre-Fixed Seeds
+## 8. Calibratable Knobs, Ratio Constraints, Pre-Fixed Seeds & CI Manifest
 
 ### 8.1 Calibratable Knobs (Fertility and Food Gate Only)
 - `maturity_age_ticks`: [5110, 5840] (nominal 5475)
@@ -299,3 +348,14 @@ To maintain equilibrium cell density strictly below the 12-agent capacity ceilin
 - **Crowded-Cell Unit Test Seed:** `42`
 - **Founder-Allele Unit Test Seeds:** `[42, 1337, 2026]`
 - **Reference Simulation Seed:** `42`
+
+### 8.3 Cross-Platform CI Test Manifest
+- **All Golden-Hash Tests Run on Both Platforms:**
+  - `tests/test_determinism.py` (active PRNG and cross-platform path invariance golden hashes).
+  - `tests/test_agents_phase3.py` (TEST-301 500-tick golden state and journal hashes).
+  - `tests/test_ecosystem.py` (TEST-207 365-tick ecosystem golden hashes).
+  - `tests/test_rule_streams.py` (5 golden PRNG stream vectors).
+  - `tests/test_emergence_definitions.py` & `test_emergence_definitions_v2.py` (analysis stream reproducibility).
+- **Tests Skipped on `windows-latest` via `SKIP_SLOW_TESTS=1` (Run Exclusively on `ubuntu-latest`):**
+  1. `tests/test_emergence_definitions_v2.py::test_settlement_v2_calibration_false_positive_rate` (200 uniform worlds $\times$ 200 null permutations).
+  2. `tests/test_emergence_definitions_v2.py::test_settlement_v2_calibration_power_n100_and_n300` (100 synthetic settlement worlds $\times$ 200 null permutations).

@@ -359,9 +359,16 @@ To maintain equilibrium cell density strictly below the 12-agent capacity ceilin
   At lower bound $N=100$: $\frac{100}{50} = 2.0$ agents/cell. At upper bound $N=300$: $\frac{300}{50} = 6.0$ agents/cell. All operational densities remain safely below the crowding threshold of 8 and guaranteed cap of 12.
 - **Mate-Encounter Justification vs $40 \times 40$ Grid:**
   - In a sparse $40 \times 40$ grid ($1,600$ cells) with 150 agents, mean density is only $0.09375$ agents/cell. Assuming independent Poisson spatial dispersion of adult males ($N_m \approx 39$), the probability of an adult male co-locating with a fertile female in the same single cell without directed tracking or pheromones is:
-    $$P(\text{encounter}) = 1 - e^{-39 / 1,600} \approx \mathbf{2.4\% \text{ to } 9.4\%}$$
-    This severe encounter sparsity suppresses mating opportunities far below physiological replacement, driving artificial population collapse regardless of drive tuning.
+    $$P(\text{encounter}) = 1 - e^{-39 / 1,600} = 1 - e^{-0.024375} \approx \mathbf{2.4\%}$$
+    Furthermore, even when founders are initialized as co-located pairs, unbonded pairs diffuse across the grid as foraging locomotion (`AR_07`) takes place, rapidly decaying spatial encounter rates back toward the $2.4\%$ background Poisson baseline. This severe encounter sparsity suppresses mating opportunities far below physiological replacement, driving artificial population collapse regardless of drive tuning.
   - In a compact $10 \times 5$ grid ($50$ cells), with 50 plants and co-located breeding pairs, fertile females and reproductive males regularly share spatial cells within natural band foraging ranges ($P(\text{encounter}) \approx 54.2\%$). This allows physiological drive and food availability to dictate birth intervals rather than accidental search failure, while density-dependent crowding avoidance (`AR_08`) prevents local saturation.
+- **Plant Regeneration in Calibration World:**
+  - **Plant Population:** Exactly 50 autotroph entities (1 autotroph per cell across all 50 cells).
+  - **Per-Plant Replenishment (`BR_02_PHOTOSYNTHESIS`):** $+5.000000$ biomass and $+8.000000$ energy per tick.
+  - **Per-Plant Capacity Ceiling:** $500.000000$ biomass and $500.000000$ energy.
+  - **Aggregate World Plant Replenishment:** $50 \times 5.0 = \mathbf{250.000000 \text{ biomass / tick}}$.
+  - **Aggregate World Plant Biomass Cap:** $50 \times 500.0 = \mathbf{25,000.000000 \text{ biomass units}}$.
+  - **Agent Herbivore Grazing (`AR_04_EAT`):** When hunger $\ge 30.0$, an agent grazes $10.0$ biomass units per feeding event, leaving the plant entity alive to regenerate.
 - **Grid Edge Behavior:** The world territory is bounded by strictly **clamped coordinate limits** $[0, 9] \times [0, 4]$. Any locomotion delta attempting to displace an agent outside grid boundaries is clamped:
   $$x' = \max(0, \min(9, x + \Delta x)), \quad y' = \max(0, \min(4, y + \Delta y))$$
   The world is a bounded terrestrial landscape, not a torus, matching terrestrial geography and spatial scan-statistic assumptions.
@@ -376,7 +383,9 @@ To maintain equilibrium cell density strictly below the 12-agent capacity ceilin
 
 ## 8. Calibratable Knobs, Ratio Constraints, Pre-Fixed Seeds & CI Manifest
 
-### 8.1 Calibratable Knobs (Fertility and Food Gate Only)
+### 8.1 Calibratable Knobs, Calibration Order, Stopping Rules & Score Metric
+
+#### 1. Pre-Registered Calibration Knobs
 - `maturity_age_ticks`: [5110, 5840] (nominal 5475)
 - `interbirth_cooldown_ticks`: [730, 1460] (nominal 730)
 - `reproduction_drive_increment`: [0.050000, 0.100000] (nominal 0.080000)
@@ -384,7 +393,34 @@ To maintain equilibrium cell density strictly below the 12-agent capacity ceilin
 - `fertility_window_end_ticks`: [14600, 18250] (nominal 16425)
 - `food_gate_energy_min`: [120.000000, 180.000000] (nominal 150.000000)
 - `food_gate_biomass_min`: [35.000000, 50.000000] (nominal 45.000000)
-- **Constraint:** $730 \le \frac{\text{threshold}}{\text{increment}} \le 1,460 \text{ ticks}$ and $730 \le \text{cooldown} \le 1,460 \text{ ticks}$.
+- **Ratio Constraint:** $730 \le \frac{\text{threshold}}{\text{increment}} \le 1,460 \text{ ticks}$ and $730 \le \text{cooldown} \le 1,460 \text{ ticks}$.
+
+#### 2. Pre-Registered Calibration Order
+1. **Tier 1 (Reproductive Cadence Knob):**
+   - **Knob:** `interbirth_cooldown_ticks` (simultaneously setting $\frac{\text{threshold}}{\text{increment}} = \text{cooldown}$).
+   - **Range:** $[730, 1460]$ ticks ($2.0$ to $4.0$ years).
+   - **Step Size:** $\Delta = 182.5$ ticks ($0.5$ years). Sequence: $730 \to 912 \to 1,095 \to 1,278 \to 1,460$.
+   - **Target:** Brings Period TFR into $[2.0, 3.5]$ and Under-15 share into $[20.0\%, 45.0\%]$.
+2. **Tier 2 (Ecological Density Feedback Knobs):**
+   - **Knobs:** `food_gate_energy_min` and `food_gate_biomass_min`.
+   - **Range:** Energy $\in [120.0, 180.0]$ (step $\Delta = 10.0$); Biomass $\in [35.0, 50.0]$ (step $\Delta = 5.0$).
+   - **Target:** Stabilizes equilibrium population within $[100, 300]$ and prevents carrying-capacity collapse.
+3. **Tier 3 (Generation Time Tuning Knobs):**
+   - **Knobs:** `maturity_age_ticks` ($[5110, 5840]$, step $\Delta = 182.5$) and `fertility_window_end_ticks` ($[14600, 18250]$, step $\Delta = 365$).
+   - **Condition:** Calibrated only if Generation Time drifts outside $[20.0, 30.0]$ years.
+
+#### 3. Calibration Run Score Metric
+For any run evaluated over Years 31–100, let $M_k$ be the empirical metric value and $[L_k, U_k]$ be the pre-registered target window:
+$$\text{Penalty}_k = \begin{cases} 0 & \text{if } L_k \le M_k \le U_k \\ \left(\frac{L_k - M_k}{U_k - L_k}\right)^2 & \text{if } M_k < L_k \\ \left(\frac{M_k - U_k}{U_k - L_k}\right)^2 & \text{if } M_k > U_k \end{cases}$$
+$$\text{Score} = \sum_{k=1}^7 \text{Penalty}_k$$
+Evaluated across: (1) Mean Death Age $[25, 50]$, (2) Period TFR $[2.0, 3.5]$, (3) Generation Time $[20, 30]$, (4) Under-15 Share $[20\%, 45\%]$, (5) 60+ Share $[2\%, 12\%]$, (6) Pop Range $[100, 300]$, (7) Oldest Living $\le 100\text{y}$.
+- **Zero Score ($\text{Score} = 0.00$):** Indicates all 7 empirical demographic metrics lie strictly within pre-registered boundaries.
+- **Inadmissibility:** Any run with `QuotaExceededError`, `rule_execution_failed`, or peak cell density $> 12$ is scored as $\infty$ (fatal failure).
+
+#### 4. Stopping Rules
+- **Early Success Stopping Rule:** If a candidate parameter set achieves $\text{Score} = 0.00$ across all 5 calibration seeds `[101, 102, 103, 104, 105]`, calibration terminates immediately. The parameter set is frozen into `agents_params_v4_1.json` and submitted to the 5 hold-out seeds.
+- **Budget Cap Stopping Rule:** Calibration ceases upon reaching the 20-run limit. The parameter set with the lowest mean score across seeds is evaluated.
+- **Fatal Abort Rule:** If a candidate parameter set causes a fatal quota failure or equilibrium density $> 12$ on seed 101, subsequent runs for that candidate vector are immediately aborted.
 
 ### 8.2 All Test Seeds Fixed in Advance
 - **Calibration Seeds (Tuning, max 20 runs):** `[101, 102, 103, 104, 105]`

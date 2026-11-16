@@ -553,30 +553,51 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
         self.assertEqual(w.entities.get_entity(mid_older).get_property("hazard_ppm"), 250)
 
     def test_14_ar_08_drain_in_active_world_with_food_births_deaths(self) -> None:
-        """Verify AR_08 drains a cell of 12 agents to <8 within <=3 ticks in an active world with food, births, and deaths."""
+        """Verify AR_08 drains a cell of 12 agents to <8 within <=3 ticks in active world (both with and without births)."""
         from tests.test_agents_phase3 import create_test_plant
 
-        w = WorldState(seed=42)
-        load_ecosystem_resources(w.resources)
-        load_agents(w, version="v4")
+        # --- Variant A: Active world WITH 1 breeding pair ready ---
+        w_a = WorldState(seed=42)
+        load_ecosystem_resources(w_a.resources)
+        load_agents(w_a, version="v4")
 
-        # Plant food in origin and adjacent cell
-        create_test_plant(w, cell_x=5, cell_y=2, biomass=100.0)
-        create_test_plant(w, cell_x=6, cell_y=2, biomass=100.0)
+        create_test_plant(w_a, cell_x=5, cell_y=2, biomass=100.0)
+        create_test_plant(w_a, cell_x=6, cell_y=2, biomass=100.0)
 
-        # Seed 12 agents in cell (5, 2), with 1 breeding pair ready
-        eids = [create_v4_test_agent(w, cell_x=5, cell_y=2, sex=i % 2, age_ticks=6000, energy=160.0, biomass=50.0, reproduction_drive=(85.0 if i < 2 else 0.0), repro_ready=(1 if i == 0 else 0)) for i in range(12)]
-        w.entities.get_entity(eids[1]).set_property("repro_ready_male", 1)
+        eids_a = [create_v4_test_agent(w_a, cell_x=5, cell_y=2, sex=i % 2, age_ticks=6000, energy=160.0, biomass=50.0, reproduction_drive=(85.0 if i < 2 else 0.0), repro_ready=(1 if i == 0 else 0)) for i in range(12)]
+        w_a.entities.get_entity(eids_a[1]).set_property("repro_ready_male", 1)
 
-        init_c52 = len([e for e in w.entities.all_entities() if e.entity_type == "agent" and e.is_active and e.get_property("cell_x") == 5 and e.get_property("cell_y") == 2])
-        self.assertEqual(init_c52, 12)
+        traj_a = [len([e for e in w_a.entities.all_entities() if e.entity_type == "agent" and e.is_active and e.get_property("cell_x") == 5 and e.get_property("cell_y") == 2])]
+        self.assertEqual(traj_a[0], 12)
 
-        # Advance 3 ticks
         for _ in range(3):
-            w.advance_tick()
+            w_a.advance_tick()
+            traj_a.append(len([e for e in w_a.entities.all_entities() if e.entity_type == "agent" and e.is_active and e.get_property("cell_x") == 5 and e.get_property("cell_y") == 2]))
 
-        final_c52 = len([e for e in w.entities.all_entities() if e.entity_type == "agent" and e.is_active and e.get_property("cell_x") == 5 and e.get_property("cell_y") == 2])
-        self.assertLess(final_c52, 8, f"Cell (5, 2) did not drain to <8 within 3 ticks in active world: final={final_c52}")
+        self.assertEqual(traj_a, [12, 11, 9, 7], f"Expected trajectory [12, 11, 9, 7] with birth, got {traj_a}")
+        self.assertLess(traj_a[-1], 8, f"Variant A did not drain to <8 within 3 ticks: final={traj_a[-1]}")
+
+        # --- Variant B: Active world with NO births ready ---
+        w_b = WorldState(seed=42)
+        load_ecosystem_resources(w_b.resources)
+        load_agents(w_b, version="v4")
+
+        create_test_plant(w_b, cell_x=5, cell_y=2, biomass=100.0)
+        create_test_plant(w_b, cell_x=6, cell_y=2, biomass=100.0)
+
+        create_v4_test_agent(w_b, cell_x=5, cell_y=2, sex=0, age_ticks=6000, energy=160.0, biomass=50.0, reproduction_drive=0.0, repro_ready=0)
+        for i in range(1, 12):
+            create_v4_test_agent(w_b, cell_x=5, cell_y=2, sex=i % 2, age_ticks=6000, energy=160.0, biomass=50.0, reproduction_drive=0.0, repro_ready=0)
+
+        traj_b = [len([e for e in w_b.entities.all_entities() if e.entity_type == "agent" and e.is_active and e.get_property("cell_x") == 5 and e.get_property("cell_y") == 2])]
+        self.assertEqual(traj_b[0], 12)
+
+        for _ in range(3):
+            w_b.advance_tick()
+            traj_b.append(len([e for e in w_b.entities.all_entities() if e.entity_type == "agent" and e.is_active and e.get_property("cell_x") == 5 and e.get_property("cell_y") == 2]))
+
+        self.assertEqual(traj_b, [12, 10, 8, 6], f"Expected trajectory [12, 10, 8, 6] without births, got {traj_b}")
+        self.assertLess(traj_b[-1], 8, f"Variant B did not drain to <8 within 3 ticks: final={traj_b[-1]}")
 
     def test_15_simultaneous_milestone_crossing_measurements(self) -> None:
         """Measure AR_01F operations with 12 agents crossing a milestone in the same tick; verify operation budget."""

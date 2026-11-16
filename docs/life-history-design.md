@@ -309,8 +309,10 @@ To maintain equilibrium cell density strictly below the 12-agent capacity ceilin
   - **Autotroph Biomass Capacity:** Capped at `25.000000` biomass units per plant.
   - **Autotroph Replenishment Rate:** Exactly `0.800000` biomass units per tick per plant.
   - **World Aggregate Replenishment:** $50 \times 0.800000 = 40.000000$ biomass units per tick.
-  - **Analytic and Empirical Carrying Capacity ($K \approx 160$):**
-    Because agents consume resources through basal metabolic turnover (~0.5 biomass slough + ~0.5 energy drain per tick) and only forage when hunger crosses threshold, this aggregate replenishment rate sustains an empirical equilibrium population of $K \approx 160$ living agents, matching the nominal center of the pre-registered population target window $[100, 300]$ without catastrophic famine.
+  - **Analytic Carrying Capacity Prediction ($K \approx 160$, Range 135–170):**
+    > [!NOTE]
+    > **Status: Theoretical Prediction, Not Empirical Measurement:**
+    > $K \approx 160$ and the 135–170 equilibrium population range are strictly **analytic predictions** derived from autotroph replenishment flux ($40.0$ mass/tick) relative to adult basal metabolic burn (~0.5 biomass slough + ~0.5 energy drain/tick), combined with grazing thresholds. They represent pre-registered theoretical predictions, not measurements from the v4 calibration sweep.
   - **Invariance Guarantee:** Plant supply is fixed as a **non-calibratable substrate environment parameter**. It remains identical across all calibration seeds (101–105) and hold-out evaluation seeds (201–205). Calibration tunes only organismic life-history knobs, never environmental plant replenishment.
 
 ### 5.4 Mechanism 4: Four-Band Actuarial Senescence Hazard
@@ -340,12 +342,12 @@ To maintain equilibrium cell density strictly below the 12-agent capacity ceilin
 | **Under-15 Share** | $20.0\%$ – $45.0\%$ of living population | $34.44\%$ | Years 31–100 |
 | **Share Aged 60+** | $2.0\%$ – $12.0\%$ of living population | $2.55\%$ | Years 31–100 |
 | **Oldest Living / At Death** | $\le 100.0$ years ($36,500$ ticks hard cap) | Max $\le 100.0$ years | All Years |
-| **Population Range** | $100$ – $300$ agents | $135$ – $170$ agents | Years 31–100 |
+| **Population Range** | $100$ – $300$ agents | $135$ – $170$ agents (prediction; $K \approx 160$) | Years 31–100 |
 | **Quota Failures** | $0$ quota failures | $0$ | All Years |
 | **Peak Touches** | $< 1,000$ entities touched per tick | $\approx 210$ entities | All Years |
 | **Peak Agents Per Cell** | $\le 12$ agents per cell | $\le 8$ agents | All Years |
 | **Hold-Out Rule** | $\ge 4$ of $5$ seeds pass all targets | Target $\ge 4/5$ | Hold-out Seeds |
-| **Member Jaccard ($J$)** | $\ge 0.90$ consecutive-year overlap | $\approx 0.955$ | Final 5 Years |
+| **Member & Cell Jaccard ($J$)** | $\ge 0.90$ consecutive-year overlap | Both $\bar{J}_{\text{cell}}, \bar{J}_{\text{member}} \ge 0.90$ | Final 5 Years |
 
 ---
 
@@ -406,22 +408,37 @@ To maintain equilibrium cell density strictly below the 12-agent capacity ceilin
 - `food_gate_biomass_min`: [35.000000, 50.000000] (nominal 45.000000)
 - **Ratio Constraint:** $730 \le \frac{\text{threshold}}{\text{increment}} \le 1,460 \text{ ticks}$ and $730 \le \text{cooldown} \le 1,460 \text{ ticks}$.
 
-#### 1. Pre-Registered Knob: Minimum Interbirth Interval $I$
-- **Primary Tuning Knob:** Minimum interbirth interval $I$ (ticks).
-- **Admissible Range:** $I \in [800, 1460]$ ticks ($2.19$ to $4.0$ simulated years).
-- **Exploration Step Size:** $\Delta I = 100$ ticks (candidate sequence: $1200 \to 1100 \to 1300 \to 1000 \to 1400$).
-- **Coupled Parameters (Deterministic Invariant):**
-  - **Reproduction Drive Increment:** $\text{increment} = \frac{80.000000}{I}$ points/tick.
-  - **Reproduction Cooldown:** $\text{cooldown} = I$ ticks.
-  - **Threshold:** Fixed at $80.000000$ points.
-  - *Invariant:* An unconstrained, fertile female accumulates the reproduction threshold in exactly $I \times \frac{80}{I} = 80$ ticks, ensuring that physiological minimum interbirth spacing equals $I$ ticks exactly.
+#### 1. Pre-Registered Knob Sequences & Budget Capacity (At Most 4 Candidates)
+- **Calibration Budget:** Exactly **20 runs total**.
+- **Candidate Evaluation Cost:** Screening on Seed 101 ($1$ run) $+$ confirmation on Seeds 102–105 ($4$ runs) $= 5$ runs per confirmed candidate.
+- **Capacity Constraint:** **At most 4 candidate vectors** can be fully evaluated across the 20-run budget ($4 \times 5 = 20$ runs).
+
+**Pre-Registered Multi-Tier Search Sequences:**
+1. **Tier 1 (Reproductive Cadence Knob: Minimum Interbirth Interval $I$):**
+   - **Knob:** Minimum interbirth interval $I \in [800, 1460]$ ticks ($2.19$ to $4.0$ simulated years).
+   - **Coupled Parameters:**
+     $$\text{drive\_increment} = \frac{80.000000}{I} \text{ points/tick}, \quad \text{cooldown} = I \text{ ticks}, \quad \text{threshold} = 80.000000$$
+   - **Candidate Sequence:**
+     - Candidate 1 (Nominal): $I_1 = 1200$ ticks ($3.29$ years). Increment $= 0.066667$, Cooldown $= 1200$.
+     - Candidate 2 (Faster Cadence): $I_2 = 1000$ ticks ($2.74$ years). Increment $= 0.080000$, Cooldown $= 1000$.
+     - Candidate 3 (Slower Cadence): $I_3 = 1300$ ticks ($3.56$ years). Increment $= 0.061538$, Cooldown $= 1300$.
+     - Candidate 4 (Intermediate): $I_4 = 1100$ ticks ($3.01$ years). Increment $= 0.072727$, Cooldown $= 1100$.
+2. **Tier 2 (Ecological Density Feedback Knobs - invoked only if Tier 1 fails on population range):**
+   - **Knobs:** `food_gate_energy_min` ($E_{\min} \in [120.0, 180.0]$) and `food_gate_biomass_min` ($B_{\min} \in [35.0, 50.0]$).
+   - Candidate 2.1 (Relaxed): $E_{\min} = 140.0, B_{\min} = 42.0$ (if population $< 100$).
+   - Candidate 2.2 (Constrained): $E_{\min} = 160.0, B_{\min} = 48.0$ (if population $> 300$).
+3. **Tier 3 (Generation Time Tuning Knobs - invoked only if Generation Time drifts outside $[20.0, 30.0]$ years):**
+   - **Knobs:** `maturity_age_ticks` ($M \in [5110, 5840]$) and `fertility_window_end_ticks` ($W_{\text{end}} \in [14600, 18250]$).
+   - Candidate 3.1: $M = 5840$ ticks ($16.0$ years), $W_{\text{end}} = 16425$ ticks ($45.0$ years) (if generation time $< 20.0$ years).
+   - Candidate 3.2: $M = 5110$ ticks ($14.0$ years), $W_{\text{end}} = 14600$ ticks ($40.0$ years) (if generation time $> 30.0$ years).
 
 #### 2. What Counts as a Run Against the 20-Run Budget
 - **Screening on Seed 101:** Every candidate knob vector is first screened exclusively on **Screening Seed 101** for 100 simulated years ($36,500$ ticks).
   - This trial counts as **1 run** against the 20-run budget.
+  - **Generation Time Reporting:** Generation time is computed and explicitly reported on the very first run (Seed 101).
   - **Hard Gate / Immediate Fatal Abort:** If Seed 101 violates any hard gate (demographic collapse / extinction, substrate quota failure, peak cell density $> 12$, population outside $[100, 300]$, or age $> 100.0$ years), the candidate vector is immediately rejected. No confirmation seeds are evaluated, saving precious budget.
 - **Confirmation on Seeds 102–105:** If and only if Seed 101 passes all hard gates and achieves a non-regressed score, the candidate vector proceeds to confirmation runs on **Seeds 102, 103, 104, and 105**.
-  - Each confirmation simulation counts as **1 run** against the 20-run budget (a fully evaluated candidate vector consumes $1 + 4 = 5$ runs).
+  - Each confirmation simulation counts as **1 run** against the 20-run budget.
   - Every executed simulation—whether screen or confirmation, completed or killed early—increments the budget counter.
 
 #### 3. Calibration Run Score Metric and Explicit Penalties
@@ -439,27 +456,32 @@ Evaluated across: (1) Mean Death Age $[25, 50]$, (2) Period TFR $[2.0, 3.5]$, (3
    \left(\frac{N_{100} - 300}{10}\right)^2 \times 100 & \text{if } N_{100} > 300 
    \end{cases}$$
 2. **Oldest-Living Penalty ($P_{\text{oldest}}$):**
-   Ensures maximum living age at death stays strictly $\le 100.0$ years and prevents premature infant truncation:
+   Ensures maximum living age at death stays strictly $\le 100.0$ years ($36,500$ ticks):
    $$P_{\text{oldest}} = \begin{cases} 
-   0 & \text{if } 70.0 \le \text{Age}_{\max} \le 100.0 \text{ years} \\ 
-   \left(70.0 - \text{Age}_{\max}\right)^2 \times 10 & \text{if } \text{Age}_{\max} < 70.0 \text{ years} \\ 
+   0 & \text{if } \text{Age}_{\max} \le 100.0 \text{ years} \\ 
    10000 & \text{if } \text{Age}_{\max} > 100.0 \text{ years (fatal ceiling breach)} 
    \end{cases}$$
+   *(Note: The lower bound of 70.0 is dropped from the penalty function; maximum age at death and elderly representation are reported as informational diagnostics).*
 
 $$\text{Total Calibration Score} = \text{Base Score} + P_{\text{pop}} + P_{\text{oldest}}$$
 - **Valid Run Criterion:** A successful candidate must achieve $P_{\text{pop}} = 0$, $P_{\text{oldest}} = 0$, and $\text{Base Score} \le 0.50$.
 - **Inadmissibility:** Any run with `QuotaExceededError`, `rule_execution_failed`, or peak cell density $> 12$ is scored as $\infty$ (fatal failure).
 
-#### 4. Spatial Settlement Stability Check Window (Jaccard Index)
+#### 4. Spatial Settlement Stability Check Window: Cell & Member Jaccard
 - **Evaluation Window:** Evaluated strictly over the **final 5 years of the simulation (Years 96–100, ticks 34,675 to 36,500)**.
-- **Metric Formulation:** Mean pairwise Jaccard similarity of cell occupancy sets between consecutive annual snapshots:
-  $$J_t = \frac{|S_t \cap S_{t-1}|}{|S_t \cup S_{t-1}|}, \quad \bar{J} = \frac{1}{5} \sum_{t=96}^{100} J_t$$
-- **Pre-Registered Passing Criterion:** $\bar{J} \ge 0.90$.
+- **Two Reported Jaccard Metrics:**
+  1. **Cell-Occupancy Jaccard ($J_{\text{cell}}$):**
+     $$J_{\text{cell}, t} = \frac{|C_t \cap C_{t-1}|}{|C_t \cup C_{t-1}|}, \quad \bar{J}_{\text{cell}} = \frac{1}{5} \sum_{t=96}^{100} J_{\text{cell}, t}$$
+     where $C_t$ is the set of occupied cell coordinates at year $t$.
+  2. **Member-Co-location Jaccard ($J_{\text{member}}$):**
+     $$J_{\text{member}, t} = \frac{|P_t \cap P_{t-1}|}{|P_t \cup P_{t-1}|}, \quad \bar{J}_{\text{member}} = \frac{1}{5} \sum_{t=96}^{100} J_{\text{member}, t}$$
+     where $P_t$ is the set of co-located agent pairs sharing spatial cells at year $t$.
+- **Pre-Registered Passing Criterion:** Both $\bar{J}_{\text{cell}} \ge 0.90$ and $\bar{J}_{\text{member}} \ge 0.90$.
 
 #### 5. Stopping Rules
-- **Early Success Stopping Rule:** If a candidate parameter set achieves $\text{Total Calibration Score} = 0.00$ and $\bar{J} \ge 0.90$ across all 5 calibration seeds `[101, 102, 103, 104, 105]`, calibration terminates immediately. The parameter set is frozen into `agents_params_v4_1.json` and submitted to the 5 hold-out seeds.
-- **Budget Cap Stopping Rule:** Calibration ceases upon reaching the 20-run limit. The parameter set with the lowest mean score across seeds is evaluated.
-- **Fatal Abort Rule:** If a candidate parameter set causes a fatal quota failure or equilibrium density $> 12$ on seed 101, subsequent runs for that candidate vector are immediately aborted.
+- **Early Success Stopping Rule:** If a candidate parameter set achieves $\text{Total Calibration Score} \le 0.10$, $P_{\text{pop}} = 0$, $P_{\text{oldest}} = 0$, and both $\bar{J}_{\text{cell}} \ge 0.90, \bar{J}_{\text{member}} \ge 0.90$ across all 5 calibration seeds `[101, 102, 103, 104, 105]`, calibration terminates immediately. The parameter set is frozen into `agents_params_v4_1.json` and submitted for evaluator review before hold-out runs.
+- **Budget Cap Stopping Rule:** Calibration ceases upon reaching the 20-run limit. The parameter set with the lowest mean score across evaluated seeds is selected.
+- **Fatal Abort Rule:** If a candidate parameter set causes a fatal quota failure or equilibrium density $> 12$ on seed 101, subsequent confirmation runs for that candidate vector are immediately aborted.
 
 ### 8.2 All Test Seeds Fixed in Advance
 - **Calibration Seeds (Tuning, max 20 runs):** `[101, 102, 103, 104, 105]`

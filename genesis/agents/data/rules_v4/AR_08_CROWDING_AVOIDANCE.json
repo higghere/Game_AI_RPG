@@ -1,0 +1,237 @@
+{
+  "rule_id": "AR_08_CROWDING_AVOIDANCE",
+  "name": "Density-Dependent Spatial Dispersal and Crowding Avoidance",
+  "version": "2.0.0",
+  "author": "genesis_phase3g",
+  "priority": 45,
+  "spatial_partitioned": true,
+  "target_selector": {
+    "entity_type": "agent",
+    "limit": 2,
+    "shuffle": true,
+    "filter": {
+      "op": "AND",
+      "left": {
+        "op": "EQUALS",
+        "left": {
+          "op": "GET_PROPERTY",
+          "entity": "target",
+          "property": "is_alive"
+        },
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "1"
+        }
+      },
+      "right": {
+        "op": "EQUALS",
+        "left": {
+          "op": "GET_PROPERTY",
+          "entity": "target",
+          "property": "action_taken"
+        },
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "0"
+        }
+      }
+    }
+  },
+  "preconditions": [
+    {
+      "op": "GREATER_THAN_OR_EQUAL",
+      "left": {
+        "op": "AGGREGATE",
+        "aggregate_func": "COUNT",
+        "collection_source": "cell_entities",
+        "entity_type": "agent",
+        "max_elements": 16
+      },
+      "right": {
+        "op": "LITERAL",
+        "type": "INT64",
+        "value": "8"
+      }
+    }
+  ],
+  "effects": [
+    {
+      "op": "IF",
+      "condition": {
+        "op": "EQUALS",
+        "left": {
+          "op": "RANDOM_INT",
+          "min": 0,
+          "max": 1
+        },
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "0"
+        }
+      },
+      "then": [
+        {
+          "op": "ADJUST_PROPERTY",
+          "entity": "target",
+          "property": "cell_x",
+          "delta": {
+            "op": "LITERAL",
+            "type": "INT64",
+            "value": "1"
+          }
+        }
+      ],
+      "else": [
+        {
+          "op": "ADJUST_PROPERTY",
+          "entity": "target",
+          "property": "cell_x",
+          "delta": {
+            "op": "LITERAL",
+            "type": "INT64",
+            "value": "-1"
+          }
+        }
+      ]
+    },
+    {
+      "op": "ADJUST_PROPERTY",
+      "entity": "target",
+      "property": "cell_y",
+      "delta": {
+        "op": "RANDOM_INT",
+        "min": -1,
+        "max": 1
+      }
+    },
+    {
+      "op": "IF",
+      "condition": {
+        "op": "LESS_THAN",
+        "left": {
+          "op": "GET_PROPERTY",
+          "entity": "target",
+          "property": "cell_x"
+        },
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "0"
+        }
+      },
+      "then": [
+        {
+          "op": "SET_PROPERTY",
+          "entity": "target",
+          "property": "cell_x",
+          "value": {
+            "op": "LITERAL",
+            "type": "INT64",
+            "value": "1"
+          }
+        }
+      ],
+      "else": []
+    },
+    {
+      "op": "IF",
+      "condition": {
+        "op": "GREATER_THAN",
+        "left": {
+          "op": "GET_PROPERTY",
+          "entity": "target",
+          "property": "cell_x"
+        },
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "9"
+        }
+      },
+      "then": [
+        {
+          "op": "SET_PROPERTY",
+          "entity": "target",
+          "property": "cell_x",
+          "value": {
+            "op": "LITERAL",
+            "type": "INT64",
+            "value": "8"
+          }
+        }
+      ],
+      "else": []
+    },
+    {
+      "op": "IF",
+      "condition": {
+        "op": "LESS_THAN",
+        "left": {
+          "op": "GET_PROPERTY",
+          "entity": "target",
+          "property": "cell_y"
+        },
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "0"
+        }
+      },
+      "then": [
+        {
+          "op": "SET_PROPERTY",
+          "entity": "target",
+          "property": "cell_y",
+          "value": {
+            "op": "LITERAL",
+            "type": "INT64",
+            "value": "0"
+          }
+        }
+      ],
+      "else": []
+    },
+    {
+      "op": "IF",
+      "condition": {
+        "op": "GREATER_THAN",
+        "left": {
+          "op": "GET_PROPERTY",
+          "entity": "target",
+          "property": "cell_y"
+        },
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "4"
+        }
+      },
+      "then": [
+        {
+          "op": "SET_PROPERTY",
+          "entity": "target",
+          "property": "cell_y",
+          "value": {
+            "op": "LITERAL",
+            "type": "INT64",
+            "value": "4"
+          }
+        }
+      ],
+      "else": []
+    },
+    {
+      "op": "SET_PROPERTY",
+      "entity": "target",
+      "property": "action_taken",
+      "value": {
+        "op": "LITERAL",
+        "type": "INT64",
+        "value": "1"
+      }
+    }
+  ]
+}

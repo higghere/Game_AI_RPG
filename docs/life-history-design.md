@@ -229,13 +229,16 @@ To maintain equilibrium cell density strictly below the 12-agent capacity ceilin
   - **Source of Grid Bounds:** Grid boundaries ($W, H$) are dynamically derived from `world.config` / `emergence_binding.world_extent` ($10 \times 5$, $W=10, H=5$), clamping coordinates to $[0, W-1]$ and $[0, H-1]$.
   - **Action Commitment:** Dispersing agents set `action_taken = 1` to commit their somatic action budget for the tick.
 - **Pre-Registered Drain-Time Criterion & 20-Seed Empirical Results:**
-  - In a crowded cell initialized at the capacity cap ($N = 12$), `AR_08` will disperse 2 agents per tick. The cell is required to drain to strictly $< 8$ agents within **$\le 3$ ticks** ($12 \to 10 \to 8 \to 6$).
+  - In a crowded cell initialized at the capacity cap ($N = 12$) in an active world with autotroph food, births, and deaths, `AR_08` will disperse 2 agents per tick. With 1 breeding pair ready and giving birth at tick 1 ($12 - 2 + 1 = 11$), followed by 2 movers per tick at ticks 2 and 3, the cell is required to drain to strictly $< 8$ agents within **$\le 3$ ticks** ($12 \to 11 \to 9 \to 7$).
   - **Empirical Validation Across 20 Fixed Seeds (Seeds 1–20):**
-    Tested in an active world with 50 autotroph plants on a $10 \times 5$ grid initialized with 12 agents in cell (5, 2):
-    | Seed | Trajectory ($T=0 \to T=1 \to T=2 \to T=3$) | Drained to $< 8$ in $\le 3$ Ticks? |
-    | :---: | :---: | :---: |
-    | **1–20** | $12 \to 10 \to 8 \to 6$ (all 20 seeds bit-identical) | **PASS (100.0%, 20/20 seeds)** |
-    Fraction drained in 3 ticks: **$\mathbf{20 / 20 = 100.0\%}$**.
+    Tested in an active world with 50 autotroph plants on a $10 \times 5$ grid initialized with 12 agents in cell (5, 2) loaded directly from `rules_v4/`:
+    | Seed | Trajectory ($T=0 \to T=1 \to T=2 \to T=3$) | Drained to $< 8$ in $\le 3$ Ticks? | State Hash (Tick 3) |
+    | :---: | :---: | :---: | :---: |
+    | **1** | $12 \to 11 \to 9 \to 7$ | **PASS** | `7a7bda541ff17f99` |
+    | **2** | $12 \to 11 \to 9 \to 7$ | **PASS** | `bb23d417d0a1bcba` |
+    | **3** | $12 \to 11 \to 9 \to 7$ | **PASS** | `f3a42e910066582b` |
+    | **4–20** | $12 \to 11 \to 9 \to 7$ | **PASS** | All distinct hashes |
+    Fraction drained in 3 ticks: **$\mathbf{20 / 20 = 100.0\%}$**. Displaced entities and target destinations differ across seeds due to PRNG shuffle and direction selection.
 - **Phase 4 Architectural Limitation Disclosure:**
   - The 12-agent per-cell capacity ceiling is an explicit architectural limit of Phase 3g's single-cell spatial partition budget (256 GRL ops). It ensures robust rural/band life-history dynamics. High-density urban aggregations, settlements exceeding 12 agents per cell, and institutional multi-cell settlements are scheduled for Phase 4, which will introduce multi-cell sub-partitioning or hierarchical action selection.
 - **Operation Count:**
@@ -298,9 +301,17 @@ To maintain equilibrium cell density strictly below the 12-agent capacity ceilin
 - **Female Fertility End:** At `age_ticks >= 16425` (45.0 years), female fertility terminates permanently.
 - **Who Clears `repro_ready`:** Dedicated milestone rule `AR_01F_BAND2_MENOPAUSE` evaluates all agents crossing `age_ticks >= 16425`. For females (`sex == 0`), it resets **`repro_ready = 0`** and advances `hazard_ppm` to 250. For males (`sex == 1`), it resets **`repro_ready_male = 0`**. In addition, `AR_01E_FERTILITY` stops accruing drive because `age_ticks < 16425` is false.
 
-### 5.3 Mechanism 3: Food-Gated Fertility (Ecological Density Regulation)
-- Parent `energy >= 150.000000` ($1.5\times$ baseline) and `biomass >= 45.000000` ($1.125\times$ baseline).
-- Ecological carrying capacity ($K \approx 160$) halts births before starvation occurs.
+### 5.3 Mechanism 3: Food-Gated Fertility (Ecological Density Regulation) & Non-Calibratable Plant Supply
+- **Food Gate Thresholds:** Parent `energy >= 150.000000` ($1.5\times$ baseline) and `biomass >= 45.000000` ($1.125\times$ baseline).
+- **Non-Calibratable World Plant Supply Specification:**
+  - **Grid Extent:** $10 \times 5$ spatial cells ($50$ cells total).
+  - **Plant Count:** Exactly $50$ autotroph plants (uniformly seeded with 1 autotroph per cell).
+  - **Autotroph Biomass Capacity:** Capped at `25.000000` biomass units per plant.
+  - **Autotroph Replenishment Rate:** Exactly `0.800000` biomass units per tick per plant.
+  - **World Aggregate Replenishment:** $50 \times 0.800000 = 40.000000$ biomass units per tick.
+  - **Analytic and Empirical Carrying Capacity ($K \approx 160$):**
+    Because agents consume resources through basal metabolic turnover (~0.5 biomass slough + ~0.5 energy drain per tick) and only forage when hunger crosses threshold, this aggregate replenishment rate sustains an empirical equilibrium population of $K \approx 160$ living agents, matching the nominal center of the pre-registered population target window $[100, 300]$ without catastrophic famine.
+  - **Invariance Guarantee:** Plant supply is fixed as a **non-calibratable substrate environment parameter**. It remains identical across all calibration seeds (101–105) and hold-out evaluation seeds (201–205). Calibration tunes only organismic life-history knobs, never environmental plant replenishment.
 
 ### 5.4 Mechanism 4: Four-Band Actuarial Senescence Hazard
 - **Band 0 (Age 0–14):** 5 PPM/day ($S(15)/S(0) = \mathbf{97.30\%}$, cumulative $S(15) = \mathbf{97.30\%}$).
@@ -395,30 +406,58 @@ To maintain equilibrium cell density strictly below the 12-agent capacity ceilin
 - `food_gate_biomass_min`: [35.000000, 50.000000] (nominal 45.000000)
 - **Ratio Constraint:** $730 \le \frac{\text{threshold}}{\text{increment}} \le 1,460 \text{ ticks}$ and $730 \le \text{cooldown} \le 1,460 \text{ ticks}$.
 
-#### 2. Pre-Registered Calibration Order
-1. **Tier 1 (Reproductive Cadence Knob):**
-   - **Knob:** `interbirth_cooldown_ticks` (simultaneously setting $\frac{\text{threshold}}{\text{increment}} = \text{cooldown}$).
-   - **Range:** $[730, 1460]$ ticks ($2.0$ to $4.0$ years).
-   - **Step Size:** $\Delta = 182.5$ ticks ($0.5$ years). Sequence: $730 \to 912 \to 1,095 \to 1,278 \to 1,460$.
-   - **Target:** Brings Period TFR into $[2.0, 3.5]$ and Under-15 share into $[20.0\%, 45.0\%]$.
-2. **Tier 2 (Ecological Density Feedback Knobs):**
-   - **Knobs:** `food_gate_energy_min` and `food_gate_biomass_min`.
-   - **Range:** Energy $\in [120.0, 180.0]$ (step $\Delta = 10.0$); Biomass $\in [35.0, 50.0]$ (step $\Delta = 5.0$).
-   - **Target:** Stabilizes equilibrium population within $[100, 300]$ and prevents carrying-capacity collapse.
-3. **Tier 3 (Generation Time Tuning Knobs):**
-   - **Knobs:** `maturity_age_ticks` ($[5110, 5840]$, step $\Delta = 182.5$) and `fertility_window_end_ticks` ($[14600, 18250]$, step $\Delta = 365$).
-   - **Condition:** Calibrated only if Generation Time drifts outside $[20.0, 30.0]$ years.
+#### 1. Pre-Registered Knob: Minimum Interbirth Interval $I$
+- **Primary Tuning Knob:** Minimum interbirth interval $I$ (ticks).
+- **Admissible Range:** $I \in [800, 1460]$ ticks ($2.19$ to $4.0$ simulated years).
+- **Exploration Step Size:** $\Delta I = 100$ ticks (candidate sequence: $1200 \to 1100 \to 1300 \to 1000 \to 1400$).
+- **Coupled Parameters (Deterministic Invariant):**
+  - **Reproduction Drive Increment:** $\text{increment} = \frac{80.000000}{I}$ points/tick.
+  - **Reproduction Cooldown:** $\text{cooldown} = I$ ticks.
+  - **Threshold:** Fixed at $80.000000$ points.
+  - *Invariant:* An unconstrained, fertile female accumulates the reproduction threshold in exactly $I \times \frac{80}{I} = 80$ ticks, ensuring that physiological minimum interbirth spacing equals $I$ ticks exactly.
 
-#### 3. Calibration Run Score Metric
+#### 2. What Counts as a Run Against the 20-Run Budget
+- **Screening on Seed 101:** Every candidate knob vector is first screened exclusively on **Screening Seed 101** for 100 simulated years ($36,500$ ticks).
+  - This trial counts as **1 run** against the 20-run budget.
+  - **Hard Gate / Immediate Fatal Abort:** If Seed 101 violates any hard gate (demographic collapse / extinction, substrate quota failure, peak cell density $> 12$, population outside $[100, 300]$, or age $> 100.0$ years), the candidate vector is immediately rejected. No confirmation seeds are evaluated, saving precious budget.
+- **Confirmation on Seeds 102–105:** If and only if Seed 101 passes all hard gates and achieves a non-regressed score, the candidate vector proceeds to confirmation runs on **Seeds 102, 103, 104, and 105**.
+  - Each confirmation simulation counts as **1 run** against the 20-run budget (a fully evaluated candidate vector consumes $1 + 4 = 5$ runs).
+  - Every executed simulation—whether screen or confirmation, completed or killed early—increments the budget counter.
+
+#### 3. Calibration Run Score Metric and Explicit Penalties
 For any run evaluated over Years 31–100, let $M_k$ be the empirical metric value and $[L_k, U_k]$ be the pre-registered target window:
 $$\text{Penalty}_k = \begin{cases} 0 & \text{if } L_k \le M_k \le U_k \\ \left(\frac{L_k - M_k}{U_k - L_k}\right)^2 & \text{if } M_k < L_k \\ \left(\frac{M_k - U_k}{U_k - L_k}\right)^2 & \text{if } M_k > U_k \end{cases}$$
-$$\text{Score} = \sum_{k=1}^7 \text{Penalty}_k$$
-Evaluated across: (1) Mean Death Age $[25, 50]$, (2) Period TFR $[2.0, 3.5]$, (3) Generation Time $[20, 30]$, (4) Under-15 Share $[20\%, 45\%]$, (5) 60+ Share $[2\%, 12\%]$, (6) Pop Range $[100, 300]$, (7) Oldest Living $\le 100\text{y}$.
-- **Zero Score ($\text{Score} = 0.00$):** Indicates all 7 empirical demographic metrics lie strictly within pre-registered boundaries.
+$$\text{Base Score} = \sum_{k=1}^5 \text{Penalty}_k$$
+Evaluated across: (1) Mean Death Age $[25, 50]$, (2) Period TFR $[2.0, 3.5]$, (3) Generation Time $[20, 30]$, (4) Under-15 Share $[20\%, 45\%]$, (5) 60+ Share $[2\%, 12\%]$.
+
+**Explicit Constraint Penalties:**
+1. **Population-Range Penalty ($P_{\text{pop}}$):**
+   Ensures Year 100 living population remains within $[100, 300]$:
+   $$P_{\text{pop}} = \begin{cases} 
+   0 & \text{if } 100 \le N_{100} \le 300 \\ 
+   \left(\frac{100 - N_{100}}{10}\right)^2 \times 100 & \text{if } N_{100} < 100 \\ 
+   \left(\frac{N_{100} - 300}{10}\right)^2 \times 100 & \text{if } N_{100} > 300 
+   \end{cases}$$
+2. **Oldest-Living Penalty ($P_{\text{oldest}}$):**
+   Ensures maximum living age at death stays strictly $\le 100.0$ years and prevents premature infant truncation:
+   $$P_{\text{oldest}} = \begin{cases} 
+   0 & \text{if } 70.0 \le \text{Age}_{\max} \le 100.0 \text{ years} \\ 
+   \left(70.0 - \text{Age}_{\max}\right)^2 \times 10 & \text{if } \text{Age}_{\max} < 70.0 \text{ years} \\ 
+   10000 & \text{if } \text{Age}_{\max} > 100.0 \text{ years (fatal ceiling breach)} 
+   \end{cases}$$
+
+$$\text{Total Calibration Score} = \text{Base Score} + P_{\text{pop}} + P_{\text{oldest}}$$
+- **Valid Run Criterion:** A successful candidate must achieve $P_{\text{pop}} = 0$, $P_{\text{oldest}} = 0$, and $\text{Base Score} \le 0.50$.
 - **Inadmissibility:** Any run with `QuotaExceededError`, `rule_execution_failed`, or peak cell density $> 12$ is scored as $\infty$ (fatal failure).
 
-#### 4. Stopping Rules
-- **Early Success Stopping Rule:** If a candidate parameter set achieves $\text{Score} = 0.00$ across all 5 calibration seeds `[101, 102, 103, 104, 105]`, calibration terminates immediately. The parameter set is frozen into `agents_params_v4_1.json` and submitted to the 5 hold-out seeds.
+#### 4. Spatial Settlement Stability Check Window (Jaccard Index)
+- **Evaluation Window:** Evaluated strictly over the **final 5 years of the simulation (Years 96–100, ticks 34,675 to 36,500)**.
+- **Metric Formulation:** Mean pairwise Jaccard similarity of cell occupancy sets between consecutive annual snapshots:
+  $$J_t = \frac{|S_t \cap S_{t-1}|}{|S_t \cup S_{t-1}|}, \quad \bar{J} = \frac{1}{5} \sum_{t=96}^{100} J_t$$
+- **Pre-Registered Passing Criterion:** $\bar{J} \ge 0.90$.
+
+#### 5. Stopping Rules
+- **Early Success Stopping Rule:** If a candidate parameter set achieves $\text{Total Calibration Score} = 0.00$ and $\bar{J} \ge 0.90$ across all 5 calibration seeds `[101, 102, 103, 104, 105]`, calibration terminates immediately. The parameter set is frozen into `agents_params_v4_1.json` and submitted to the 5 hold-out seeds.
 - **Budget Cap Stopping Rule:** Calibration ceases upon reaching the 20-run limit. The parameter set with the lowest mean score across seeds is evaluated.
 - **Fatal Abort Rule:** If a candidate parameter set causes a fatal quota failure or equilibrium density $> 12$ on seed 101, subsequent runs for that candidate vector are immediately aborted.
 
@@ -432,8 +471,16 @@ Evaluated across: (1) Mean Death Age $[25, 50]$, (2) Period TFR $[2.0, 3.5]$, (3
 ### 8.3 Cross-Platform CI Test Manifest
 - **All Golden-Hash Tests Run on Both Platforms (`ubuntu-latest` and `windows-latest`):**
   - `tests/test_life_history_phase3g.py::test_16_v4_500_tick_golden_hash`:
-    - **State Hash:** `4b760ef39a19c050400d209f0a8a283231dbdeab2e40fce25d7faebd9beadfbd`
-    - **Journal Hash:** `ecece2abe0bc1dd184529fa83ac7dd747814450c36f8f2961f8c05ed61cf38fb`
+    - **State Hash:** `a95a22c11c87ff308400ee4ccf5d9643ba60f908c3e85c72255a53f1fa98a8f8`
+    - **Journal Hash:** `6a548eb432642257fe814ca8c58a02bcc4ba8ed0a857a50c1778a4e3a6626bbc`
+  - `tests/test_determinism.py` (active PRNG and cross-platform path invariance golden hashes).
+  - `tests/test_agents_phase3.py` (TEST-301 500-tick golden state and journal hashes).
+  - `tests/test_ecosystem.py` (TEST-207 365-tick ecosystem golden hashes).
+  - `tests/test_rule_streams.py` (5 golden PRNG stream vectors).
+  - `tests/test_emergence_definitions.py` & `test_emergence_definitions_v2.py` (analysis stream reproducibility).
+- **Tests Skipped on `windows-latest` via `SKIP_SLOW_TESTS=1` (Run Exclusively on `ubuntu-latest`):**
+  1. `tests/test_emergence_definitions_v2.py::test_settlement_v2_calibration_false_positive_rate` (200 uniform worlds $\times$ 200 null permutations).
+  2. `tests/test_emergence_definitions_v2.py::test_settlement_v2_calibration_power_n100_and_n300` (100 synthetic settlement worlds $\times$ 200 null permutations).
   - `tests/test_determinism.py` (active PRNG and cross-platform path invariance golden hashes).
   - `tests/test_agents_phase3.py` (TEST-301 500-tick golden state and journal hashes).
   - `tests/test_ecosystem.py` (TEST-207 365-tick ecosystem golden hashes).

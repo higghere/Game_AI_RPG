@@ -1,0 +1,137 @@
+{
+  "rule_id": "AR_01E_FERTILITY",
+  "name": "Agent Female Reproductive Drive Accumulation and Readiness Gate",
+  "version": "2.0.0",
+  "author": "genesis_phase3g",
+  "priority": 91,
+  "spatial_partitioned": true,
+  "target_selector": {
+    "entity_type": "agent",
+    "limit": 12,
+    "filter": {
+      "op": "EQUALS",
+      "left": {
+        "op": "GET_PROPERTY",
+        "entity": "target",
+        "property": "sex"
+      },
+      "right": {
+        "op": "LITERAL",
+        "type": "INT64",
+        "value": "0"
+      }
+    }
+  },
+  "preconditions": [],
+  "effects": [
+    {
+      "op": "IF",
+      "condition": {
+        "op": "AND",
+        "left": {
+          "op": "GREATER_THAN_OR_EQUAL",
+          "left": {
+            "op": "GET_PROPERTY",
+            "entity": "target",
+            "property": "age_ticks"
+          },
+          "right": {
+            "op": "LITERAL",
+            "type": "INT64",
+            "value": "5475"
+          }
+        },
+        "right": {
+          "op": "LESS_THAN",
+          "left": {
+            "op": "GET_PROPERTY",
+            "entity": "target",
+            "property": "age_ticks"
+          },
+          "right": {
+            "op": "LITERAL",
+            "type": "INT64",
+            "value": "16425"
+          }
+        }
+      },
+      "then": [
+        {
+          "op": "IF",
+          "condition": {
+            "op": "LESS_THAN",
+            "left": {
+              "op": "GET_PROPERTY",
+              "entity": "target",
+              "property": "reproduction_drive"
+            },
+            "right": {
+              "op": "LITERAL",
+              "type": "FIXED_POINT",
+              "value": "100.000000"
+            }
+          },
+          "then": [
+            {
+              "op": "ADJUST_PROPERTY",
+              "entity": "target",
+              "property": "reproduction_drive",
+              "delta": {
+                "op": "LITERAL",
+                "type": "FIXED_POINT",
+                "value": "0.080000"
+              }
+            }
+          ],
+          "else": []
+        },
+        {
+          "op": "IF",
+          "condition": {
+            "op": "AND",
+            "left": {
+              "op": "GREATER_THAN_OR_EQUAL",
+              "left": {
+                "op": "GET_PROPERTY",
+                "entity": "target",
+                "property": "reproduction_drive"
+              },
+              "right": {
+                "op": "LITERAL",
+                "type": "FIXED_POINT",
+                "value": "80.000000"
+              }
+            },
+            "right": {
+              "op": "LESS_THAN_OR_EQUAL",
+              "left": {
+                "op": "GET_PROPERTY",
+                "entity": "target",
+                "property": "reproduction_cooldown"
+              },
+              "right": {
+                "op": "LITERAL",
+                "type": "INT64",
+                "value": "0"
+              }
+            }
+          },
+          "then": [
+            {
+              "op": "SET_PROPERTY",
+              "entity": "target",
+              "property": "repro_ready",
+              "value": {
+                "op": "LITERAL",
+                "type": "INT64",
+                "value": "1"
+              }
+            }
+          ],
+          "else": []
+        }
+      ],
+      "else": []
+    }
+  ]
+}

@@ -1,0 +1,272 @@
+{
+  "rule_id": "AR_01F_TRANSITIONS",
+  "name": "Agent Life History Milestone Transitions and Senescence Bands",
+  "version": "2.0.0",
+  "author": "genesis_phase3g",
+  "priority": 90,
+  "spatial_partitioned": true,
+  "target_selector": {
+    "entity_type": "agent",
+    "limit": 12,
+    "filter": {
+      "op": "EQUALS",
+      "left": {
+        "op": "GET_PROPERTY",
+        "entity": "target",
+        "property": "is_alive"
+      },
+      "right": {
+        "op": "LITERAL",
+        "type": "INT64",
+        "value": "1"
+      }
+    }
+  },
+  "preconditions": [],
+  "effects": [
+    {
+      "op": "IF",
+      "condition": {
+        "op": "LESS_THAN",
+        "left": {
+          "op": "GET_PROPERTY",
+          "entity": "target",
+          "property": "hazard_ppm"
+        },
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "50"
+        }
+      },
+      "then": [
+        {
+          "op": "IF",
+          "condition": {
+            "op": "GREATER_THAN_OR_EQUAL",
+            "left": {
+              "op": "GET_PROPERTY",
+              "entity": "target",
+              "property": "age_ticks"
+            },
+            "right": {
+              "op": "LITERAL",
+              "type": "INT64",
+              "value": "5475"
+            }
+          },
+          "then": [
+            {
+              "op": "SET_PROPERTY",
+              "entity": "target",
+              "property": "hazard_ppm",
+              "value": {
+                "op": "LITERAL",
+                "type": "INT64",
+                "value": "50"
+              }
+            },
+            {
+              "op": "IF",
+              "condition": {
+                "op": "EQUALS",
+                "left": {
+                  "op": "GET_PROPERTY",
+                  "entity": "target",
+                  "property": "sex"
+                },
+                "right": {
+                  "op": "LITERAL",
+                  "type": "INT64",
+                  "value": "1"
+                }
+              },
+              "then": [
+                {
+                  "op": "SET_PROPERTY",
+                  "entity": "target",
+                  "property": "repro_ready_male",
+                  "value": {
+                    "op": "LITERAL",
+                    "type": "INT64",
+                    "value": "1"
+                  }
+                }
+              ],
+              "else": []
+            }
+          ],
+          "else": []
+        }
+      ],
+      "else": [
+        {
+          "op": "IF",
+          "condition": {
+            "op": "LESS_THAN",
+            "left": {
+              "op": "GET_PROPERTY",
+              "entity": "target",
+              "property": "hazard_ppm"
+            },
+            "right": {
+              "op": "LITERAL",
+              "type": "INT64",
+              "value": "250"
+            }
+          },
+          "then": [
+            {
+              "op": "IF",
+              "condition": {
+                "op": "GREATER_THAN_OR_EQUAL",
+                "left": {
+                  "op": "GET_PROPERTY",
+                  "entity": "target",
+                  "property": "age_ticks"
+                },
+                "right": {
+                  "op": "LITERAL",
+                  "type": "INT64",
+                  "value": "16425"
+                }
+              },
+              "then": [
+                {
+                  "op": "SET_PROPERTY",
+                  "entity": "target",
+                  "property": "hazard_ppm",
+                  "value": {
+                    "op": "LITERAL",
+                    "type": "INT64",
+                    "value": "250"
+                  }
+                },
+                {
+                  "op": "SET_PROPERTY",
+                  "entity": "target",
+                  "property": "repro_ready",
+                  "value": {
+                    "op": "LITERAL",
+                    "type": "INT64",
+                    "value": "0"
+                  }
+                },
+                {
+                  "op": "IF",
+                  "condition": {
+                    "op": "EQUALS",
+                    "left": {
+                      "op": "GET_PROPERTY",
+                      "entity": "target",
+                      "property": "sex"
+                    },
+                    "right": {
+                      "op": "LITERAL",
+                      "type": "INT64",
+                      "value": "1"
+                    }
+                  },
+                  "then": [
+                    {
+                      "op": "SET_PROPERTY",
+                      "entity": "target",
+                      "property": "repro_ready_male",
+                      "value": {
+                        "op": "LITERAL",
+                        "type": "INT64",
+                        "value": "0"
+                      }
+                    }
+                  ],
+                  "else": []
+                }
+              ],
+              "else": []
+            }
+          ],
+          "else": [
+            {
+              "op": "IF",
+              "condition": {
+                "op": "LESS_THAN",
+                "left": {
+                  "op": "GET_PROPERTY",
+                  "entity": "target",
+                  "property": "hazard_ppm"
+                },
+                "right": {
+                  "op": "LITERAL",
+                  "type": "INT64",
+                  "value": "1000"
+                }
+              },
+              "then": [
+                {
+                  "op": "IF",
+                  "condition": {
+                    "op": "GREATER_THAN_OR_EQUAL",
+                    "left": {
+                      "op": "GET_PROPERTY",
+                      "entity": "target",
+                      "property": "age_ticks"
+                    },
+                    "right": {
+                      "op": "LITERAL",
+                      "type": "INT64",
+                      "value": "25550"
+                    }
+                  },
+                  "then": [
+                    {
+                      "op": "SET_PROPERTY",
+                      "entity": "target",
+                      "property": "hazard_ppm",
+                      "value": {
+                        "op": "LITERAL",
+                        "type": "INT64",
+                        "value": "1000"
+                      }
+                    }
+                  ],
+                  "else": []
+                }
+              ],
+              "else": [
+                {
+                  "op": "IF",
+                  "condition": {
+                    "op": "GREATER_THAN_OR_EQUAL",
+                    "left": {
+                      "op": "GET_PROPERTY",
+                      "entity": "target",
+                      "property": "age_ticks"
+                    },
+                    "right": {
+                      "op": "LITERAL",
+                      "type": "INT64",
+                      "value": "36500"
+                    }
+                  },
+                  "then": [
+                    {
+                      "op": "SET_PROPERTY",
+                      "entity": "target",
+                      "property": "hazard_ppm",
+                      "value": {
+                        "op": "LITERAL",
+                        "type": "INT64",
+                        "value": "1000000"
+                      }
+                    }
+                  ],
+                  "else": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

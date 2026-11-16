@@ -1,0 +1,77 @@
+{
+  "rule_id": "AR_01A_CHRONO",
+  "name": "Agent Chronological Aging and Action Reset",
+  "version": "2.0.0",
+  "author": "genesis_phase3g",
+  "priority": 95,
+  "spatial_partitioned": true,
+  "target_selector": {
+    "entity_type": "agent",
+    "limit": 12,
+    "filter": {
+      "op": "EQUALS",
+      "left": {
+        "op": "GET_PROPERTY",
+        "entity": "target",
+        "property": "is_alive"
+      },
+      "right": {
+        "op": "LITERAL",
+        "type": "INT64",
+        "value": "1"
+      }
+    }
+  },
+  "preconditions": [],
+  "effects": [
+    {
+      "op": "ADJUST_PROPERTY",
+      "entity": "target",
+      "property": "age_ticks",
+      "delta": {
+        "op": "LITERAL",
+        "type": "INT64",
+        "value": "1"
+      }
+    },
+    {
+      "op": "IF",
+      "condition": {
+        "op": "GREATER_THAN",
+        "left": {
+          "op": "GET_PROPERTY",
+          "entity": "target",
+          "property": "reproduction_cooldown"
+        },
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "0"
+        }
+      },
+      "then": [
+        {
+          "op": "ADJUST_PROPERTY",
+          "entity": "target",
+          "property": "reproduction_cooldown",
+          "delta": {
+            "op": "LITERAL",
+            "type": "INT64",
+            "value": "-1"
+          }
+        }
+      ],
+      "else": []
+    },
+    {
+      "op": "SET_PROPERTY",
+      "entity": "target",
+      "property": "action_taken",
+      "value": {
+        "op": "LITERAL",
+        "type": "INT64",
+        "value": "0"
+      }
+    }
+  ]
+}

@@ -184,6 +184,7 @@ class TargetSelector:
     filter_expr: Optional[GRLNode] = None
     limit: int = 1000
     spatial_cell: Optional[Tuple[int, int]] = None
+    shuffle: bool = False
 
 
 @dataclass
@@ -343,6 +344,8 @@ def rule_to_canonical_dict(rule: RuleDefinition) -> Dict[str, Any]:
             "entity_type": rule.target_selector.entity_type,
             "limit": rule.target_selector.limit,
         }
+        if rule.target_selector.shuffle:
+            sel["shuffle"] = True
         if rule.target_selector.spatial_cell is not None:
             sel["spatial_cell"] = [rule.target_selector.spatial_cell[0], rule.target_selector.spatial_cell[1]]
         if rule.target_selector.filter_expr:

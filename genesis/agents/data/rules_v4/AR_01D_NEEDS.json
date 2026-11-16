@@ -1,0 +1,58 @@
+{
+  "rule_id": "AR_01D_NEEDS",
+  "name": "Agent Hunger, Thirst and Fatigue Accumulation",
+  "version": "2.0.0",
+  "author": "genesis_phase3g",
+  "priority": 92,
+  "spatial_partitioned": true,
+  "target_selector": {
+    "entity_type": "agent",
+    "limit": 12,
+    "filter": {
+      "op": "EQUALS",
+      "left": {
+        "op": "GET_PROPERTY",
+        "entity": "target",
+        "property": "is_alive"
+      },
+      "right": {
+        "op": "LITERAL",
+        "type": "INT64",
+        "value": "1"
+      }
+    }
+  },
+  "preconditions": [],
+  "effects": [
+    {
+      "op": "ADJUST_PROPERTY",
+      "entity": "target",
+      "property": "hunger",
+      "delta": {
+        "op": "GET_PROPERTY",
+        "entity": "target",
+        "property": "metabolic_rate"
+      }
+    },
+    {
+      "op": "ADJUST_PROPERTY",
+      "entity": "target",
+      "property": "thirst",
+      "delta": {
+        "op": "LITERAL",
+        "type": "FIXED_POINT",
+        "value": "1.000000"
+      }
+    },
+    {
+      "op": "ADJUST_PROPERTY",
+      "entity": "target",
+      "property": "fatigue",
+      "delta": {
+        "op": "LITERAL",
+        "type": "FIXED_POINT",
+        "value": "0.500000"
+      }
+    }
+  ]
+}

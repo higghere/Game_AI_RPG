@@ -1,0 +1,86 @@
+{
+  "rule_id": "AR_01C_BIOMASS",
+  "name": "Agent Basal Biomass Turnover",
+  "version": "2.0.0",
+  "author": "genesis_phase3g",
+  "priority": 93,
+  "spatial_partitioned": true,
+  "target_selector": {
+    "entity_type": "agent",
+    "limit": 12,
+    "filter": {
+      "op": "EQUALS",
+      "left": {
+        "op": "GET_PROPERTY",
+        "entity": "target",
+        "property": "is_alive"
+      },
+      "right": {
+        "op": "LITERAL",
+        "type": "INT64",
+        "value": "1"
+      }
+    }
+  },
+  "preconditions": [],
+  "effects": [
+    {
+      "op": "IF",
+      "condition": {
+        "op": "GREATER_THAN_OR_EQUAL",
+        "left": {
+          "op": "GET_PROPERTY",
+          "entity": "target",
+          "property": "biomass"
+        },
+        "right": {
+          "op": "LITERAL",
+          "type": "FIXED_POINT",
+          "value": "0.100000"
+        }
+      },
+      "then": [
+        {
+          "op": "ADJUST_PROPERTY",
+          "entity": "target",
+          "property": "biomass",
+          "delta": {
+            "op": "LITERAL",
+            "type": "FIXED_POINT",
+            "value": "-0.100000"
+          }
+        },
+        {
+          "op": "PRODUCE_RESOURCE",
+          "pool": "detritus",
+          "amount": {
+            "op": "LITERAL",
+            "type": "FIXED_POINT",
+            "value": "0.100000"
+          }
+        }
+      ],
+      "else": [
+        {
+          "op": "PRODUCE_RESOURCE",
+          "pool": "detritus",
+          "amount": {
+            "op": "GET_PROPERTY",
+            "entity": "target",
+            "property": "biomass"
+          }
+        },
+        {
+          "op": "SET_PROPERTY",
+          "entity": "target",
+          "property": "biomass",
+          "value": {
+            "op": "LITERAL",
+            "type": "FIXED_POINT",
+            "value": "0.000000"
+          }
+        }
+      ]
+    }
+  ]
+}

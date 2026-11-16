@@ -199,6 +199,9 @@ class GRLInterpreter:
                     # Global lookup across entire world
                     entities_to_evaluate = world.entities.get_entities_by_type(sel.entity_type)
 
+                if sel.shuffle and ctx.rng is not None:
+                    entities_to_evaluate = ctx.rng.deterministic_shuffle(entities_to_evaluate)
+
                 for ent in entities_to_evaluate:
                     # Reading an entity during selection counts as a touch
                     ctx.touch_entity(ent.id, world)

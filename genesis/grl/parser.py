@@ -51,7 +51,7 @@ RULE_ALLOWED_KEYS = {
 }
 
 TARGET_SELECTOR_ALLOWED_KEYS = {
-    "entity_type", "filter", "limit", "spatial_cell",
+    "entity_type", "filter", "limit", "spatial_cell", "shuffle",
 }
 
 EXPRESSION_ALLOWED_KEYS: Dict[str, set] = {
@@ -132,11 +132,13 @@ class GRLParser:
                 if not isinstance(sc, (list, tuple)) or len(sc) != 2:
                     raise GRLValidationError("spatial_cell must be a 2-element array [cx, cy]")
                 spatial_cell = (int(sc[0]), int(sc[1]))
+            shuffle = bool(sel_data.get("shuffle", False))
             selector = TargetSelector(
                 entity_type=sel_data["entity_type"],
                 filter_expr=filter_expr,
                 limit=limit,
                 spatial_cell=spatial_cell,
+                shuffle=shuffle,
             )
 
         # Preconditions

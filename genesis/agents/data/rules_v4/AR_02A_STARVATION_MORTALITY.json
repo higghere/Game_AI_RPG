@@ -1,9 +1,9 @@
 {
-  "rule_id": "AR_02_MORTALITY",
-  "name": "Agent Starvation and Actuarial Senescence Mortality",
+  "rule_id": "AR_02A_STARVATION_MORTALITY",
+  "name": "Agent Starvation and Dehydration Mortality",
   "version": "2.0.0",
   "author": "genesis_phase3g",
-  "priority": 85,
+  "priority": 86,
   "spatial_partitioned": true,
   "target_selector": {
     "entity_type": "agent",
@@ -58,32 +58,16 @@
           }
         },
         "right": {
-          "op": "OR",
+          "op": "GREATER_THAN_OR_EQUAL",
           "left": {
-            "op": "GREATER_THAN_OR_EQUAL",
-            "left": {
-              "op": "GET_PROPERTY",
-              "entity": "target",
-              "property": "thirst"
-            },
-            "right": {
-              "op": "LITERAL",
-              "type": "FIXED_POINT",
-              "value": "100.000000"
-            }
+            "op": "GET_PROPERTY",
+            "entity": "target",
+            "property": "thirst"
           },
           "right": {
-            "op": "LESS_THAN",
-            "left": {
-              "op": "RANDOM_INT",
-              "min": 0,
-              "max": 999999
-            },
-            "right": {
-              "op": "GET_PROPERTY",
-              "entity": "target",
-              "property": "hazard_ppm"
-            }
+            "op": "LITERAL",
+            "type": "FIXED_POINT",
+            "value": "100.000000"
           }
         }
       },

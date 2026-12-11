@@ -75,7 +75,7 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
         """Verify agents_params_v4.json matches canonical SHA-256 hash."""
         params = load_agents_params(version="v4", verify_hash=True)
         computed = compute_canonical_params_hash(params)
-        expected = "5f0089a9411157dc2066e118b6d437ff44f400c629543ee2c2442a9a54c0f7ab"
+        expected = "88de227a87b05d105ea9bd7d5dd556806cc3ecccdc65f8ed010c4f9bb77a310c"
         self.assertEqual(computed, expected)
         self.assertEqual(FROZEN_AGENTS_PARAMS_V4_HASH, expected)
 
@@ -645,6 +645,8 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
                 w, cell_x=cx, cell_y=cy,
                 sex=sex, age_ticks=age,
                 biomass=50.0, energy=100.0,
+                hunger=float(f.get("initial_hunger", 0.0)),
+                thirst=float(f.get("initial_thirst", 0.0)),
                 reproduction_cooldown=cd,
                 hazard_ppm=ppm
             )
@@ -657,11 +659,144 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
         computed_state_hash = w.compute_state_hash()
         computed_journal_hash = w.event_journal.last_hash
 
-        expected_state_hash = "a95a22c11c87ff308400ee4ccf5d9643ba60f908c3e85c72255a53f1fa98a8f8"
-        expected_journal_hash = "6a548eb432642257fe814ca8c58a02bcc4ba8ed0a857a50c1778a4e3a6626bbc"
+        expected_state_hash = "b3eb1293a1171a9f568f1b5fac8044a3659182ca52ccc425433b47cbbd4fb962"
+        expected_journal_hash = "c6878282cf08533db96e652d3d8e7dfa9124da733a87f1088f0017c9c08d275d"
 
         self.assertEqual(computed_state_hash, expected_state_hash, "v4 500-tick state hash drifted")
         self.assertEqual(computed_journal_hash, expected_journal_hash, "v4 500-tick journal hash drifted")
+
+    def test_17_ar05_max_scan_12_and_mate_lookup(self) -> None:
+        """Assert AR_05 FIND_ENTITY has max_scan == 12 and finds a ready male at slot 12 in N=12 cell."""
+        from genesis.grl.ast import FindEntityNode
+
+        w = WorldState(seed=42)
+        load_ecosystem_resources(w.resources)
+        load_agents(w, version="v4")
+        rule = w.rule_registry.get_rule("AR_05_REPRODUCE")
+
+        find_node = rule.effects[0]
+        self.assertIsInstance(find_node, FindEntityNode)
+        self.assertEqual(find_node.max_scan, 12, f"Expected AR_05 max_scan == 12, got {find_node.max_scan}")
+
+        # 10 non-ready agents, 1 ready female, 1 ready male at index 11 (12th entity)
+        for _ in range(10):
+            create_v4_test_agent(w, cell_x=0, cell_y=0, sex=1, repro_ready=0)
+        create_v4_test_agent(w, cell_x=0, cell_y=0, sex=0, age_ticks=6000, energy=180.0, biomass=50.0, repro_ready=1)
+        mid = create_v4_test_agent(w, cell_x=0, cell_y=0, sex=1, age_ticks=6000, energy=120.0, biomass=50.0, repro_ready=0)
+        w.entities.get_entity(mid).set_property("repro_ready_male", 1)
+
+        interp = GRLInterpreter()
+        ops: list[int] = []
+        orig = interp._commit_transactions
+        def hook(ctx, *a, **kw):
+            ops.append(ctx.operations_count)
+            return orig(ctx, *a, **kw)
+        interp._commit_transactions = hook
+
+        init_count = len(w.entities._entities)
+        ok, msg = interp.execute_rule(rule, w, cell=(0, 0))
+        self.assertTrue(ok, f"AR_05 failed at N=12 with male at index 11: {msg}")
+        self.assertLessEqual(ops[0], 256)
+        self.assertEqual(len(w.entities._entities), init_count + 1, "Failed to find ready male at 12th slot")
+
+    def test_18_bounds_and_energy_cap_1000_ticks(self) -> None:
+        """Assert zero out-of-bounds agents, energy <= 200.0, zero skips, and zero rule failures over 1,000 ticks."""
+        from tests.test_agents_phase3 import create_test_plant
+
+        w = WorldState(seed=101)
+        load_ecosystem_resources(w.resources)
+        load_agents(w, version="v4")
+        grid_w, grid_h = 10, 5
+
+        autos = [
+            w.entities.get_entity(create_test_plant(w, cell_x=x, cell_y=y, biomass=25.0, energy=50.0))
+            for x in range(grid_w)
+            for y in range(grid_h)
+        ]
+        cap_val = FixedPoint.from_decimal_string("25.000000")
+        repl_val = FixedPoint.from_decimal_string("0.800000")
+        energy_cap = FixedPoint.from_decimal_string("200.000000")
+
+        p = load_agents_params("v4", verify_hash=True)
+        for i, f in enumerate(p["founder_schedule"]["founders"]):
+            cx = i % grid_w
+            cy = (i // grid_w) % grid_h
+            age = f["age_ticks"]
+            sex = f["sex"]
+            cd = f["initial_reproduction_cooldown"]
+            ppm = 5 if age < 5475 else 50 if age < 16425 else 250 if age < 25550 else 1000 if age < 36500 else 1000000
+            eid = create_v4_test_agent(
+                w,
+                cell_x=cx,
+                cell_y=cy,
+                sex=sex,
+                age_ticks=age,
+                biomass=50.0,
+                energy=100.0,
+                hunger=float(f.get("initial_hunger", 0.0)),
+                thirst=float(f.get("initial_thirst", 0.0)),
+                reproduction_cooldown=cd,
+                hazard_ppm=ppm,
+            )
+            if sex == 1 and 5475 <= age < 16425:
+                w.entities.get_entity(eid).set_property("repro_ready_male", 1)
+
+        total_oob = 0
+        for tick in range(1, 1001):
+            for auto in autos:
+                if auto and auto.is_active:
+                    cur = auto.get_property("biomass")
+                    if cur < cap_val:
+                        nxt = cur + repl_val
+                        auto.set_property("biomass", nxt if nxt < cap_val else cap_val)
+
+            prev_segs = len(w.event_journal._committed_segments)
+            prev_recs = len(w.event_journal._records)
+            w.advance_tick()
+            if len(w.event_journal._committed_segments) > prev_segs:
+                last_seg = w.event_journal._committed_segments[-1]
+                new_evs = [r for r in w.event_journal.read_segment_records(last_seg) if r.tick == tick] + list(w.event_journal._records)
+            else:
+                new_evs = w.event_journal._records[prev_recs:]
+            for ev in new_evs:
+                self.assertNotIn(
+                    ev.event_type,
+                    ("rule_execution_failed", "internal_runtime_error"),
+                    f"Fatal rule failure at tick {tick}: {ev.payload}",
+                )
+
+            skips, _, oob = self._run_cell_census_with_bounds(w, cap=12, grid_w=grid_w, grid_h=grid_h)
+            total_oob += oob
+            self.assertEqual(skips, 0, f"Cell capacity cap exceeded at tick {tick}")
+            self.assertEqual(oob, 0, f"Living agent escaped [{0},{grid_w-1}]x[{0},{grid_h-1}] at tick {tick}")
+
+            for ent in w.entities.all_entities():
+                if ent.entity_type == "agent" and ent.is_active and ent.get_property("is_alive") == 1:
+                    self.assertLessEqual(
+                        ent.get_property("energy"),
+                        energy_cap,
+                        f"Agent {ent.id} energy exceeded cap 200.0 at tick {tick}",
+                    )
+
+        self.assertEqual(total_oob, 0)
+
+    @staticmethod
+    def _run_cell_census_with_bounds(
+        world: WorldState, cap: int = 12, grid_w: int = 10, grid_h: int = 5
+    ) -> tuple[int, dict[tuple[int, int], int], int]:
+        """Inspect all cells; return (total_skipped_agent_ticks, cell_densities, out_of_bounds_count)."""
+        cell_counts: dict[tuple[int, int], int] = {}
+        oob_count = 0
+        for ent in world.entities.all_entities():
+            if ent.entity_type == "agent" and ent.get_property("is_alive") == 1 and ent.is_active:
+                cx = int(ent.get_property("cell_x"))
+                cy = int(ent.get_property("cell_y"))
+                if cx < 0 or cx >= grid_w or cy < 0 or cy >= grid_h:
+                    oob_count += 1
+                cell = (cx, cy)
+                cell_counts[cell] = cell_counts.get(cell, 0) + 1
+        total_skips = sum(max(0, count - cap) for count in cell_counts.values())
+        return total_skips, cell_counts, oob_count
 
     @staticmethod
     def _run_cell_census(world: WorldState, cap: int = 12) -> tuple[int, dict[tuple[int, int], int]]:

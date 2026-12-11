@@ -97,14 +97,44 @@
           ]
         },
         {
-          "op": "ADJUST_PROPERTY",
-          "entity": "target",
-          "property": "energy",
-          "delta": {
-            "op": "LITERAL",
-            "type": "FIXED_POINT",
-            "value": "2.000000"
-          }
+          "op": "IF",
+          "condition": {
+            "op": "LESS_THAN_OR_EQUAL",
+            "left": {
+              "op": "GET_PROPERTY",
+              "entity": "target",
+              "property": "energy"
+            },
+            "right": {
+              "op": "LITERAL",
+              "type": "FIXED_POINT",
+              "value": "198.000000"
+            }
+          },
+          "then": [
+            {
+              "op": "ADJUST_PROPERTY",
+              "entity": "target",
+              "property": "energy",
+              "delta": {
+                "op": "LITERAL",
+                "type": "FIXED_POINT",
+                "value": "2.000000"
+              }
+            }
+          ],
+          "else": [
+            {
+              "op": "SET_PROPERTY",
+              "entity": "target",
+              "property": "energy",
+              "value": {
+                "op": "LITERAL",
+                "type": "FIXED_POINT",
+                "value": "200.000000"
+              }
+            }
+          ]
         },
         {
           "op": "SET_PROPERTY",

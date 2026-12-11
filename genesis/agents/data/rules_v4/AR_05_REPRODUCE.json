@@ -29,7 +29,7 @@
       "collection_source": "cell_entities",
       "entity_type": "agent",
       "result_var": "mate",
-      "max_scan": 3,
+      "max_scan": 12,
       "limit": 1,
       "filter": {
         "op": "EQUALS",
@@ -94,6 +94,22 @@
       },
       "then": [
         {
+          "op": "IF",
+          "condition": {
+            "op": "GREATER_THAN_OR_EQUAL",
+            "left": {
+              "op": "GET_PROPERTY",
+              "entity": "mate",
+              "property": "energy"
+            },
+            "right": {
+              "op": "LITERAL",
+              "type": "FIXED_POINT",
+              "value": "60.000000"
+            }
+          },
+          "then": [
+        {
           "op": "ADJUST_PROPERTY",
           "entity": "target",
           "property": "biomass",
@@ -120,7 +136,7 @@
           "delta": {
             "op": "LITERAL",
             "type": "FIXED_POINT",
-            "value": "-25.000000"
+            "value": "-55.000000"
           }
         },
         {
@@ -130,7 +146,7 @@
           "delta": {
             "op": "LITERAL",
             "type": "FIXED_POINT",
-            "value": "-25.000000"
+            "value": "-55.000000"
           }
         },
         {
@@ -290,31 +306,6 @@
               "op": "GET_PROPERTY",
               "entity": "target",
               "property": "gene_boldness"
-            },
-            "metabolic_rate": {
-              "op": "GET_PROPERTY",
-              "entity": "target",
-              "property": "metabolic_rate"
-            },
-            "foraging_range": {
-              "op": "GET_PROPERTY",
-              "entity": "target",
-              "property": "foraging_range"
-            },
-            "fertility": {
-              "op": "GET_PROPERTY",
-              "entity": "target",
-              "property": "fertility"
-            },
-            "longevity": {
-              "op": "GET_PROPERTY",
-              "entity": "target",
-              "property": "longevity"
-            },
-            "boldness": {
-              "op": "GET_PROPERTY",
-              "entity": "target",
-              "property": "boldness"
             },
             "is_agent": {
               "op": "LITERAL",
@@ -738,6 +729,20 @@
             "type": "INT64",
             "value": "1"
           }
+        }
+          ],
+          "else": [
+            {
+              "op": "SET_PROPERTY",
+              "entity": "target",
+              "property": "repro_ready",
+              "value": {
+                "op": "LITERAL",
+                "type": "INT64",
+                "value": "0"
+              }
+            }
+          ]
         }
       ],
       "else": [

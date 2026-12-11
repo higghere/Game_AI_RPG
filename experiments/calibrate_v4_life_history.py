@@ -35,16 +35,22 @@ def run_calibration_simulation(
     grid_w: int = 10,
     grid_h: int = 5,
     log_interval_years: int = 10,
+    total_years: int = 100,
+    nominal_mode: bool = False,
 ) -> Dict[str, Any]:
-    """Execute a single 100-year calibration simulation."""
+    """Execute a simulation under the human-scale life history architecture (v4/v4.2)."""
     drive_increment = 80.0 / float(min_ibi_ticks)
     cooldown = min_ibi_ticks
 
     print("=" * 80, flush=True)
-    print(f"GENESIS PHASE 3g CALIBRATION RUN: Candidate {candidate_id} | Seed {seed}", flush=True)
-    print(f"Parameters: IBI={min_ibi_ticks} ticks ({min_ibi_ticks/365.0:.2f}y) | Increment={drive_increment:.6f} | Cooldown={cooldown}", flush=True)
+    mode_label = "DIAGNOSTIC" if nominal_mode or total_years != 100 else "CALIBRATION"
+    print(f"GENESIS PHASE 3g {mode_label} RUN: {candidate_id} | Seed {seed}", flush=True)
+    if nominal_mode:
+        print("Parameters: Nominal v4.2 rules on disk (inc=0.080000, cd=730, E_cap=200.0, birth_cost=55.0/parent)", flush=True)
+    else:
+        print(f"Parameters: IBI={min_ibi_ticks} ticks ({min_ibi_ticks/365.0:.2f}y) | Increment={drive_increment:.6f} | Cooldown={cooldown}", flush=True)
     print(f"Food Gate: Energy>={food_gate_energy:.1f}, Biomass>={food_gate_biomass:.1f} | Maturity={maturity_age_ticks} | FertEnd={fertility_window_end_ticks}", flush=True)
-    print(f"Grid: {grid_w}x{grid_h} (50 cells, 50 plants, repl=0.80/tick) | Duration: 100y (36,500 ticks)", flush=True)
+    print(f"Grid: {grid_w}x{grid_h} (50 cells, 50 plants, repl=0.80/tick) | Duration: {total_years}y ({total_years * 365:,} ticks)", flush=True)
     print("=" * 80, flush=True)
 
     world = WorldState(seed=seed)
@@ -52,25 +58,25 @@ def run_calibration_simulation(
     load_ecosystem_resources(world.resources)
     load_agents(world, version="v4")
 
-    parser = GRLParser()
+    if not nominal_mode:
+        parser = GRLParser()
 
-    # Configure candidate parameters in rules
-    # 1. AR_01E_FERTILITY: update drive increment
-    with open(DATA_DIR / "rules_v4" / "AR_01E_FERTILITY.json", "r", encoding="utf-8") as f:
-        d_01e = json.load(f)
-    s_01e = json.dumps(d_01e).replace('"value": "0.080000"', f'"value": "{drive_increment:.6f}"')
-    world.rule_registry.register_rule(parser.parse_rule(json.loads(s_01e)), world=world)
+        # 1. AR_01E_FERTILITY: update drive increment
+        with open(DATA_DIR / "rules_v4" / "AR_01E_FERTILITY.json", "r", encoding="utf-8") as f:
+            d_01e = json.load(f)
+        s_01e = json.dumps(d_01e).replace('"value": "0.080000"', f'"value": "{drive_increment:.6f}"')
+        world.rule_registry.register_rule(parser.parse_rule(json.loads(s_01e)), world=world)
 
-    # 2. AR_05_REPRODUCE: update cooldown and food gate
-    with open(DATA_DIR / "rules_v4" / "AR_05_REPRODUCE.json", "r", encoding="utf-8") as f:
-        d_05 = json.load(f)
-    s_05 = json.dumps(d_05)
-    s_05 = s_05.replace('"value": "730"', f'"value": "{cooldown}"')
-    if food_gate_energy != 150.0:
-        s_05 = s_05.replace('"value": "150.000000"', f'"value": "{food_gate_energy:.6f}"')
-    if food_gate_biomass != 45.0:
-        s_05 = s_05.replace('"value": "45.000000"', f'"value": "{food_gate_biomass:.6f}"')
-    world.rule_registry.register_rule(parser.parse_rule(json.loads(s_05)), world=world)
+        # 2. AR_05_REPRODUCE: update cooldown and food gate
+        with open(DATA_DIR / "rules_v4" / "AR_05_REPRODUCE.json", "r", encoding="utf-8") as f:
+            d_05 = json.load(f)
+        s_05 = json.dumps(d_05)
+        s_05 = s_05.replace('"value": "730"', f'"value": "{cooldown}"')
+        if food_gate_energy != 150.0:
+            s_05 = s_05.replace('"value": "150.000000"', f'"value": "{food_gate_energy:.6f}"')
+        if food_gate_biomass != 45.0:
+            s_05 = s_05.replace('"value": "45.000000"', f'"value": "{food_gate_biomass:.6f}"')
+        world.rule_registry.register_rule(parser.parse_rule(json.loads(s_05)), world=world)
 
     # 3. Autotrophs: exactly 50 autotroph plants, 1 per cell
     auto_eids = []
@@ -95,9 +101,12 @@ def run_calibration_simulation(
     for i, founder in enumerate(founders):
         cx = i % grid_w
         cy = (i // grid_w) % grid_h
+        slot = i // (grid_w * grid_h)
         age = founder["age_ticks"]
         sex = founder["sex"]
         cd = founder["initial_reproduction_cooldown"]
+        init_h = float(founder.get("initial_hunger", (slot * 10 + (i % 7)) % 30))
+        init_t = float(founder.get("initial_thirst", (slot * 10 + 15 + (i % 5)) % 30))
         ppm = 5 if age < 5475 else 50 if age < 16425 else 250 if age < 25550 else 1000 if age < 36500 else 1000000
 
         eid = create_v4_test_agent(
@@ -108,6 +117,8 @@ def run_calibration_simulation(
             age_ticks=age,
             biomass=50.0,
             energy=100.0,
+            hunger=init_h,
+            thirst=init_t,
             reproduction_cooldown=cd,
             hazard_ppm=ppm,
             repro_ready=0,
@@ -116,7 +127,7 @@ def run_calibration_simulation(
             world.entities.get_entity(eid).set_property("repro_ready_male", 1)
 
         agent_meta[eid] = {
-            "birth_tick": 0,
+            "birth_tick": -age,
             "sex": sex,
             "mother_id": None,
             "father_id": None,
@@ -124,15 +135,17 @@ def run_calibration_simulation(
         }
         living_agents.add(eid)
 
-    total_years = 100
     ticks_per_year = 365
     total_ticks = total_years * ticks_per_year
-    eval_start_tick = 30 * ticks_per_year  # Day 10,950 (Start of Year 31)
+    eval_start_tick = 30 * ticks_per_year if total_years > 30 else 0
 
     peak_touches = 0
     peak_agents_per_cell = 0
     quota_failures = 0
     total_skipped_agent_ticks = 0
+    total_out_of_bounds_agent_ticks = 0
+    peak_out_of_bounds_per_tick = 0
+    max_energy_observed = 100.0
 
     deaths_post_burnin: List[Dict[str, Any]] = []
     births_post_burnin: List[Dict[str, Any]] = []
@@ -143,7 +156,20 @@ def run_calibration_simulation(
     annual_cell_occupancies: Dict[int, Set[Tuple[int, int]]] = {}
     annual_colocated_pairs: Dict[int, Set[Tuple[int, int]]] = {}
 
+    yearly_births = 0
+    yearly_deaths = 0
+    yearly_fert_fem_ticks = 0
+    yearly_gate_pass_ticks = 0
+    yearly_energy_sum = 0.0
+    yearly_hunger_sum = 0.0
+    yearly_agent_ticks = 0
+    yearly_plant_bm_sum = 0.0
+    yearly_plant_ticks = 0
+    cumulative_births = 0
+
     t0 = time.time()
+    fp_gate_e = FixedPoint.from_decimal_string(str(food_gate_energy))
+    fp_gate_b = FixedPoint.from_decimal_string(str(food_gate_biomass))
 
     for tick in range(1, total_ticks + 1):
         # A. Autotroph replenishment
@@ -154,36 +180,69 @@ def run_calibration_simulation(
                     nxt = cur + repl_val
                     auto.set_property("biomass", nxt if nxt < cap_val else cap_val)
 
-        # B. Advance tick
+        # B. Advance tick & fatal journal check for rule_execution_failed
+        prev_seg_count = len(world.event_journal._committed_segments)
+        prev_rec_count = len(world.event_journal._records)
         try:
             world.advance_tick()
         except Exception as exc:
             quota_failures += 1
-            print(f"[FATAL] Quota or execution failure at tick {tick}: {exc}", flush=True)
+            raise RuntimeError(f"Fatal simulation exception at tick {tick}: {exc}") from exc
+
+        if len(world.event_journal._committed_segments) > prev_seg_count:
+            last_seg = world.event_journal._committed_segments[-1]
+            new_events = [
+                r for r in world.event_journal.read_segment_records(last_seg)
+                if r.tick == tick
+            ] + list(world.event_journal._records)
+        else:
+            new_events = world.event_journal._records[prev_rec_count:]
+
+        for ev in new_events:
+            if ev.event_type in ("rule_execution_failed", "internal_runtime_error"):
+                quota_failures += 1
+                raise RuntimeError(
+                    f"Fatal journal failure at tick {tick}: {ev.event_type} payload={ev.payload}"
+                )
 
         # C. Peak entities touched
         touches = len(world.entities_touched_this_tick)
         if touches > peak_touches:
             peak_touches = touches
 
-        # D. Living census and density checks
+        # D. Living census, bounds, energy cap, and density checks
         current_living: Set[int] = set()
         cell_density: Dict[Tuple[int, int], int] = {}
         cell_agent_lists: Dict[Tuple[int, int], List[int]] = {}
         living_females_15_44 = 0
+        oob_this_tick = 0
 
         for eid, ent in list(world.entities._entities.items()):
             if ent.entity_type == "agent" and ent.is_active and ent.get_property("is_alive") == 1:
                 current_living.add(eid)
-                pos = (int(ent.get_property("cell_x")), int(ent.get_property("cell_y")))
+                cx = int(ent.get_property("cell_x"))
+                cy = int(ent.get_property("cell_y"))
+                if cx < 0 or cx >= grid_w or cy < 0 or cy >= grid_h:
+                    oob_this_tick += 1
+                pos = (cx, cy)
                 cell_density[pos] = cell_density.get(pos, 0) + 1
                 if pos not in cell_agent_lists:
                     cell_agent_lists[pos] = []
                 cell_agent_lists[pos].append(eid)
 
+                en_fp = ent.get_property("energy")
+                en_f = float(str(en_fp))
+                h_f = float(str(ent.get_property("hunger")))
+                if en_f > max_energy_observed:
+                    max_energy_observed = en_f
+                yearly_energy_sum += en_f
+                yearly_hunger_sum += h_f
+                yearly_agent_ticks += 1
+
                 # Track new births
                 if eid not in agent_meta:
-                    birth_tick = ent.get_property("birth_tick")
+                    yearly_births += 1
+                    cumulative_births += 1
                     sex = ent.get_property("sex")
                     mother_id = None
                     father_id = None
@@ -197,7 +256,7 @@ def run_calibration_simulation(
                                     father_id = edge.source_id
 
                     agent_meta[eid] = {
-                        "birth_tick": birth_tick,
+                        "birth_tick": tick,
                         "sex": sex,
                         "mother_id": mother_id,
                         "father_id": father_id,
@@ -218,14 +277,17 @@ def run_calibration_simulation(
                             "father_age_ticks": f_age,
                         })
 
-                # Check female fertile age
+                # Check female fertile age & food gate
                 age = ent.get_property("age_ticks")
                 if ent.get_property("sex") == 0 and maturity_age_ticks <= age < fertility_window_end_ticks:
                     living_females_15_44 += 1
+                    yearly_fert_fem_ticks += 1
+                    passes_gate = (en_fp >= fp_gate_e and ent.get_property("biomass") >= fp_gate_b)
+                    if passes_gate:
+                        yearly_gate_pass_ticks += 1
                     # Diagnostic: Unmated drive-ready female
                     if (
-                        ent.get_property("energy") >= FixedPoint.from_decimal_string(str(food_gate_energy))
-                        and ent.get_property("biomass") >= FixedPoint.from_decimal_string(str(food_gate_biomass))
+                        passes_gate
                         and ent.get_property("reproduction_drive") >= FixedPoint.from_int(80)
                         and ent.get_property("reproduction_cooldown") <= 0
                     ):
@@ -245,6 +307,15 @@ def run_calibration_simulation(
                         if eligible_males == 0:
                             unmated_ready_females_count += 1
 
+        total_out_of_bounds_agent_ticks += oob_this_tick
+        if oob_this_tick > peak_out_of_bounds_per_tick:
+            peak_out_of_bounds_per_tick = oob_this_tick
+
+        for auto in autos:
+            if auto and auto.is_active:
+                yearly_plant_bm_sum += float(str(auto.get_property("biomass")))
+                yearly_plant_ticks += 1
+
         # Check for skipped agents above cap 12
         for pos, count in cell_density.items():
             if count > 12:
@@ -257,6 +328,7 @@ def run_calibration_simulation(
 
         # Track deaths
         dead_this_tick = living_agents - current_living
+        yearly_deaths += len(dead_this_tick)
         for deid in dead_this_tick:
             if tick > eval_start_tick:
                 meta = agent_meta.get(deid, {})
@@ -302,30 +374,55 @@ def run_calibration_simulation(
                     elif age >= 21900:
                         sixty_plus += 1
 
+            gate_pass_pct = (yearly_gate_pass_ticks / yearly_fert_fem_ticks * 100.0) if yearly_fert_fem_ticks else 0.0
+            mean_e_yr = (yearly_energy_sum / yearly_agent_ticks) if yearly_agent_ticks else 0.0
+            mean_h_yr = (yearly_hunger_sum / yearly_agent_ticks) if yearly_agent_ticks else 0.0
+            mean_plant_yr = (yearly_plant_bm_sum / yearly_plant_ticks) if yearly_plant_ticks else 0.0
+
             annual_snapshots[year] = {
                 "population": len(living_agents),
+                "births": yearly_births,
+                "deaths": yearly_deaths,
+                "cumulative_births": cumulative_births,
                 "under_15": under_15,
                 "sixty_plus": sixty_plus,
                 "females_15_44": living_females_15_44,
                 "max_age_ticks": max_age,
                 "max_age_years": max_age / 365.0,
+                "gate_pass_pct": round(gate_pass_pct, 2),
+                "gate_pass_ticks": yearly_gate_pass_ticks,
+                "fert_fem_ticks": yearly_fert_fem_ticks,
+                "mean_energy": round(mean_e_yr, 2),
+                "mean_hunger": round(mean_h_yr, 2),
+                "mean_plant_bm": round(mean_plant_yr, 2),
             }
 
-            if year % log_interval_years == 0 or year == 1:
+            if year % log_interval_years == 0 or year == 1 or log_interval_years == 1:
                 elapsed = time.time() - t0
                 rate = tick / elapsed if elapsed > 0 else 0
                 pop = len(living_agents)
                 u15_pct = (under_15 / pop * 100) if pop else 0
                 s60_pct = (sixty_plus / pop * 100) if pop else 0
                 print(
-                    f"Year {year:3d} (tick {tick:5d}): Pop={pop:3d}, <15={u15_pct:4.1f}%, 60+={s60_pct:4.1f}%, "
-                    f"MaxAge={max_age/365.0:4.1f}y, Peak/Cell={peak_agents_per_cell:2d}, "
-                    f"Touches={peak_touches:3d}, Rate={rate:5.1f} t/s",
+                    f"Year {year:3d}: Births={yearly_births:2d}, Deaths={yearly_deaths:2d}, EndPop={pop:3d}, "
+                    f"CumBirths={cumulative_births:3d}, GatePass={gate_pass_pct:5.1f}%, MeanE={mean_e_yr:5.1f}, "
+                    f"MeanH={mean_h_yr:4.1f}, PlantBM={mean_plant_yr:4.1f}, <15={u15_pct:4.1f}%, 60+={s60_pct:4.1f}%, "
+                    f"Peak/Cell={peak_agents_per_cell:2d}, OOB={total_out_of_bounds_agent_ticks}, Rate={rate:5.1f} t/s",
                     flush=True,
                 )
 
-    # Compute Summary Statistics (Years 31-100)
-    post_years = list(range(31, 101))
+            yearly_births = 0
+            yearly_deaths = 0
+            yearly_fert_fem_ticks = 0
+            yearly_gate_pass_ticks = 0
+            yearly_energy_sum = 0.0
+            yearly_hunger_sum = 0.0
+            yearly_agent_ticks = 0
+            yearly_plant_bm_sum = 0.0
+            yearly_plant_ticks = 0
+
+    # Compute Summary Statistics (Years 31-100 if 100y run, else all years)
+    post_years = list(range(31, total_years + 1)) if total_years > 30 else list(range(1, total_years + 1))
     pop_post = [annual_snapshots[y]["population"] for y in post_years]
     u15_shares = [annual_snapshots[y]["under_15"] / annual_snapshots[y]["population"] for y in post_years if annual_snapshots[y]["population"] > 0]
     s60_shares = [annual_snapshots[y]["sixty_plus"] / annual_snapshots[y]["population"] for y in post_years if annual_snapshots[y]["population"] > 0]
@@ -334,7 +431,7 @@ def run_calibration_simulation(
     mean_pop = sum(pop_post) / len(pop_post)
     min_pop = min(pop_post)
     max_pop = max(pop_post)
-    pop_year_100 = annual_snapshots[100]["population"]
+    pop_final = annual_snapshots[total_years]["population"]
 
     mean_u15_share = sum(u15_shares) / len(u15_shares) if u15_shares else 0.0
     mean_s60_share = sum(s60_shares) / len(s60_shares) if s60_shares else 0.0
@@ -370,11 +467,11 @@ def run_calibration_simulation(
                     ibis.append((bs[k] - bs[k - 1]) / 365.0)
     observed_mean_ibi_years = (sum(ibis) / len(ibis)) if ibis else 0.0
 
-    # Final 5-year Jaccards (Years 96-100)
+    # Final 5-year Jaccards
     cell_jaccards: List[float] = []
     member_jaccards: List[float] = []
-
-    for y in range(96, 101):
+    jaccard_start = max(2, total_years - 4)
+    for y in range(jaccard_start, total_years + 1):
         # Cell-occupancy Jaccard
         c_prev = annual_cell_occupancies.get(y - 1, set())
         c_curr = annual_cell_occupancies.get(y, set())
@@ -407,10 +504,10 @@ def run_calibration_simulation(
     base_score = p_death_age + p_tfr + p_gen_time + p_u15 + p_s60
 
     # Pop range penalty
-    if pop_year_100 < 100:
-        pop_penalty = (((100 - pop_year_100) / 10.0) ** 2) * 100.0
-    elif pop_year_100 > 300:
-        pop_penalty = (((pop_year_100 - 300) / 10.0) ** 2) * 100.0
+    if pop_final < 100:
+        pop_penalty = (((100 - pop_final) / 10.0) ** 2) * 100.0
+    elif pop_final > 300:
+        pop_penalty = (((pop_final - 300) / 10.0) ** 2) * 100.0
     else:
         pop_penalty = 0.0
 
@@ -449,7 +546,7 @@ def run_calibration_simulation(
             "population_min": min_pop,
             "population_max": max_pop,
             "population_mean": round(mean_pop, 1),
-            "population_year_100": pop_year_100,
+            "population_final": pop_final,
             "population_range_pass": (min_pop >= 100 and max_pop <= 300),
         },
         "invariants_and_census": {
@@ -461,6 +558,11 @@ def run_calibration_simulation(
             "peak_agents_per_cell_pass": peak_agents_per_cell <= 12,
             "total_skipped_agent_ticks": total_skipped_agent_ticks,
             "census_pass": total_skipped_agent_ticks == 0,
+            "total_out_of_bounds_agent_ticks": total_out_of_bounds_agent_ticks,
+            "peak_out_of_bounds_per_tick": peak_out_of_bounds_per_tick,
+            "out_of_bounds_pass": total_out_of_bounds_agent_ticks == 0,
+            "max_energy_observed": round(max_energy_observed, 6),
+            "energy_cap_pass": max_energy_observed <= 200.0,
         },
         "settlement_jaccard_final5y": {
             "cell_jaccard": round(mean_cell_jaccard, 4),
@@ -485,6 +587,7 @@ def run_calibration_simulation(
             "total_births_post_burnin": total_births_post,
             "total_deaths_post_burnin": len(deaths_post_burnin),
             "wall_clock_seconds": round(time.time() - t0, 1),
+            "annual_snapshots": annual_snapshots,
         },
     }
 
@@ -500,24 +603,28 @@ def run_calibration_simulation(
         results["invariants_and_census"]["peak_touches_pass"],
         results["invariants_and_census"]["peak_agents_per_cell_pass"],
         results["invariants_and_census"]["census_pass"],
+        results["invariants_and_census"]["out_of_bounds_pass"],
+        results["invariants_and_census"]["energy_cap_pass"],
         results["settlement_jaccard_final5y"]["cell_jaccard_pass"],
         results["settlement_jaccard_final5y"]["member_jaccard_pass"],
     ]
     results["all_targets_pass"] = all(all_targets)
 
     print("\n" + "=" * 80, flush=True)
-    print(f"RESULTS SUMMARY FOR CANDIDATE {candidate_id} (SEED {seed}):", flush=True)
+    print(f"RESULTS SUMMARY FOR {candidate_id} (SEED {seed}, {total_years}y):", flush=True)
     print(f"  Mean Death Age:     {results['demographics']['mean_age_at_death_years']}y (Target 25-50y) -> {'PASS' if results['demographics']['mean_age_at_death_pass'] else 'FAIL'}")
     print(f"  Generation Time:    {results['demographics']['generation_time_years']}y (Target 20-30y) -> {'PASS' if results['demographics']['generation_time_pass'] else 'FAIL'}")
     print(f"  Period TFR:         {results['demographics']['period_tfr']} (Target 2.0-3.5) -> {'PASS' if results['demographics']['period_tfr_pass'] else 'FAIL'}")
     print(f"  Under-15 Share:     {results['demographics']['under_15_share_pct']}% (Target 20-45%) -> {'PASS' if results['demographics']['under_15_share_pass'] else 'FAIL'}")
     print(f"  Share 60+:          {results['demographics']['sixty_plus_share_pct']}% (Target 2-12%) -> {'PASS' if results['demographics']['sixty_plus_share_pass'] else 'FAIL'}")
     print(f"  Oldest Living:      {results['demographics']['oldest_living_years']}y (Target <= 100y) -> {'PASS' if results['demographics']['oldest_pass'] else 'FAIL'}")
-    print(f"  Pop Range:          [{results['demographics']['population_min']}, {results['demographics']['population_max']}], Y100={results['demographics']['population_year_100']} (Target 100-300) -> {'PASS' if results['demographics']['population_range_pass'] else 'FAIL'}")
+    print(f"  Pop Range:          [{results['demographics']['population_min']}, {results['demographics']['population_max']}], Final={results['demographics']['population_final']} (Target 100-300) -> {'PASS' if results['demographics']['population_range_pass'] else 'FAIL'}")
     print(f"  Quota Failures:     {results['invariants_and_census']['quota_failures']} (Target == 0) -> {'PASS' if results['invariants_and_census']['quota_failures_pass'] else 'FAIL'}")
     print(f"  Peak Touches:       {results['invariants_and_census']['peak_touches']} (Target < 1000) -> {'PASS' if results['invariants_and_census']['peak_touches_pass'] else 'FAIL'}")
     print(f"  Peak/Cell:          {results['invariants_and_census']['peak_agents_per_cell']} (Target <= 12) -> {'PASS' if results['invariants_and_census']['peak_agents_per_cell_pass'] else 'FAIL'}")
     print(f"  Census Skips:       {results['invariants_and_census']['total_skipped_agent_ticks']} (Target == 0) -> {'PASS' if results['invariants_and_census']['census_pass'] else 'FAIL'}")
+    print(f"  Out-of-Bounds:      {results['invariants_and_census']['total_out_of_bounds_agent_ticks']} (Target == 0) -> {'PASS' if results['invariants_and_census']['out_of_bounds_pass'] else 'FAIL'}")
+    print(f"  Max Energy:         {results['invariants_and_census']['max_energy_observed']} (Cap <= 200.0) -> {'PASS' if results['invariants_and_census']['energy_cap_pass'] else 'FAIL'}")
     print(f"  Cell Jaccard:       {results['settlement_jaccard_final5y']['cell_jaccard']} (Target >= 0.90) -> {'PASS' if results['settlement_jaccard_final5y']['cell_jaccard_pass'] else 'FAIL'}")
     print(f"  Member Jaccard:     {results['settlement_jaccard_final5y']['member_jaccard']} (Target >= 0.90) -> {'PASS' if results['settlement_jaccard_final5y']['member_jaccard_pass'] else 'FAIL'}")
     print(f"  STRUCTURED SCORE:   Total = {results['score_breakdown']['total_score']} (Base: {results['score_breakdown']['base_score']}, PopPen: {results['score_breakdown']['population_penalty']}, OldestPen: {results['score_breakdown']['oldest_penalty']})")
@@ -527,7 +634,8 @@ def run_calibration_simulation(
     # Save run artifact under experiments/
     out_dir = Path("experiments")
     out_dir.mkdir(parents=True, exist_ok=True)
-    out_file = out_dir / f"calibration_{candidate_id}_seed_{seed}.json"
+    prefix = "diagnostic" if nominal_mode or total_years != 100 else "calibration"
+    out_file = out_dir / f"{prefix}_{candidate_id}_seed_{seed}.json"
     with open(out_file, "w", encoding="utf-8") as f:
         json.dump(results, f, indent=2)
     print(f"Saved run artifact to {out_file}", flush=True)
@@ -536,7 +644,20 @@ def run_calibration_simulation(
 
 
 if __name__ == "__main__":
-    seed_arg = int(sys.argv[1]) if len(sys.argv) > 1 else 101
-    cid_arg = sys.argv[2] if len(sys.argv) > 2 else "C-01"
-    ibi_arg = int(sys.argv[3]) if len(sys.argv) > 3 else 1200
-    res = run_calibration_simulation(seed=seed_arg, candidate_id=cid_arg, min_ibi_ticks=ibi_arg)
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("seed", nargs="?", type=int, default=101)
+    ap.add_argument("candidate_id", nargs="?", default="C-01")
+    ap.add_argument("min_ibi_ticks", nargs="?", type=int, default=1200)
+    ap.add_argument("--years", type=int, default=100)
+    ap.add_argument("--log-every", type=int, default=10)
+    ap.add_argument("--nominal", action="store_true")
+    args = ap.parse_args()
+    run_calibration_simulation(
+        seed=args.seed,
+        candidate_id=args.candidate_id,
+        min_ibi_ticks=args.min_ibi_ticks,
+        log_interval_years=args.log_every,
+        total_years=args.years,
+        nominal_mode=args.nominal,
+    )

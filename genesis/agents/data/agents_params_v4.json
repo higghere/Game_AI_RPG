@@ -38,10 +38,13 @@
       "maturity_age_ticks": 5475,
       "parent_biomass_contribution_frac": "0.250000",
       "parent_biomass_deduction": "15.000000",
+      "parent_energy_child_transfer": "25.000000",
       "parent_energy_contribution_frac": "0.250000",
-      "parent_energy_deduction": "25.000000",
+      "parent_energy_deduction": "55.000000",
+      "parent_energy_somatic_cost": "30.000000",
       "paternal_fertility_window_end_ticks": 16425,
       "paternal_maturity_age_ticks": 5475,
+      "paternal_min_energy_for_mating": "60.000000",
       "reproduction_drive_threshold": "80.000000"
     },
     "rest": {
@@ -57,7 +60,7 @@
       "v4_rule": "Aging, metabolism, and mortality apply to every living agent every tick up to cell capacity cap (limit 12 for AR_02, limit 4 per action rule)."
     },
     "find_entity_limit": 1,
-    "find_entity_max_scan": 3,
+    "find_entity_max_scan": 12,
     "max_entities_touched_per_tick": 1000,
     "max_operations_per_rule": 256,
     "measured_operations": {
@@ -229,6 +232,11 @@
   },
   "changelog": [
     {
+      "change": "Pre-calibration v4.2 diagnostic fixes: (Bug Fix) clamp AR_07_FORAGE_MOVE to [0,9]x[0,4]; restore AR_05 max_scan=12; deterministically stagger founder initial_hunger and initial_thirst; fix harness birth_tick, fatal journal check, and out_of_bounds census; (Design Change) Option A energy cap=200.0 and parent_energy_deduction=55.0 with mate.energy>=60.0 guard.",
+      "motivation": "Motivated by seed-101 diagnostic D-08/D-09/D-10: 94.2% (49/52) of 5y starvation deaths occurred out-of-bounds due to unclamped AR_07_FORAGE_MOVE coupled with synchronized Tick-30/31 plant depletion; unbounded energy ratcheted to 741+ defeating the 150 food gate after Year 1; max_scan=3 risked mate truncation.",
+      "version": "v4.2"
+    },
+    {
       "change": "Implemented Human-Scale Life History Architecture (v4) with delayed maturity, interbirth cooldown, food-gated fertility, and 4-band actuarial senescence hazard",
       "motivation": "Motivated by simulation results: In v3, 82.6% starvation and 1.52y lifespan caused member Jaccard to fail. Life history v4 establishes human-scale demographic balance. Targets updated before any run: mean IBI replaced by physiological min in [730, 1460] ticks and Period TFR in [2.0, 3.5] (mean IBI reported as diagnostic), knob ratio constrained in [730, 1460], male fertility cap in AR_05 (186 ops), AR_02 evaluated with cached hazard_ppm (max 12 agents/cell), AR_05 cheapened via repro_ready flag (4 ops/candidate, max 29 agents/cell), loud failure boundary tests pre-registered, and vestigial longevity gene noted."
     },
@@ -318,1055 +326,1356 @@
         "age_ticks": 52,
         "age_years": 0.14,
         "founder_id": "founder_001",
+        "initial_hunger": "0.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "15.000000",
         "sex": 0
       },
       {
         "age_ticks": 157,
         "age_years": 0.43,
         "founder_id": "founder_002",
+        "initial_hunger": "1.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "16.000000",
         "sex": 1
       },
       {
         "age_ticks": 262,
         "age_years": 0.72,
         "founder_id": "founder_003",
+        "initial_hunger": "2.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "17.000000",
         "sex": 0
       },
       {
         "age_ticks": 366,
         "age_years": 1.0,
         "founder_id": "founder_004",
+        "initial_hunger": "3.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "18.000000",
         "sex": 1
       },
       {
         "age_ticks": 471,
         "age_years": 1.29,
         "founder_id": "founder_005",
+        "initial_hunger": "4.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "19.000000",
         "sex": 0
       },
       {
         "age_ticks": 576,
         "age_years": 1.58,
         "founder_id": "founder_006",
+        "initial_hunger": "5.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "15.000000",
         "sex": 1
       },
       {
         "age_ticks": 681,
         "age_years": 1.87,
         "founder_id": "founder_007",
+        "initial_hunger": "6.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "16.000000",
         "sex": 0
       },
       {
         "age_ticks": 786,
         "age_years": 2.15,
         "founder_id": "founder_008",
+        "initial_hunger": "0.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "17.000000",
         "sex": 1
       },
       {
         "age_ticks": 891,
         "age_years": 2.44,
         "founder_id": "founder_009",
+        "initial_hunger": "1.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "18.000000",
         "sex": 0
       },
       {
         "age_ticks": 996,
         "age_years": 2.73,
         "founder_id": "founder_010",
+        "initial_hunger": "2.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "19.000000",
         "sex": 1
       },
       {
         "age_ticks": 1101,
         "age_years": 3.02,
         "founder_id": "founder_011",
+        "initial_hunger": "3.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "15.000000",
         "sex": 0
       },
       {
         "age_ticks": 1206,
         "age_years": 3.3,
         "founder_id": "founder_012",
+        "initial_hunger": "4.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "16.000000",
         "sex": 1
       },
       {
         "age_ticks": 1311,
         "age_years": 3.59,
         "founder_id": "founder_013",
+        "initial_hunger": "5.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "17.000000",
         "sex": 0
       },
       {
         "age_ticks": 1417,
         "age_years": 3.88,
         "founder_id": "founder_014",
+        "initial_hunger": "6.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "18.000000",
         "sex": 1
       },
       {
         "age_ticks": 1522,
         "age_years": 4.17,
         "founder_id": "founder_015",
+        "initial_hunger": "0.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "19.000000",
         "sex": 0
       },
       {
         "age_ticks": 1627,
         "age_years": 4.46,
         "founder_id": "founder_016",
+        "initial_hunger": "1.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "15.000000",
         "sex": 1
       },
       {
         "age_ticks": 1733,
         "age_years": 4.75,
         "founder_id": "founder_017",
+        "initial_hunger": "2.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "16.000000",
         "sex": 0
       },
       {
         "age_ticks": 1838,
         "age_years": 5.04,
         "founder_id": "founder_018",
+        "initial_hunger": "3.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "17.000000",
         "sex": 1
       },
       {
         "age_ticks": 1944,
         "age_years": 5.33,
         "founder_id": "founder_019",
+        "initial_hunger": "4.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "18.000000",
         "sex": 0
       },
       {
         "age_ticks": 2049,
         "age_years": 5.61,
         "founder_id": "founder_020",
+        "initial_hunger": "5.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "19.000000",
         "sex": 1
       },
       {
         "age_ticks": 2155,
         "age_years": 5.9,
         "founder_id": "founder_021",
+        "initial_hunger": "6.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "15.000000",
         "sex": 0
       },
       {
         "age_ticks": 2261,
         "age_years": 6.19,
         "founder_id": "founder_022",
+        "initial_hunger": "0.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "16.000000",
         "sex": 1
       },
       {
         "age_ticks": 2367,
         "age_years": 6.48,
         "founder_id": "founder_023",
+        "initial_hunger": "1.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "17.000000",
         "sex": 0
       },
       {
         "age_ticks": 2472,
         "age_years": 6.77,
         "founder_id": "founder_024",
+        "initial_hunger": "2.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "18.000000",
         "sex": 1
       },
       {
         "age_ticks": 2578,
         "age_years": 7.06,
         "founder_id": "founder_025",
+        "initial_hunger": "3.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "19.000000",
         "sex": 0
       },
       {
         "age_ticks": 2684,
         "age_years": 7.35,
         "founder_id": "founder_026",
+        "initial_hunger": "4.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "15.000000",
         "sex": 1
       },
       {
         "age_ticks": 2790,
         "age_years": 7.64,
         "founder_id": "founder_027",
+        "initial_hunger": "5.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "16.000000",
         "sex": 0
       },
       {
         "age_ticks": 2896,
         "age_years": 7.93,
         "founder_id": "founder_028",
+        "initial_hunger": "6.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "17.000000",
         "sex": 1
       },
       {
         "age_ticks": 3002,
         "age_years": 8.22,
         "founder_id": "founder_029",
+        "initial_hunger": "0.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "18.000000",
         "sex": 0
       },
       {
         "age_ticks": 3109,
         "age_years": 8.52,
         "founder_id": "founder_030",
+        "initial_hunger": "1.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "19.000000",
         "sex": 1
       },
       {
         "age_ticks": 3215,
         "age_years": 8.81,
         "founder_id": "founder_031",
+        "initial_hunger": "2.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "15.000000",
         "sex": 0
       },
       {
         "age_ticks": 3321,
         "age_years": 9.1,
         "founder_id": "founder_032",
+        "initial_hunger": "3.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "16.000000",
         "sex": 1
       },
       {
         "age_ticks": 3427,
         "age_years": 9.39,
         "founder_id": "founder_033",
+        "initial_hunger": "4.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "17.000000",
         "sex": 0
       },
       {
         "age_ticks": 3534,
         "age_years": 9.68,
         "founder_id": "founder_034",
+        "initial_hunger": "5.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "18.000000",
         "sex": 1
       },
       {
         "age_ticks": 3640,
         "age_years": 9.97,
         "founder_id": "founder_035",
+        "initial_hunger": "6.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "19.000000",
         "sex": 0
       },
       {
         "age_ticks": 3747,
         "age_years": 10.27,
         "founder_id": "founder_036",
+        "initial_hunger": "0.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "15.000000",
         "sex": 1
       },
       {
         "age_ticks": 3853,
         "age_years": 10.56,
         "founder_id": "founder_037",
+        "initial_hunger": "1.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "16.000000",
         "sex": 0
       },
       {
         "age_ticks": 3960,
         "age_years": 10.85,
         "founder_id": "founder_038",
+        "initial_hunger": "2.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "17.000000",
         "sex": 1
       },
       {
         "age_ticks": 4067,
         "age_years": 11.14,
         "founder_id": "founder_039",
+        "initial_hunger": "3.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "18.000000",
         "sex": 0
       },
       {
         "age_ticks": 4173,
         "age_years": 11.43,
         "founder_id": "founder_040",
+        "initial_hunger": "4.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "19.000000",
         "sex": 1
       },
       {
         "age_ticks": 4280,
         "age_years": 11.73,
         "founder_id": "founder_041",
+        "initial_hunger": "5.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "15.000000",
         "sex": 0
       },
       {
         "age_ticks": 4387,
         "age_years": 12.02,
         "founder_id": "founder_042",
+        "initial_hunger": "6.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "16.000000",
         "sex": 1
       },
       {
         "age_ticks": 4494,
         "age_years": 12.31,
         "founder_id": "founder_043",
+        "initial_hunger": "0.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "17.000000",
         "sex": 0
       },
       {
         "age_ticks": 4601,
         "age_years": 12.61,
         "founder_id": "founder_044",
+        "initial_hunger": "1.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "18.000000",
         "sex": 1
       },
       {
         "age_ticks": 4708,
         "age_years": 12.9,
         "founder_id": "founder_045",
+        "initial_hunger": "2.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "19.000000",
         "sex": 0
       },
       {
         "age_ticks": 4815,
         "age_years": 13.19,
         "founder_id": "founder_046",
+        "initial_hunger": "3.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "15.000000",
         "sex": 1
       },
       {
         "age_ticks": 4922,
         "age_years": 13.48,
         "founder_id": "founder_047",
+        "initial_hunger": "4.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "16.000000",
         "sex": 0
       },
       {
         "age_ticks": 5029,
         "age_years": 13.78,
         "founder_id": "founder_048",
+        "initial_hunger": "5.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "17.000000",
         "sex": 1
       },
       {
         "age_ticks": 5136,
         "age_years": 14.07,
         "founder_id": "founder_049",
+        "initial_hunger": "6.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "18.000000",
         "sex": 0
       },
       {
         "age_ticks": 5244,
         "age_years": 14.37,
         "founder_id": "founder_050",
+        "initial_hunger": "0.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "19.000000",
         "sex": 1
       },
       {
         "age_ticks": 5351,
         "age_years": 14.66,
         "founder_id": "founder_051",
+        "initial_hunger": "11.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "25.000000",
         "sex": 0
       },
       {
         "age_ticks": 5459,
         "age_years": 14.96,
         "founder_id": "founder_052",
+        "initial_hunger": "12.000000",
         "initial_reproduction_cooldown": 0,
+        "initial_thirst": "26.000000",
         "sex": 1
       },
       {
         "age_ticks": 5566,
         "age_years": 15.25,
         "founder_id": "founder_053",
+        "initial_hunger": "13.000000",
         "initial_reproduction_cooldown": 253,
+        "initial_thirst": "27.000000",
         "sex": 0
       },
       {
         "age_ticks": 5674,
         "age_years": 15.55,
         "founder_id": "founder_054",
+        "initial_hunger": "14.000000",
         "initial_reproduction_cooldown": 257,
+        "initial_thirst": "28.000000",
         "sex": 1
       },
       {
         "age_ticks": 5783,
         "age_years": 15.84,
         "founder_id": "founder_055",
+        "initial_hunger": "15.000000",
         "initial_reproduction_cooldown": 262,
+        "initial_thirst": "29.000000",
         "sex": 0
       },
       {
         "age_ticks": 5893,
         "age_years": 16.15,
         "founder_id": "founder_056",
+        "initial_hunger": "16.000000",
         "initial_reproduction_cooldown": 267,
+        "initial_thirst": "25.000000",
         "sex": 1
       },
       {
         "age_ticks": 6003,
         "age_years": 16.45,
         "founder_id": "founder_057",
+        "initial_hunger": "10.000000",
         "initial_reproduction_cooldown": 272,
+        "initial_thirst": "26.000000",
         "sex": 0
       },
       {
         "age_ticks": 6113,
         "age_years": 16.75,
         "founder_id": "founder_058",
+        "initial_hunger": "11.000000",
         "initial_reproduction_cooldown": 277,
+        "initial_thirst": "27.000000",
         "sex": 1
       },
       {
         "age_ticks": 6225,
         "age_years": 17.05,
         "founder_id": "founder_059",
+        "initial_hunger": "12.000000",
         "initial_reproduction_cooldown": 282,
+        "initial_thirst": "28.000000",
         "sex": 0
       },
       {
         "age_ticks": 6337,
         "age_years": 17.36,
         "founder_id": "founder_060",
+        "initial_hunger": "13.000000",
         "initial_reproduction_cooldown": 287,
+        "initial_thirst": "29.000000",
         "sex": 1
       },
       {
         "age_ticks": 6449,
         "age_years": 17.67,
         "founder_id": "founder_061",
+        "initial_hunger": "14.000000",
         "initial_reproduction_cooldown": 292,
+        "initial_thirst": "25.000000",
         "sex": 0
       },
       {
         "age_ticks": 6562,
         "age_years": 17.98,
         "founder_id": "founder_062",
+        "initial_hunger": "15.000000",
         "initial_reproduction_cooldown": 296,
+        "initial_thirst": "26.000000",
         "sex": 1
       },
       {
         "age_ticks": 6676,
         "age_years": 18.29,
         "founder_id": "founder_063",
+        "initial_hunger": "16.000000",
         "initial_reproduction_cooldown": 301,
+        "initial_thirst": "27.000000",
         "sex": 0
       },
       {
         "age_ticks": 6790,
         "age_years": 18.6,
         "founder_id": "founder_064",
+        "initial_hunger": "10.000000",
         "initial_reproduction_cooldown": 306,
+        "initial_thirst": "28.000000",
         "sex": 1
       },
       {
         "age_ticks": 6906,
         "age_years": 18.92,
         "founder_id": "founder_065",
+        "initial_hunger": "11.000000",
         "initial_reproduction_cooldown": 311,
+        "initial_thirst": "29.000000",
         "sex": 0
       },
       {
         "age_ticks": 7021,
         "age_years": 19.24,
         "founder_id": "founder_066",
+        "initial_hunger": "12.000000",
         "initial_reproduction_cooldown": 316,
+        "initial_thirst": "25.000000",
         "sex": 1
       },
       {
         "age_ticks": 7138,
         "age_years": 19.56,
         "founder_id": "founder_067",
+        "initial_hunger": "13.000000",
         "initial_reproduction_cooldown": 321,
+        "initial_thirst": "26.000000",
         "sex": 0
       },
       {
         "age_ticks": 7255,
         "age_years": 19.88,
         "founder_id": "founder_068",
+        "initial_hunger": "14.000000",
         "initial_reproduction_cooldown": 326,
+        "initial_thirst": "27.000000",
         "sex": 1
       },
       {
         "age_ticks": 7373,
         "age_years": 20.2,
         "founder_id": "founder_069",
+        "initial_hunger": "15.000000",
         "initial_reproduction_cooldown": 330,
+        "initial_thirst": "28.000000",
         "sex": 0
       },
       {
         "age_ticks": 7491,
         "age_years": 20.52,
         "founder_id": "founder_070",
+        "initial_hunger": "16.000000",
         "initial_reproduction_cooldown": 335,
+        "initial_thirst": "29.000000",
         "sex": 1
       },
       {
         "age_ticks": 7610,
         "age_years": 20.85,
         "founder_id": "founder_071",
+        "initial_hunger": "10.000000",
         "initial_reproduction_cooldown": 340,
+        "initial_thirst": "25.000000",
         "sex": 0
       },
       {
         "age_ticks": 7730,
         "age_years": 21.18,
         "founder_id": "founder_072",
+        "initial_hunger": "11.000000",
         "initial_reproduction_cooldown": 345,
+        "initial_thirst": "26.000000",
         "sex": 1
       },
       {
         "age_ticks": 7851,
         "age_years": 21.51,
         "founder_id": "founder_073",
+        "initial_hunger": "12.000000",
         "initial_reproduction_cooldown": 350,
+        "initial_thirst": "27.000000",
         "sex": 0
       },
       {
         "age_ticks": 7972,
         "age_years": 21.84,
         "founder_id": "founder_074",
+        "initial_hunger": "13.000000",
         "initial_reproduction_cooldown": 355,
+        "initial_thirst": "28.000000",
         "sex": 1
       },
       {
         "age_ticks": 8094,
         "age_years": 22.18,
         "founder_id": "founder_075",
+        "initial_hunger": "14.000000",
         "initial_reproduction_cooldown": 360,
+        "initial_thirst": "29.000000",
         "sex": 0
       },
       {
         "age_ticks": 8217,
         "age_years": 22.51,
         "founder_id": "founder_076",
+        "initial_hunger": "15.000000",
         "initial_reproduction_cooldown": 365,
+        "initial_thirst": "25.000000",
         "sex": 1
       },
       {
         "age_ticks": 8341,
         "age_years": 22.85,
         "founder_id": "founder_077",
+        "initial_hunger": "16.000000",
         "initial_reproduction_cooldown": 369,
+        "initial_thirst": "26.000000",
         "sex": 0
       },
       {
         "age_ticks": 8465,
         "age_years": 23.19,
         "founder_id": "founder_078",
+        "initial_hunger": "10.000000",
         "initial_reproduction_cooldown": 374,
+        "initial_thirst": "27.000000",
         "sex": 1
       },
       {
         "age_ticks": 8591,
         "age_years": 23.54,
         "founder_id": "founder_079",
+        "initial_hunger": "11.000000",
         "initial_reproduction_cooldown": 379,
+        "initial_thirst": "28.000000",
         "sex": 0
       },
       {
         "age_ticks": 8717,
         "age_years": 23.88,
         "founder_id": "founder_080",
+        "initial_hunger": "12.000000",
         "initial_reproduction_cooldown": 384,
+        "initial_thirst": "29.000000",
         "sex": 1
       },
       {
         "age_ticks": 8843,
         "age_years": 24.23,
         "founder_id": "founder_081",
+        "initial_hunger": "13.000000",
         "initial_reproduction_cooldown": 389,
+        "initial_thirst": "25.000000",
         "sex": 0
       },
       {
         "age_ticks": 8971,
         "age_years": 24.58,
         "founder_id": "founder_082",
+        "initial_hunger": "14.000000",
         "initial_reproduction_cooldown": 394,
+        "initial_thirst": "26.000000",
         "sex": 1
       },
       {
         "age_ticks": 9099,
         "age_years": 24.93,
         "founder_id": "founder_083",
+        "initial_hunger": "15.000000",
         "initial_reproduction_cooldown": 399,
+        "initial_thirst": "27.000000",
         "sex": 0
       },
       {
         "age_ticks": 9228,
         "age_years": 25.28,
         "founder_id": "founder_084",
+        "initial_hunger": "16.000000",
         "initial_reproduction_cooldown": 403,
+        "initial_thirst": "28.000000",
         "sex": 1
       },
       {
         "age_ticks": 9359,
         "age_years": 25.64,
         "founder_id": "founder_085",
+        "initial_hunger": "10.000000",
         "initial_reproduction_cooldown": 408,
+        "initial_thirst": "29.000000",
         "sex": 0
       },
       {
         "age_ticks": 9489,
         "age_years": 26.0,
         "founder_id": "founder_086",
+        "initial_hunger": "11.000000",
         "initial_reproduction_cooldown": 413,
+        "initial_thirst": "25.000000",
         "sex": 1
       },
       {
         "age_ticks": 9621,
         "age_years": 26.36,
         "founder_id": "founder_087",
+        "initial_hunger": "12.000000",
         "initial_reproduction_cooldown": 418,
+        "initial_thirst": "26.000000",
         "sex": 0
       },
       {
         "age_ticks": 9754,
         "age_years": 26.72,
         "founder_id": "founder_088",
+        "initial_hunger": "13.000000",
         "initial_reproduction_cooldown": 423,
+        "initial_thirst": "27.000000",
         "sex": 1
       },
       {
         "age_ticks": 9887,
         "age_years": 27.09,
         "founder_id": "founder_089",
+        "initial_hunger": "14.000000",
         "initial_reproduction_cooldown": 428,
+        "initial_thirst": "28.000000",
         "sex": 0
       },
       {
         "age_ticks": 10022,
         "age_years": 27.46,
         "founder_id": "founder_090",
+        "initial_hunger": "15.000000",
         "initial_reproduction_cooldown": 433,
+        "initial_thirst": "29.000000",
         "sex": 1
       },
       {
         "age_ticks": 10157,
         "age_years": 27.83,
         "founder_id": "founder_091",
+        "initial_hunger": "16.000000",
         "initial_reproduction_cooldown": 438,
+        "initial_thirst": "25.000000",
         "sex": 0
       },
       {
         "age_ticks": 10294,
         "age_years": 28.2,
         "founder_id": "founder_092",
+        "initial_hunger": "10.000000",
         "initial_reproduction_cooldown": 442,
+        "initial_thirst": "26.000000",
         "sex": 1
       },
       {
         "age_ticks": 10431,
         "age_years": 28.58,
         "founder_id": "founder_093",
+        "initial_hunger": "11.000000",
         "initial_reproduction_cooldown": 447,
+        "initial_thirst": "27.000000",
         "sex": 0
       },
       {
         "age_ticks": 10569,
         "age_years": 28.96,
         "founder_id": "founder_094",
+        "initial_hunger": "12.000000",
         "initial_reproduction_cooldown": 452,
+        "initial_thirst": "28.000000",
         "sex": 1
       },
       {
         "age_ticks": 10708,
         "age_years": 29.34,
         "founder_id": "founder_095",
+        "initial_hunger": "13.000000",
         "initial_reproduction_cooldown": 457,
+        "initial_thirst": "29.000000",
         "sex": 0
       },
       {
         "age_ticks": 10848,
         "age_years": 29.72,
         "founder_id": "founder_096",
+        "initial_hunger": "14.000000",
         "initial_reproduction_cooldown": 462,
+        "initial_thirst": "25.000000",
         "sex": 1
       },
       {
         "age_ticks": 10989,
         "age_years": 30.11,
         "founder_id": "founder_097",
+        "initial_hunger": "15.000000",
         "initial_reproduction_cooldown": 467,
+        "initial_thirst": "26.000000",
         "sex": 0
       },
       {
         "age_ticks": 11131,
         "age_years": 30.5,
         "founder_id": "founder_098",
+        "initial_hunger": "16.000000",
         "initial_reproduction_cooldown": 472,
+        "initial_thirst": "27.000000",
         "sex": 1
       },
       {
         "age_ticks": 11274,
         "age_years": 30.89,
         "founder_id": "founder_099",
+        "initial_hunger": "10.000000",
         "initial_reproduction_cooldown": 476,
+        "initial_thirst": "28.000000",
         "sex": 0
       },
       {
         "age_ticks": 11418,
         "age_years": 31.28,
         "founder_id": "founder_100",
+        "initial_hunger": "11.000000",
         "initial_reproduction_cooldown": 481,
+        "initial_thirst": "29.000000",
         "sex": 1
       },
       {
         "age_ticks": 11564,
         "age_years": 31.68,
         "founder_id": "founder_101",
+        "initial_hunger": "22.000000",
         "initial_reproduction_cooldown": 486,
+        "initial_thirst": "5.000000",
         "sex": 0
       },
       {
         "age_ticks": 11710,
         "age_years": 32.08,
         "founder_id": "founder_102",
+        "initial_hunger": "23.000000",
         "initial_reproduction_cooldown": 491,
+        "initial_thirst": "6.000000",
         "sex": 1
       },
       {
         "age_ticks": 11857,
         "age_years": 32.48,
         "founder_id": "founder_103",
+        "initial_hunger": "24.000000",
         "initial_reproduction_cooldown": 496,
+        "initial_thirst": "7.000000",
         "sex": 0
       },
       {
         "age_ticks": 12006,
         "age_years": 32.89,
         "founder_id": "founder_104",
+        "initial_hunger": "25.000000",
         "initial_reproduction_cooldown": 501,
+        "initial_thirst": "8.000000",
         "sex": 1
       },
       {
         "age_ticks": 12155,
         "age_years": 33.3,
         "founder_id": "founder_105",
+        "initial_hunger": "26.000000",
         "initial_reproduction_cooldown": 506,
+        "initial_thirst": "9.000000",
         "sex": 0
       },
       {
         "age_ticks": 12306,
         "age_years": 33.72,
         "founder_id": "founder_106",
+        "initial_hunger": "20.000000",
         "initial_reproduction_cooldown": 511,
+        "initial_thirst": "5.000000",
         "sex": 1
       },
       {
         "age_ticks": 12458,
         "age_years": 34.13,
         "founder_id": "founder_107",
+        "initial_hunger": "21.000000",
         "initial_reproduction_cooldown": 515,
+        "initial_thirst": "6.000000",
         "sex": 0
       },
       {
         "age_ticks": 12610,
         "age_years": 34.55,
         "founder_id": "founder_108",
+        "initial_hunger": "22.000000",
         "initial_reproduction_cooldown": 520,
+        "initial_thirst": "7.000000",
         "sex": 1
       },
       {
         "age_ticks": 12765,
         "age_years": 34.97,
         "founder_id": "founder_109",
+        "initial_hunger": "23.000000",
         "initial_reproduction_cooldown": 525,
+        "initial_thirst": "8.000000",
         "sex": 0
       },
       {
         "age_ticks": 12920,
         "age_years": 35.4,
         "founder_id": "founder_110",
+        "initial_hunger": "24.000000",
         "initial_reproduction_cooldown": 530,
+        "initial_thirst": "9.000000",
         "sex": 1
       },
       {
         "age_ticks": 13076,
         "age_years": 35.82,
         "founder_id": "founder_111",
+        "initial_hunger": "25.000000",
         "initial_reproduction_cooldown": 535,
+        "initial_thirst": "5.000000",
         "sex": 0
       },
       {
         "age_ticks": 13234,
         "age_years": 36.26,
         "founder_id": "founder_112",
+        "initial_hunger": "26.000000",
         "initial_reproduction_cooldown": 540,
+        "initial_thirst": "6.000000",
         "sex": 1
       },
       {
         "age_ticks": 13393,
         "age_years": 36.69,
         "founder_id": "founder_113",
+        "initial_hunger": "20.000000",
         "initial_reproduction_cooldown": 545,
+        "initial_thirst": "7.000000",
         "sex": 0
       },
       {
         "age_ticks": 13554,
         "age_years": 37.13,
         "founder_id": "founder_114",
+        "initial_hunger": "21.000000",
         "initial_reproduction_cooldown": 549,
+        "initial_thirst": "8.000000",
         "sex": 1
       },
       {
         "age_ticks": 13715,
         "age_years": 37.58,
         "founder_id": "founder_115",
+        "initial_hunger": "22.000000",
         "initial_reproduction_cooldown": 554,
+        "initial_thirst": "9.000000",
         "sex": 0
       },
       {
         "age_ticks": 13878,
         "age_years": 38.02,
         "founder_id": "founder_116",
+        "initial_hunger": "23.000000",
         "initial_reproduction_cooldown": 559,
+        "initial_thirst": "5.000000",
         "sex": 1
       },
       {
         "age_ticks": 14042,
         "age_years": 38.47,
         "founder_id": "founder_117",
+        "initial_hunger": "24.000000",
         "initial_reproduction_cooldown": 564,
+        "initial_thirst": "6.000000",
         "sex": 0
       },
       {
         "age_ticks": 14208,
         "age_years": 38.93,
         "founder_id": "founder_118",
+        "initial_hunger": "25.000000",
         "initial_reproduction_cooldown": 569,
+        "initial_thirst": "7.000000",
         "sex": 1
       },
       {
         "age_ticks": 14375,
         "age_years": 39.38,
         "founder_id": "founder_119",
+        "initial_hunger": "26.000000",
         "initial_reproduction_cooldown": 574,
+        "initial_thirst": "8.000000",
         "sex": 0
       },
       {
         "age_ticks": 14543,
         "age_years": 39.84,
         "founder_id": "founder_120",
+        "initial_hunger": "20.000000",
         "initial_reproduction_cooldown": 579,
+        "initial_thirst": "9.000000",
         "sex": 1
       },
       {
         "age_ticks": 14713,
         "age_years": 40.31,
         "founder_id": "founder_121",
+        "initial_hunger": "21.000000",
         "initial_reproduction_cooldown": 584,
+        "initial_thirst": "5.000000",
         "sex": 0
       },
       {
         "age_ticks": 14884,
         "age_years": 40.78,
         "founder_id": "founder_122",
+        "initial_hunger": "22.000000",
         "initial_reproduction_cooldown": 588,
+        "initial_thirst": "6.000000",
         "sex": 1
       },
       {
         "age_ticks": 15057,
         "age_years": 41.25,
         "founder_id": "founder_123",
+        "initial_hunger": "23.000000",
         "initial_reproduction_cooldown": 593,
+        "initial_thirst": "7.000000",
         "sex": 0
       },
       {
         "age_ticks": 15231,
         "age_years": 41.73,
         "founder_id": "founder_124",
+        "initial_hunger": "24.000000",
         "initial_reproduction_cooldown": 598,
+        "initial_thirst": "8.000000",
         "sex": 1
       },
       {
         "age_ticks": 15407,
         "age_years": 42.21,
         "founder_id": "founder_125",
+        "initial_hunger": "25.000000",
         "initial_reproduction_cooldown": 603,
+        "initial_thirst": "9.000000",
         "sex": 0
       },
       {
         "age_ticks": 15585,
         "age_years": 42.7,
         "founder_id": "founder_126",
+        "initial_hunger": "26.000000",
         "initial_reproduction_cooldown": 608,
+        "initial_thirst": "5.000000",
         "sex": 1
       },
       {
         "age_ticks": 15764,
         "age_years": 43.19,
         "founder_id": "founder_127",
+        "initial_hunger": "20.000000",
         "initial_reproduction_cooldown": 613,
+        "initial_thirst": "6.000000",
         "sex": 0
       },
       {
         "age_ticks": 15944,
         "age_years": 43.68,
         "founder_id": "founder_128",
+        "initial_hunger": "21.000000",
         "initial_reproduction_cooldown": 618,
+        "initial_thirst": "7.000000",
         "sex": 1
       },
       {
         "age_ticks": 16126,
         "age_years": 44.18,
         "founder_id": "founder_129",
+        "initial_hunger": "22.000000",
         "initial_reproduction_cooldown": 622,
+        "initial_thirst": "8.000000",
         "sex": 0
       },
       {
         "age_ticks": 16310,
         "age_years": 44.68,
         "founder_id": "founder_130",
+        "initial_hunger": "23.000000",
         "initial_reproduction_cooldown": 627,
+        "initial_thirst": "9.000000",
         "sex": 1
       },
       {
         "age_ticks": 16496,
         "age_years": 45.19,
         "founder_id": "founder_131",
+        "initial_hunger": "24.000000",
         "initial_reproduction_cooldown": 632,
+        "initial_thirst": "5.000000",
         "sex": 0
       },
       {
         "age_ticks": 16690,
         "age_years": 45.73,
         "founder_id": "founder_132",
+        "initial_hunger": "25.000000",
         "initial_reproduction_cooldown": 637,
+        "initial_thirst": "6.000000",
         "sex": 1
       },
       {
         "age_ticks": 16894,
         "age_years": 46.28,
         "founder_id": "founder_133",
+        "initial_hunger": "26.000000",
         "initial_reproduction_cooldown": 642,
+        "initial_thirst": "7.000000",
         "sex": 0
       },
       {
         "age_ticks": 17108,
         "age_years": 46.87,
         "founder_id": "founder_134",
+        "initial_hunger": "20.000000",
         "initial_reproduction_cooldown": 647,
+        "initial_thirst": "8.000000",
         "sex": 1
       },
       {
         "age_ticks": 17335,
         "age_years": 47.49,
         "founder_id": "founder_135",
+        "initial_hunger": "21.000000",
         "initial_reproduction_cooldown": 652,
+        "initial_thirst": "9.000000",
         "sex": 0
       },
       {
         "age_ticks": 17575,
         "age_years": 48.15,
         "founder_id": "founder_136",
+        "initial_hunger": "22.000000",
         "initial_reproduction_cooldown": 657,
+        "initial_thirst": "5.000000",
         "sex": 1
       },
       {
         "age_ticks": 17831,
         "age_years": 48.85,
         "founder_id": "founder_137",
+        "initial_hunger": "23.000000",
         "initial_reproduction_cooldown": 661,
+        "initial_thirst": "6.000000",
         "sex": 0
       },
       {
         "age_ticks": 18104,
         "age_years": 49.6,
         "founder_id": "founder_138",
+        "initial_hunger": "24.000000",
         "initial_reproduction_cooldown": 666,
+        "initial_thirst": "7.000000",
         "sex": 1
       },
       {
         "age_ticks": 18397,
         "age_years": 50.4,
         "founder_id": "founder_139",
+        "initial_hunger": "25.000000",
         "initial_reproduction_cooldown": 671,
+        "initial_thirst": "8.000000",
         "sex": 0
       },
       {
         "age_ticks": 18714,
         "age_years": 51.27,
         "founder_id": "founder_140",
+        "initial_hunger": "26.000000",
         "initial_reproduction_cooldown": 676,
+        "initial_thirst": "9.000000",
         "sex": 1
       },
       {
         "age_ticks": 19057,
         "age_years": 52.21,
         "founder_id": "founder_141",
+        "initial_hunger": "20.000000",
         "initial_reproduction_cooldown": 681,
+        "initial_thirst": "5.000000",
         "sex": 0
       },
       {
         "age_ticks": 19433,
         "age_years": 53.24,
         "founder_id": "founder_142",
+        "initial_hunger": "21.000000",
         "initial_reproduction_cooldown": 686,
+        "initial_thirst": "6.000000",
         "sex": 1
       },
       {
         "age_ticks": 19848,
         "age_years": 54.38,
         "founder_id": "founder_143",
+        "initial_hunger": "22.000000",
         "initial_reproduction_cooldown": 691,
+        "initial_thirst": "7.000000",
         "sex": 0
       },
       {
         "age_ticks": 20311,
         "age_years": 55.65,
         "founder_id": "founder_144",
+        "initial_hunger": "23.000000",
         "initial_reproduction_cooldown": 695,
+        "initial_thirst": "8.000000",
         "sex": 1
       },
       {
         "age_ticks": 20835,
         "age_years": 57.08,
         "founder_id": "founder_145",
+        "initial_hunger": "24.000000",
         "initial_reproduction_cooldown": 700,
+        "initial_thirst": "9.000000",
         "sex": 0
       },
       {
         "age_ticks": 21437,
         "age_years": 58.73,
         "founder_id": "founder_146",
+        "initial_hunger": "25.000000",
         "initial_reproduction_cooldown": 705,
+        "initial_thirst": "5.000000",
         "sex": 1
       },
       {
         "age_ticks": 22147,
         "age_years": 60.68,
         "founder_id": "founder_147",
+        "initial_hunger": "26.000000",
         "initial_reproduction_cooldown": 710,
+        "initial_thirst": "6.000000",
         "sex": 0
       },
       {
         "age_ticks": 23011,
         "age_years": 63.04,
         "founder_id": "founder_148",
+        "initial_hunger": "20.000000",
         "initial_reproduction_cooldown": 715,
+        "initial_thirst": "7.000000",
         "sex": 1
       },
       {
         "age_ticks": 24114,
         "age_years": 66.07,
         "founder_id": "founder_149",
+        "initial_hunger": "21.000000",
         "initial_reproduction_cooldown": 720,
+        "initial_thirst": "8.000000",
         "sex": 0
       },
       {
         "age_ticks": 25645,
         "age_years": 70.26,
         "founder_id": "founder_150",
+        "initial_hunger": "22.000000",
         "initial_reproduction_cooldown": 725,
+        "initial_thirst": "9.000000",
         "sex": 1
       }
     ],
     "generation_method": "deterministic_stationary_age_quantiles",
     "males": 75,
+    "staggering_policy": "Deterministic per-cell slot staggering for the 3 founders in each cell (slot = i // 50 in {0,1,2}): initial_hunger = (slot * 10 + (i % 7)) % 30, initial_thirst = (slot * 10 + 15 + (i % 5)) % 30. Eliminates synchronized Tick-30 drink/eat collision and 3-way simultaneous plant depletion at Tick 31.",
     "total_founders": 150,
     "under_15_count": 52
   },
@@ -1509,6 +1818,8 @@
       "soil_minerals",
       "soil_water"
     ],
+    "energy_cap": "200.000000",
+    "energy_cap_justification": "Under +40.0 eating yield at hunger >= 30.0 and -1.0/tick basal expenditure, a feeding cycle yields +10.0 net energy. Capping energy at 200.0 bounds stored headroom above the 150.0 reproduction food gate to 50.0 units (~50 ticks of reserve), so missed meals under competition or the -55.0 per-parent birth deduction (200 - 55 = 145 < 150) pull parents below the 150.0 gate while preserving a safe >= 95.0 post-birth survival buffer.",
     "energy_explanation": "Energy (solar_flux, agent/organism energy) is an open thermodynamic driver driving metabolic transitions and is dissipated as work/heat. It is strictly excluded from closed mass accounting.",
     "energy_outside_ledger": true,
     "overflow_explanation": "When feeding intake exceeds available headroom below biomass_cap (500.0), excess assimilated biomass overflows 1:1 directly into environmental detritus, guaranteeing exact zero-leak mass conservation."
@@ -1863,5 +2174,5 @@
     "test_307_plant_biomass_cap": "15.000000",
     "test_307_plant_replenish_amount": "1.000000"
   },
-  "version": "v4"
+  "version": "v4.2"
 }

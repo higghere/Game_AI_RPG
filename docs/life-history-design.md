@@ -1,8 +1,8 @@
-# GENESIS Life History Design Specification (v4)
+# GENESIS Life History Design Specification (v4 / v4.2)
 **Phase 3g: Human-Scale Life History Architecture**
-*Status: Stage 1 Approved Specification (Transition to Stage 2 Execution)*
+*Status: Stage 1 Approved Specification + v4.2 Pre-Calibration Diagnostic Fixes (Calibration Halted at 0/20)*
 *Parameters File:* `genesis/agents/data/agents_params_v4.json`
-*Canonical SHA-256:* `5f0089a9411157dc2066e118b6d437ff44f400c629543ee2c2442a9a54c0f7ab`
+*Canonical SHA-256 (v4.2):* `88de227a87b05d105ea9bd7d5dd556806cc3ecccdc65f8ed010c4f9bb77a310c` (prior pre-redesign v4 hash: `5f0089a9411157dc2066e118b6d437ff44f400c629543ee2c2442a9a54c0f7ab`)
 
 ---
 
@@ -493,8 +493,8 @@ $$\text{Total Calibration Score} = \text{Base Score} + P_{\text{pop}} + P_{\text
 ### 8.3 Cross-Platform CI Test Manifest
 - **All Golden-Hash Tests Run on Both Platforms (`ubuntu-latest` and `windows-latest`):**
   - `tests/test_life_history_phase3g.py::test_16_v4_500_tick_golden_hash`:
-    - **State Hash:** `a95a22c11c87ff308400ee4ccf5d9643ba60f908c3e85c72255a53f1fa98a8f8`
-    - **Journal Hash:** `6a548eb432642257fe814ca8c58a02bcc4ba8ed0a857a50c1778a4e3a6626bbc`
+    - **State Hash (v4.2):** `b3eb1293a1171a9f568f1b5fac8044a3659182ca52ccc425433b47cbbd4fb962`
+    - **Journal Hash (v4.2):** `c6878282cf08533db96e652d3d8e7dfa9124da733a87f1088f0017c9c08d275d`
   - `tests/test_determinism.py` (active PRNG and cross-platform path invariance golden hashes).
   - `tests/test_agents_phase3.py` (TEST-301 500-tick golden state and journal hashes).
   - `tests/test_ecosystem.py` (TEST-207 365-tick ecosystem golden hashes).
@@ -608,3 +608,37 @@ $$\text{Total Calibration Score} = \text{Base Score} + P_{\text{pop}} + P_{\text
                  }
              ],
 ```
+
+---
+
+## 9. Phase 3g v4.2 Pre-Calibration Fixes & Option A Energy Redesign
+
+Following the seed-101 diagnostic trace (`D-08`/`C-01`, `D-09`/`C-02`, `D-10` 5-year nominal trace), calibration was halted (`0 / 20` budget consumed) to correct structural bugs and resolve the unbounded energy ratchet. All changes below are recorded as **v4.2** prior to executing any v4.2 simulation run.
+
+### 9.1 Classification of v4.2 Changes (Bug Fix vs. Design Change)
+
+| Change | Classification | Target Files | Root-Cause Reason |
+|:---|:---:|:---|:---|
+| **Clamp `AR_07_FORAGE_MOVE` to `[0, 9] × [0, 4]`** | **Bug Fix** | `rules_v4/AR_07_FORAGE_MOVE.json` | `AR_07_FORAGE_MOVE` previously applied `RANDOM_INT(-1, 1)` without boundary clamping (unlike `AR_08`), allowing agents near the `10×5` perimeter to step into empty out-of-bounds space (`plant_bm = []`) and starve. Out-of-bounds wandering caused `49 / 52` (`94.2%`) of 5-year starvation deaths in diagnostic `D-10`. Clamping `cell_x` to `[0, 9]` and `cell_y` to `[0, 4]` enforces the documented `10×5` world extent. |
+| **Restore `max_scan: 12` in `AR_05_REPRODUCE`** | **Bug Fix** | `rules_v4/AR_05_REPRODUCE.json`, `agents_params_v4.json` | Pre-redesign diagnostic `D-05` validated `max_scan: 12`, but `rules_v4/AR_05_REPRODUCE.json` still contained stale `max_scan: 3`. Restoring `12` prevents mate lookup truncation in multi-agent cells (`228 <= 256` ops worst case at `N=12`). Also removed 5 dead-store trait initializers in `CREATE_ENTITY` (immediately overwritten by `SET_PROPERTY`) so `N=28` stays within `252 <= 256` ops. |
+| **Deterministic Staggering of Founder Needs** | **Bug Fix** | `agents_params_v4.json`, `calibrate_v4_life_history.py`, `tests/test_life_history_phase3g.py` | All 150 founders previously started at `hunger = 0, thirst = 0`, causing synchronized `AR_03_DRINK` collision at Tick 30 and 3-way `25.0`-biomass plant exhaustion at Tick 31. Deterministic slot staggering (`initial_hunger = (slot*10 + (i%7)) % 30`, `initial_thirst = (slot*10 + 15 + (i%5)) % 30` for `slot = i // 50`) spaces initial feeding and drinking across co-located founders. |
+| **Harness `birth_tick`, Fatal Journal Check & OOB Census** | **Bug Fix** | `experiments/calibrate_v4_life_history.py`, `tests/test_life_history_phase3g.py` | Fixed newborn `birth_tick = tick` and founder `birth_tick = -initial_age_ticks` (preventing false `tick - 0` death ages), replaced exception-only `advance_tick()` try/catch with an $O(1)$ per-tick journal scan aborting fatally on any `rule_execution_failed`, and added `total_out_of_bounds_agent_ticks` to the census counters. |
+| **Option A: Energy Schema Cap `200.0` (clamped in `AR_04`, `AR_06`)** | **Design Change** | `schemas_v4/agent.json`, `rules_v4/AR_04_EAT.json`, `rules_v4/AR_06_REST.json`, `agents_params_v4.json` | Eliminates the unbounded `+10` energy/cycle ratchet (which reached `741+` by Year 5 under `max=1000` and made the `150.0` food gate non-binding after Year 1). Explicitly clamps `AR_04_EAT` (`+40.0` autotroph, `+30.0` herbivore) and `AR_06_REST` (`+2.0`) at `200.0` to avoid `PropertyValueOutOfBoundsError`. |
+| **Option A: Per-Parent Birth Energy Cost `55.0` & `mate.energy >= 60.0` Guard** | **Design Change** | `rules_v4/AR_05_REPRODUCE.json`, `agents_params_v4.json` | Increases per-parent birth deduction from `25.0` to `55.0` (`25.0` child energy transfer + `30.0` somatic birth/gestation expenditure) while guarding `mate.energy >= 60.0`. Every birth now drops even a `200.0`-energy mother strictly below the `150.0` food gate (`200 - 55 = 145 < 150`), creating genuine post-birth energetic recovery coupled to food availability. |
+
+### 9.2 Option A Energy Cap Justification (`energy_cap = 200.000000`)
+
+Under the fixed `+40.0` autotroph feeding yield triggered at `hunger >= 30.0` and `-1.0/tick` basal metabolic expenditure, each feeding cycle generates `+10.0` net energy (`+40.0` gained minus `30.0` burned). With the previous `1000.0` schema cap, energy ratcheted monotonically past `741.0` by Year 5, leaving `591+` units of buffer above the `150.0` food gate and keeping `100.0%` of fertile females permanently above the gate regardless of local resource pressure. Capping `energy` at `200.000000` bounds stored energy reserve to exactly `50.0` units above the `150.0` food gate—matching a well-fed adult's natural `[170.0, 200.0]` 30-tick feeding oscillation—so that a single missed feeding cycle under cell competition (`-30` to `-40` energy) or the `-55.0` per-parent birth deduction (`200.0 - 55.0 = 145.0 < 150.0`) drops parents strictly below the `150.0` threshold while retaining a safe `>= 95.0`-tick survival reserve against starvation.
+
+### 9.3 Predicted Behavior & Pre-Registered v4.2 Diagnostic Targets (Stated Prior to Run)
+
+1. **Spatial Confinement & Survival:** Clamping `AR_07_FORAGE_MOVE` to `[0, 9] × [0, 4]` and staggering initial founder hunger/thirst eliminates out-of-bounds wandering (`total_out_of_bounds_agent_ticks = 0`) and removes the Tick-30/31 synchronous plant-depletion spike. First-year mortality will fall from `24.0%` (`36/150`) to solely baseline senescence plus minimal local competition (**$\le 3.0\%$**, $\approx 3$–$4$ deaths out of $150$).
+2. **Energy Bounds & Dynamic Food Gate:** Clamping `AR_04_EAT` and `AR_06_REST` at `energy_max = 200.0` caps all living agents strictly at $\le 200.0$ with zero `PropertyValueOutOfBoundsError` failures. Because `-55.0` birth cost pushes mothers from $[150.0, 200.0]$ down to $[95.0, 145.0] < 150.0$, mothers require at least $1$–$6$ feeding cycles ($30$–$180+$ ticks) to re-clear the `150.0` gate, keeping the equilibrium fertile-female food-gate pass fraction strictly **$< 100\%$**.
+3. **Post-Year-5 Reproductive Cadence:** With Year-1 starvation eliminated and `max_scan: 12` preserving mate detection in multi-agent cells, surviving mature females remain healthy across Years 1–20 and sustain steady replacement reproduction after Year 5 (**$2$ to $7$ births/year** after Year 5), preventing the Year-10–30 cohort collapse seen in `D-08` and `D-09`.
+
+**Pre-Registered Pass Criteria (v4.2 Pre-Calibration Diagnostic):**
+- **Year-1 Mortality Rate:** $\le 3.0\%$ ($\le 4$–$5$ deaths out of $150$).
+- **Births Per Year After Year 5 (Years 6–20):** $2$ to $7$ births/year.
+- **Food Gate Pass Fraction at Equilibrium:** $< 100.0\%$ among fertile females ($15 \le \text{age} < 45$).
+- **Boundary & Cap Invariants:** `total_out_of_bounds_agent_ticks == 0`, `max_energy <= 200.0`, `total_skipped_agent_ticks == 0`, `rule_execution_failed == 0`.
+

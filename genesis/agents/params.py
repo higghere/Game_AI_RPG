@@ -25,7 +25,7 @@ FROZEN_AGENTS_PARAMS_V3_HASH: str = (
 )
 
 FROZEN_AGENTS_PARAMS_V4_HASH: str = (
-    "88de227a87b05d105ea9bd7d5dd556806cc3ecccdc65f8ed010c4f9bb77a310c"
+    "dd4f853c0da6dec278a213d58d9fcaeca6d585d88f97a739475e35580ce43c0f"
 )
 
 _CACHED_PARAMS: Dict[str, Dict[str, Any]] = {}

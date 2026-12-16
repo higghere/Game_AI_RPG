@@ -1,8 +1,8 @@
-# GENESIS Life History Design Specification (v4 / v4.2)
+# GENESIS Life History Design Specification (v4 / v4.3)
 **Phase 3g: Human-Scale Life History Architecture**
-*Status: Stage 1 Approved Specification + v4.2 Pre-Calibration Diagnostic Fixes (Calibration Halted at 0/20)*
+*Status: Stage 1 Approved Specification + v4.3 Pre-Calibration Design Changes (Calibration Halted at 0/20)*
 *Parameters File:* `genesis/agents/data/agents_params_v4.json`
-*Canonical SHA-256 (v4.2):* `88de227a87b05d105ea9bd7d5dd556806cc3ecccdc65f8ed010c4f9bb77a310c` (prior pre-redesign v4 hash: `5f0089a9411157dc2066e118b6d437ff44f400c629543ee2c2442a9a54c0f7ab`)
+*Canonical SHA-256 (v4.3):* `dd4f853c0da6dec278a213d58d9fcaeca6d585d88f97a739475e35580ce43c0f` (prior v4.2: `88de227a87b05d105ea9bd7d5dd556806cc3ecccdc65f8ed010c4f9bb77a310c`; initial v4: `5f0089a9411157dc2066e118b6d437ff44f400c629543ee2c2442a9a54c0f7ab`)
 
 ---
 
@@ -493,8 +493,8 @@ $$\text{Total Calibration Score} = \text{Base Score} + P_{\text{pop}} + P_{\text
 ### 8.3 Cross-Platform CI Test Manifest
 - **All Golden-Hash Tests Run on Both Platforms (`ubuntu-latest` and `windows-latest`):**
   - `tests/test_life_history_phase3g.py::test_16_v4_500_tick_golden_hash`:
-    - **State Hash (v4.2):** `b3eb1293a1171a9f568f1b5fac8044a3659182ca52ccc425433b47cbbd4fb962`
-    - **Journal Hash (v4.2):** `c6878282cf08533db96e652d3d8e7dfa9124da733a87f1088f0017c9c08d275d`
+    - **State Hash (v4.3):** `55ea7094bcf40ed87a8b1e5f218c16b513556c5a439a73bf79e5cf4af42e2058`
+    - **Journal Hash (v4.3):** `491a5311ac09a5228e5d9ebd28cd3d4bc8ee9ff7b59117ff095a762e46fd5e4f`
   - `tests/test_determinism.py` (active PRNG and cross-platform path invariance golden hashes).
   - `tests/test_agents_phase3.py` (TEST-301 500-tick golden state and journal hashes).
   - `tests/test_ecosystem.py` (TEST-207 365-tick ecosystem golden hashes).
@@ -641,4 +641,71 @@ Under the fixed `+40.0` autotroph feeding yield triggered at `hunger >= 30.0` an
 - **Births Per Year After Year 5 (Years 6–20):** $2$ to $7$ births/year.
 - **Food Gate Pass Fraction at Equilibrium:** $< 100.0\%$ among fertile females ($15 \le \text{age} < 45$).
 - **Boundary & Cap Invariants:** `total_out_of_bounds_agent_ticks == 0`, `max_energy <= 200.0`, `total_skipped_agent_ticks == 0`, `rule_execution_failed == 0`.
+
+---
+
+## 10. Phase 3g v4.3 Pre-Calibration Design Changes, Derivations & Restated Predictions
+
+Following diagnostic `D-11-v4.2` (20y seed 101), calibration remains paused at **0 / 20** to resolve three architectural causes of boom-bust cycling and elevated Year-1 mortality: (i) deterministic 100% conception upon readiness (`25`-birth 3-year cohorts, `13.93` births/yr post-Y5, `TFR = 9.7`); (ii) autotroph supply $r = 0.80$ yielding true carrying capacity $K = 120 < 150$ founders; and (iii) pair-based Jaccard (`0.0049`) measuring snapshot co-location rather than entity-ID persistence.
+
+### 10.1 Summary of v4.3 Design Changes & Reasons
+
+| # | Design Change | Target Files | Explicit Reason |
+|:---:|:---|:---|:---|
+| **1** | **Fecundability (`fecundability_ppm` in `[150, 600]`, initial `520` ppm)** | `rules_v4/AR_05_REPRODUCE.json`, `agents_params_v4.json`, `calibrate_v4_life_history.py` | Replaces deterministic (`p = 1`) conception once `repro_ready == 1` with a stochastic per-tick conception probability for ready, gated, mated females, decoupling mean birth spacing from the physiological minimum interbirth interval (`cooldown = 730`, `drive_threshold / inc = 1000` preserved) and making `fecundability_ppm` the primary calibration knob. |
+| **2** | **Plant Supply Recomputed (`r = 1.20` biomass/plant/tick, $K = 180$)** | `agents_params_v4.json`, `calibrate_v4_life_history.py`, `tests/test_life_history_phase3g.py` | Corrects the wrong `0.25`/tick demand balance used in `v4`/`v4.2`. True eating demand in `AR_04_EAT` is `10.0 / 30 = 0.333333` biomass/agent/tick (`K = 150 * r`), so `r = 0.80` had $K = 120 < 150$ founders and caused 11.33% Year-1 starvation. Raising `r` to `1.20` gives `K = 180` (`+20%` spatial surplus above `150`). |
+| **3** | **Hunger Gate on Conception (`hunger <= 20.000000`)** | `rules_v4/AR_05_REPRODUCE.json`, `agents_params_v4.json` | Adds immediate fast-timescale density feedback (`food_gate_hunger_max = 20.0`) to conception alongside `energy >= 150` and `biomass >= 45`. |
+| **4** | **Deterministic Staggering of Founder `reproduction_drive` & `cooldown`** | `agents_params_v4.json`, `calibrate_v4_life_history.py`, `tests/test_life_history_phase3g.py` | Eliminates the synchronized Year-3 `25`-birth lockstep wave caused by initializing all `39` fertile founder females at `reproduction_drive = 0.0, cooldown = 0`, spreading initial readiness uniformly across Years 1–3. |
+| **5** | **Deaths by Cause Table & ID-Based Member Jaccard** | `calibrate_v4_life_history.py`, `docs/life-history-design.md` | Adds per-year `starvation`, `dehydration`, and `senescence` death counts to annual diagnostics and recomputes `member_jaccard` from living entity ID sets (`annual_living_sets`) rather than transient co-located cell pairs (`0.0049`). |
+
+### 10.2 Derivation of Initial `fecundability_ppm = 520` (Range `150–600`)
+
+1. **Replacement Birth Rate ($B^*$):**
+   For a stationary equilibrium population $N^* = 150$ and expected life expectancy $\bar{L} = 42.97\text{ years}$ under the 4-band actuarial hazard schedule (`5, 50, 250, 1000` ppm + `100y` cap):
+   $$B^* = \frac{150}{42.97\text{ years}} \approx 3.49\text{ births/year} = \frac{3.49}{365} \approx 0.009562\text{ births/tick}.$$
+2. **Fertile Female Cohort ($F_{15\text{–}44}$):**
+   The stationary `founder_schedule` contains exactly $F_{15\text{–}44} = 39$ females aged `[15, 45)` years ($14,235$ fertile woman-ticks/year). Uncorrected, per-fertile-female daily birth probability is:
+   $$p_{\text{raw}} = \frac{3.49}{39 \times 365} \approx 0.0002452 = 245\text{ ppm}.$$
+3. **Physiological Availability Factors (Keeping Minimum-Interval Constraint):**
+   - **Minimum-Interval Refractory Fraction:** Under `cooldown = 730`, `drive_threshold / inc = 1000` ticks ($2.74\text{y}$), each birth removes a female from `repro_ready` for $1,000$ ticks. Across a $30$-year fertile window with $\text{TFR} \approx 2.68$, mean interbirth spacing is $30 / 2.68 = 11.19\text{ years}$ ($4,086$ ticks), so a female is off-interval/ready for $f_{\text{ready}} \approx \frac{3,086}{4,086} \approx 0.755$.
+   - **Hunger Gate Duty Cycle ($f_{\text{hunger}}$):** Well-fed agents eat at `hunger >= 30.0` (resetting to `0.0`), spanning `0..30` over `31` states, so `hunger <= 20.0` holds for $f_{\text{hunger}} = \frac{21}{31} \approx 0.677$.
+   - **Energy/Biomass Gate Pass Fraction ($f_{EB}$):** With surplus plant supply (`r = 1.20`), `energy_cap = 200.0`, and `-55.0` per-parent birth cost, post-birth recovery takes $\sim 90\text{–}150$ ticks inside the $1,000$-tick minimum interval plus minor competitive dips, yielding $f_{EB} \approx 0.92$.
+   - Combined physiological gating availability:
+     $$f_{\text{avail}} = f_{\text{ready}} \times f_{\text{hunger}} \times f_{EB} = 0.755 \times 0.677 \times 0.92 \approx 0.470 \quad (F_{\text{gated}} \approx 18.3\text{ females/tick}).$$
+4. **Initial Knob Setting:**
+   $$p_0 = \frac{p_{\text{raw}}}{f_{\text{avail}}} = \frac{245\text{ ppm}}{0.470} \approx \mathbf{521\text{ ppm}} \longrightarrow \mathbf{520\text{ ppm}}.$$
+   *(Calibration note: Depending on realized spatial male co-location fraction $f_{\text{mated}} \approx 0.54\text{–}0.85$ in active simulations, effective ready-gated-mated female-ticks may vary between $\sim 10$ and $18$/tick; `fecundability_ppm` in `[150, 600]` serves as the primary calibration knob while preserving the `1,000`-tick minimum physiological interbirth interval.)*
+
+### 10.3 Plant Supply Re-Derivation ($K = 150 \times r$) & Correction of Prior `r = 0.80` Balance
+
+- **Explicit Correction of Prior Error:** The earlier world parameter `r = 0.80` (`40.0` aggregate biomass/tick) and the `K ≈ 160` (`135–170` population) prediction rested on an **incorrect metabolic demand balance** that assumed an agent consumed `10.0` plant biomass every $\sim 40$ ticks ($0.25$ biomass/agent/tick, giving $40.0 / 0.25 = 160$).
+- **Corrected Demand Balance:** Because `AR_04_EAT` triggers at `hunger >= 30.0` and subtracts `40.0` clamped to `0.0`, every fed agent resets `hunger` to `0.0` and eats every **$30$ ticks** (`AR_01D_NEEDS`: `+1.0`/tick), demanding:
+  $$d = \frac{10.0\text{ biomass}}{30\text{ ticks}} = \frac{1}{3} \approx \mathbf{0.333333\text{ biomass/agent/tick}}.$$
+  Across $50$ plants, total supply is $50 \cdot r$ biomass/tick, yielding exact continuous-feeding carrying capacity:
+  $$K(r) = \frac{50 \cdot r}{1/3} = \mathbf{150 \cdot r}.$$
+  At $r = 0.80$, $K(0.80) = 150 \times 0.80 = \mathbf{120 < 150}$ founders, directly explaining the `11.33%` Year-1 starvation loss and `7.2–9.5` mean plant biomass in `D-11-v4.2`.
+- **Proposed Equilibrium Surplus Rate ($r = 1.20$):**
+  To sustain a target equilibrium of $N^* = 150$ agents with spatial foraging heterogeneity (cells vary from `0` to `8–9` agents, wasting replenishment in empty `25.0`-capped cells while crowded cells consume faster), we set **`r = 1.200000`** biomass/tick/plant (`60.0` aggregate biomass/tick):
+  $$K(1.20) = 150 \times 1.20 = \mathbf{180\text{ agents}} \quad (+20\% \text{ spatial surplus above } N^* = 150).$$
+
+### 10.4 Hunger Conception Gate (`hunger <= 20`) Density Signal
+
+Checking `target.hunger <= 20.000000` in `AR_05_REPRODUCE` provides a **fast-acting local density signal**:
+1. In an uncrowded cell where `plant.biomass >= 10.0`, an agent's `hunger` cycles `[0, 30]` and satisfies `hunger <= 20` for $21/31 \approx 67.7\%$ of ticks.
+2. Whenever local density exceeds local plant regeneration and `AR_04_EAT` fails (`plant.biomass < 10.0`), the agent's `hunger` climbs into `[21, 99]` during foraging (`AR_07_FORAGE_MOVE`). Conception is **immediately suppressed (`0%` pass)** throughout the food-search deficit—even before stored `energy` (`170..200`) falls below `150.0`—delivering rapid local crowding feedback prior to starvation.
+
+### 10.5 Explanation of `0.0049` Member Jaccard & ID-Based Recomputation
+
+In `D-11-v4.2`, `member_jaccard = 0.0049` occurred because `calibrate_v4_life_history.py` computed consecutive-year Jaccard over **co-located agent pairs** (`(eid_a, eid_b)` sharing the exact same cell on tick $365(y-1)$ and again on tick $365y$). Because agents forage stochastically across `50` cells over `365` ticks via `AR_07` and `AR_08`, snapshot cell-mates disperse even when individual survival is high. Starting in `v4.3`, `settlement_jaccard_final5y.member_jaccard` is recomputed strictly from **living agent entity IDs** ($L_t$, `annual_living_sets`):
+$$J_{\text{member}, t} = \frac{|L_t \cap L_{t-1}|}{|L_t \cup L_{t-1}|},$$
+while `colocated_pair_jaccard_diagnostic` is retained separately as an informational spatial-mixing counter.
+
+### 10.6 Restated Predictions & Pre-Registered Targets (Before Any v4.3 Run)
+
+1. **Year-1 Mortality:** With $K = 180$ (`r = 1.20`, $+20\%$ surplus above `150` founders) and staggered initial needs, Year-1 starvation will collapse to near zero, leaving baseline founder senescence ($\approx 3.62$ expected deaths $\implies$ **Year-1 mortality $\le 3.0\%$**, $\le 4$–$5$ deaths).
+2. **Smooth Birth Cadence (`2–7` births/year):** Staggered `reproduction_drive` in `[0, 80)` and `cooldown` in `[0, 730]` remove the Year-3 birth spike, while `fecundability_ppm = 520` combined with `hunger <= 20`, `energy >= 150`, and `energy_cap = 200` (`-55` birth cost) limits births to **`2` to `7` births/year** across Years 1–20 (`Period TFR` trending into `[2.0, 3.5]`).
+3. **Population & Carrying Capacity (`125–190` restated):** Population will equilibrate within **`125–190`** agents (inside `[100, 300]`, bounded below $K = 180$) with `Mean Plant Biomass` remaining healthy (`~14–21`).
+4. **Dynamic Gate Pass Fraction (`< 100%`):** Both physiological gate (`E>=150, B>=45, H<=20`, expected $\sim 55\text{–}68\%$) and energy/biomass gate (`E>=150, B>=45`, expected $\sim 90\text{–}98\%$ due to post-birth `-55` energy drops) remain strictly **$< 100\%$** at equilibrium.
+5. **High ID-Based Member Jaccard (`>= 0.90`):** With low mortality (`~3–6` deaths/year out of `~140–160` agents), ID-based `member_jaccard` will exceed **`0.90`** ($\approx 0.93\text{–}0.96$), alongside `cell_jaccard >= 0.90`, `OOB == 0`, `skips == 0`, `rule_execution_failed == 0`, and `Max Energy <= 200.0`.
+
 

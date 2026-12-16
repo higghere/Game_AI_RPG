@@ -75,9 +75,22 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
         """Verify agents_params_v4.json matches canonical SHA-256 hash."""
         params = load_agents_params(version="v4", verify_hash=True)
         computed = compute_canonical_params_hash(params)
-        expected = "88de227a87b05d105ea9bd7d5dd556806cc3ecccdc65f8ed010c4f9bb77a310c"
+        expected = "dd4f853c0da6dec278a213d58d9fcaeca6d585d88f97a739475e35580ce43c0f"
         self.assertEqual(computed, expected)
         self.assertEqual(FROZEN_AGENTS_PARAMS_V4_HASH, expected)
+
+    @staticmethod
+    def _set_ar05_fecundability(world: WorldState, ppm: int = 1000000) -> Any:
+        """Register AR_05_REPRODUCE from disk with deterministic fecundability override for unit tests."""
+        import json
+        from genesis.agents.loader import DATA_DIR
+        from genesis.grl.parser import GRLParser
+
+        with open(DATA_DIR / "rules_v4" / "AR_05_REPRODUCE.json", "r", encoding="utf-8") as f:
+            rule_str = f.read().replace('"value": "520"', f'"value": "{ppm}"')
+        rule = GRLParser().parse_rule(json.loads(rule_str))
+        world.rule_registry.register_rule(rule, world=world)
+        return rule
 
     def test_02_physiological_minimum_interbirth_interval(self) -> None:
         """Verify physiological minimum interbirth interval lies in [730, 1460] ticks."""
@@ -149,7 +162,7 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
         w28 = WorldState(seed=42)
         load_ecosystem_resources(w28.resources)
         load_agents(w28, version="v4")
-        rule_ar05 = w28.rule_registry.get_rule("AR_05_REPRODUCE")
+        rule_ar05 = self._set_ar05_fecundability(w28, 1000000)
 
         # Candidate 0: eligible male with repro_ready_male = 1
         create_v4_test_agent(w28, cell_x=0, cell_y=0, sex=1, repro_ready=0)
@@ -176,7 +189,7 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
         w32 = WorldState(seed=42)
         load_ecosystem_resources(w32.resources)
         load_agents(w32, version="v4")
-        rule_ar05_32 = w32.rule_registry.get_rule("AR_05_REPRODUCE")
+        rule_ar05_32 = self._set_ar05_fecundability(w32, 1000000)
 
         create_v4_test_agent(w32, cell_x=0, cell_y=0, sex=1, repro_ready=0)
         w32.entities.get_entity(1).set_property("repro_ready_male", 1)
@@ -208,7 +221,7 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
         w = WorldState(seed=42)
         load_ecosystem_resources(w.resources)
         load_agents(w, version="v4")
-        rule_r = w.rule_registry.get_rule("AR_05_REPRODUCE")
+        rule_r = self._set_ar05_fecundability(w, 1000000)
         interp = GRLInterpreter()
 
         # Case A: Energy 140 (< 150) -> Fails food gate
@@ -376,6 +389,8 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
         self.assertIn(str(p["actions"]["reproduction"]["interbirth_cooldown_ticks"]), ar05_lits)
         self.assertIn(p["actions"]["reproduction"]["food_gate_energy_min"], ar05_lits)
         self.assertIn(p["actions"]["reproduction"]["food_gate_biomass_min"], ar05_lits)
+        self.assertIn(p["actions"]["reproduction"]["food_gate_hunger_max"], ar05_lits)
+        self.assertIn(str(p["actions"]["reproduction"]["fecundability_ppm"]), ar05_lits)
         self.assertIn(p["actions"]["reproduction"]["child_base_biomass"], ar05_lits)
         self.assertIn(p["actions"]["reproduction"]["child_base_energy"], ar05_lits)
 
@@ -516,7 +531,7 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
         w = WorldState(seed=42)
         load_ecosystem_resources(w.resources)
         load_agents(w, version="v4")
-        rule_repro = w.rule_registry.get_rule("AR_05_REPRODUCE")
+        rule_repro = self._set_ar05_fecundability(w, 1000000)
         rule_transitions = w.rule_registry.get_rule("AR_01F_TRANSITIONS")
         interp = GRLInterpreter()
 
@@ -560,6 +575,7 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
         w_a = WorldState(seed=42)
         load_ecosystem_resources(w_a.resources)
         load_agents(w_a, version="v4")
+        self._set_ar05_fecundability(w_a, 1000000)
 
         create_test_plant(w_a, cell_x=5, cell_y=2, biomass=100.0)
         create_test_plant(w_a, cell_x=6, cell_y=2, biomass=100.0)
@@ -647,6 +663,7 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
                 biomass=50.0, energy=100.0,
                 hunger=float(f.get("initial_hunger", 0.0)),
                 thirst=float(f.get("initial_thirst", 0.0)),
+                reproduction_drive=float(f.get("initial_reproduction_drive", 0.0)),
                 reproduction_cooldown=cd,
                 hazard_ppm=ppm
             )
@@ -659,8 +676,8 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
         computed_state_hash = w.compute_state_hash()
         computed_journal_hash = w.event_journal.last_hash
 
-        expected_state_hash = "b3eb1293a1171a9f568f1b5fac8044a3659182ca52ccc425433b47cbbd4fb962"
-        expected_journal_hash = "c6878282cf08533db96e652d3d8e7dfa9124da733a87f1088f0017c9c08d275d"
+        expected_state_hash = "55ea7094bcf40ed87a8b1e5f218c16b513556c5a439a73bf79e5cf4af42e2058"
+        expected_journal_hash = "491a5311ac09a5228e5d9ebd28cd3d4bc8ee9ff7b59117ff095a762e46fd5e4f"
 
         self.assertEqual(computed_state_hash, expected_state_hash, "v4 500-tick state hash drifted")
         self.assertEqual(computed_journal_hash, expected_journal_hash, "v4 500-tick journal hash drifted")
@@ -672,7 +689,7 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
         w = WorldState(seed=42)
         load_ecosystem_resources(w.resources)
         load_agents(w, version="v4")
-        rule = w.rule_registry.get_rule("AR_05_REPRODUCE")
+        rule = self._set_ar05_fecundability(w, 1000000)
 
         find_node = rule.effects[0]
         self.assertIsInstance(find_node, FindEntityNode)
@@ -714,7 +731,7 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
             for y in range(grid_h)
         ]
         cap_val = FixedPoint.from_decimal_string("25.000000")
-        repl_val = FixedPoint.from_decimal_string("0.800000")
+        repl_val = FixedPoint.from_decimal_string("1.200000")
         energy_cap = FixedPoint.from_decimal_string("200.000000")
 
         p = load_agents_params("v4", verify_hash=True)
@@ -735,6 +752,7 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
                 energy=100.0,
                 hunger=float(f.get("initial_hunger", 0.0)),
                 thirst=float(f.get("initial_thirst", 0.0)),
+                reproduction_drive=float(f.get("initial_reproduction_drive", 0.0)),
                 reproduction_cooldown=cd,
                 hazard_ppm=ppm,
             )
@@ -797,6 +815,66 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
                 cell_counts[cell] = cell_counts.get(cell, 0) + 1
         total_skips = sum(max(0, count - cap) for count in cell_counts.values())
         return total_skips, cell_counts, oob_count
+
+    def test_19_hunger_gate_20_and_fecundability_ppm(self) -> None:
+        """Verify hunger <= 20 conception gate and stochastic fecundability_ppm (520 ppm) matches target within 3 SE."""
+        # 1. Hunger gate test (hunger = 25 fails, hunger = 20 succeeds)
+        w = WorldState(seed=42)
+        load_ecosystem_resources(w.resources)
+        load_agents(w, version="v4")
+        rule_det = self._set_ar05_fecundability(w, 1000000)
+        interp = GRLInterpreter()
+
+        fid_h = create_v4_test_agent(w, cell_x=0, cell_y=0, sex=0, age_ticks=6000, energy=180.0, biomass=50.0, hunger=25.0, reproduction_drive=85.0, repro_ready=1)
+        mid_h = create_v4_test_agent(w, cell_x=0, cell_y=0, sex=1, age_ticks=6000, energy=120.0, biomass=50.0, hunger=0.0)
+        w.entities.get_entity(mid_h).set_property("repro_ready_male", 1)
+        init_c = len(w.entities._entities)
+        interp.execute_rule(rule_det, w, cell=(0, 0))
+        self.assertEqual(len(w.entities._entities), init_c, "Conception occurred with hunger > 20!")
+
+        fid_ok = create_v4_test_agent(w, cell_x=1, cell_y=1, sex=0, age_ticks=6000, energy=180.0, biomass=50.0, hunger=20.0, reproduction_drive=85.0, repro_ready=1)
+        mid_ok = create_v4_test_agent(w, cell_x=1, cell_y=1, sex=1, age_ticks=6000, energy=120.0, biomass=50.0, hunger=0.0)
+        w.entities.get_entity(mid_ok).set_property("repro_ready_male", 1)
+        init_c2 = len(w.entities._entities)
+        interp.execute_rule(rule_det, w, cell=(1, 1))
+        self.assertEqual(len(w.entities._entities), init_c2 + 1, "Conception blocked at hunger == 20!")
+
+        # 2. Stochastic fecundability_ppm check against nominal AR_05_REPRODUCE on disk (520 ppm)
+        w_s = WorldState(seed=101)
+        load_ecosystem_resources(w_s.resources)
+        load_agents(w_s, version="v4")
+        rule_nom = w_s.rule_registry.get_rule("AR_05_REPRODUCE")
+
+        trials = 20000
+        births = 0
+        fid_s = create_v4_test_agent(w_s, cell_x=0, cell_y=0, sex=0, age_ticks=6000, energy=180.0, biomass=50.0, hunger=0.0, reproduction_drive=85.0, repro_ready=1)
+        mid_s = create_v4_test_agent(w_s, cell_x=0, cell_y=0, sex=1, age_ticks=6000, energy=180.0, biomass=50.0, hunger=0.0)
+        w_s.entities.get_entity(mid_s).set_property("repro_ready_male", 1)
+
+        for t in range(trials):
+            w_s.clock.advance_tick()
+            f_ent = w_s.entities.get_entity(fid_s)
+            m_ent = w_s.entities.get_entity(mid_s)
+            f_ent.set_property("repro_ready", 1)
+            f_ent.set_property("reproduction_cooldown", 0)
+            f_ent.set_property("reproduction_drive", FixedPoint.from_decimal_string("85.000000"))
+            f_ent.set_property("energy", FixedPoint.from_decimal_string("180.000000"))
+            f_ent.set_property("biomass", FixedPoint.from_decimal_string("50.000000"))
+            f_ent.set_property("hunger", FixedPoint.from_decimal_string("0.000000"))
+            m_ent.set_property("energy", FixedPoint.from_decimal_string("180.000000"))
+            m_ent.set_property("biomass", FixedPoint.from_decimal_string("50.000000"))
+            before = len(w_s.entities._entities)
+            interp.execute_rule(rule_nom, w_s, cell=(0, 0))
+            if len(w_s.entities._entities) > before:
+                births += 1
+                newest = max(w_s.entities._entities.keys())
+                w_s.entities.destroy_entity(newest)
+                w_s.spatial_index.remove_entity(newest)
+
+        p = 520.0 / 1000000.0
+        exp = trials * p
+        se = math.sqrt(trials * p * (1.0 - p))
+        self.assertLessEqual(abs(births - exp), 3.0 * se, f"Births={births} outside 3 SE of {exp:.2f} +/- {3*se:.2f}")
 
     @staticmethod
     def _run_cell_census(world: WorldState, cap: int = 12) -> tuple[int, dict[tuple[int, int], int]]:

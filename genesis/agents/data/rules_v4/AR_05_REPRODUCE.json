@@ -96,19 +96,51 @@
         {
           "op": "IF",
           "condition": {
-            "op": "GREATER_THAN_OR_EQUAL",
+            "op": "AND",
             "left": {
-              "op": "GET_PROPERTY",
-              "entity": "mate",
-              "property": "energy"
+              "op": "LESS_THAN_OR_EQUAL",
+              "left": {
+                "op": "GET_PROPERTY",
+                "entity": "target",
+                "property": "hunger"
+              },
+              "right": {
+                "op": "LITERAL",
+                "type": "FIXED_POINT",
+                "value": "20.000000"
+              }
             },
             "right": {
-              "op": "LITERAL",
-              "type": "FIXED_POINT",
-              "value": "60.000000"
+              "op": "GREATER_THAN_OR_EQUAL",
+              "left": {
+                "op": "GET_PROPERTY",
+                "entity": "mate",
+                "property": "energy"
+              },
+              "right": {
+                "op": "LITERAL",
+                "type": "FIXED_POINT",
+                "value": "60.000000"
+              }
             }
           },
           "then": [
+            {
+              "op": "IF",
+              "condition": {
+                "op": "LESS_THAN",
+                "left": {
+                  "op": "RANDOM_INT",
+                  "min": 0,
+                  "max": 999999
+                },
+                "right": {
+                  "op": "LITERAL",
+                  "type": "INT64",
+                  "value": "520"
+                }
+              },
+              "then": [
         {
           "op": "ADJUST_PROPERTY",
           "entity": "target",
@@ -172,16 +204,6 @@
         {
           "op": "SET_PROPERTY",
           "entity": "target",
-          "property": "reproduction_cooldown",
-          "value": {
-            "op": "LITERAL",
-            "type": "INT64",
-            "value": "730"
-          }
-        },
-        {
-          "op": "SET_PROPERTY",
-          "entity": "mate",
           "property": "reproduction_cooldown",
           "value": {
             "op": "LITERAL",
@@ -730,6 +752,20 @@
             "value": "1"
           }
         }
+              ],
+              "else": [
+                {
+                  "op": "SET_PROPERTY",
+                  "entity": "target",
+                  "property": "repro_ready",
+                  "value": {
+                    "op": "LITERAL",
+                    "type": "INT64",
+                    "value": "0"
+                  }
+                }
+              ]
+            }
           ],
           "else": [
             {

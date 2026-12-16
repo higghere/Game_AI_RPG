@@ -27,9 +27,11 @@ from tests.test_life_history_phase3g import create_v4_test_agent
 def run_calibration_simulation(
     seed: int,
     candidate_id: str = "C-01",
-    min_ibi_ticks: int = 1200,
+    min_ibi_ticks: int = 1000,
+    fecundability_ppm: int = 520,
     food_gate_energy: float = 150.0,
     food_gate_biomass: float = 45.0,
+    food_gate_hunger_max: float = 20.0,
     maturity_age_ticks: int = 5475,
     fertility_window_end_ticks: int = 16425,
     grid_w: int = 10,
@@ -38,7 +40,7 @@ def run_calibration_simulation(
     total_years: int = 100,
     nominal_mode: bool = False,
 ) -> Dict[str, Any]:
-    """Execute a simulation under the human-scale life history architecture (v4/v4.2)."""
+    """Execute a simulation under the human-scale life history architecture (v4/v4.3)."""
     drive_increment = 80.0 / float(min_ibi_ticks)
     cooldown = min_ibi_ticks
 
@@ -46,11 +48,11 @@ def run_calibration_simulation(
     mode_label = "DIAGNOSTIC" if nominal_mode or total_years != 100 else "CALIBRATION"
     print(f"GENESIS PHASE 3g {mode_label} RUN: {candidate_id} | Seed {seed}", flush=True)
     if nominal_mode:
-        print("Parameters: Nominal v4.2 rules on disk (inc=0.080000, cd=730, E_cap=200.0, birth_cost=55.0/parent)", flush=True)
+        print("Parameters: Nominal v4.3 rules on disk (fec=520 ppm, inc=0.080000, cd=730, E_cap=200.0, birth_cost=55.0/parent)", flush=True)
     else:
-        print(f"Parameters: IBI={min_ibi_ticks} ticks ({min_ibi_ticks/365.0:.2f}y) | Increment={drive_increment:.6f} | Cooldown={cooldown}", flush=True)
-    print(f"Food Gate: Energy>={food_gate_energy:.1f}, Biomass>={food_gate_biomass:.1f} | Maturity={maturity_age_ticks} | FertEnd={fertility_window_end_ticks}", flush=True)
-    print(f"Grid: {grid_w}x{grid_h} (50 cells, 50 plants, repl=0.80/tick) | Duration: {total_years}y ({total_years * 365:,} ticks)", flush=True)
+        print(f"Parameters: Fecundability={fecundability_ppm} ppm | IBI={min_ibi_ticks} ticks ({min_ibi_ticks/365.0:.2f}y) | Increment={drive_increment:.6f} | Cooldown={cooldown}", flush=True)
+    print(f"Food Gate: Energy>={food_gate_energy:.1f}, Biomass>={food_gate_biomass:.1f}, Hunger<={food_gate_hunger_max:.1f} | Maturity={maturity_age_ticks} | FertEnd={fertility_window_end_ticks}", flush=True)
+    print(f"Grid: {grid_w}x{grid_h} (50 cells, 50 plants, repl=1.20/tick, K=180) | Duration: {total_years}y ({total_years * 365:,} ticks)", flush=True)
     print("=" * 80, flush=True)
 
     world = WorldState(seed=seed)
@@ -67,15 +69,20 @@ def run_calibration_simulation(
         s_01e = json.dumps(d_01e).replace('"value": "0.080000"', f'"value": "{drive_increment:.6f}"')
         world.rule_registry.register_rule(parser.parse_rule(json.loads(s_01e)), world=world)
 
-        # 2. AR_05_REPRODUCE: update cooldown and food gate
+        # 2. AR_05_REPRODUCE: update fecundability_ppm, cooldown, and food/hunger gates
         with open(DATA_DIR / "rules_v4" / "AR_05_REPRODUCE.json", "r", encoding="utf-8") as f:
             d_05 = json.load(f)
         s_05 = json.dumps(d_05)
-        s_05 = s_05.replace('"value": "730"', f'"value": "{cooldown}"')
+        if fecundability_ppm != 520:
+            s_05 = s_05.replace('"value": "520"', f'"value": "{fecundability_ppm}"')
+        if cooldown != 730:
+            s_05 = s_05.replace('"value": "730"', f'"value": "{cooldown}"')
         if food_gate_energy != 150.0:
             s_05 = s_05.replace('"value": "150.000000"', f'"value": "{food_gate_energy:.6f}"')
         if food_gate_biomass != 45.0:
             s_05 = s_05.replace('"value": "45.000000"', f'"value": "{food_gate_biomass:.6f}"')
+        if food_gate_hunger_max != 20.0:
+            s_05 = s_05.replace('"value": "20.000000"', f'"value": "{food_gate_hunger_max:.6f}"')
         world.rule_registry.register_rule(parser.parse_rule(json.loads(s_05)), world=world)
 
     # 3. Autotrophs: exactly 50 autotroph plants, 1 per cell
@@ -86,7 +93,7 @@ def run_calibration_simulation(
             auto_eids.append(eid)
 
     cap_val = FixedPoint.from_decimal_string("25.000000")
-    repl_val = FixedPoint.from_decimal_string("0.800000")
+    repl_val = FixedPoint.from_decimal_string("1.200000")
     autos = [world.entities.get_entity(eid) for eid in auto_eids]
 
     # 4. Founders: 150 deterministic founders from stationary quantile schedule
@@ -107,6 +114,7 @@ def run_calibration_simulation(
         cd = founder["initial_reproduction_cooldown"]
         init_h = float(founder.get("initial_hunger", (slot * 10 + (i % 7)) % 30))
         init_t = float(founder.get("initial_thirst", (slot * 10 + 15 + (i % 5)) % 30))
+        init_drive = float(founder.get("initial_reproduction_drive", 0.0))
         ppm = 5 if age < 5475 else 50 if age < 16425 else 250 if age < 25550 else 1000 if age < 36500 else 1000000
 
         eid = create_v4_test_agent(
@@ -119,6 +127,7 @@ def run_calibration_simulation(
             energy=100.0,
             hunger=init_h,
             thirst=init_t,
+            reproduction_drive=init_drive,
             reproduction_cooldown=cd,
             hazard_ppm=ppm,
             repro_ready=0,
@@ -158,8 +167,10 @@ def run_calibration_simulation(
 
     yearly_births = 0
     yearly_deaths = 0
+    yearly_deaths_by_cause = {"starvation": 0, "dehydration": 0, "senescence": 0, "other": 0}
     yearly_fert_fem_ticks = 0
     yearly_gate_pass_ticks = 0
+    yearly_eb_gate_pass_ticks = 0
     yearly_energy_sum = 0.0
     yearly_hunger_sum = 0.0
     yearly_agent_ticks = 0
@@ -170,6 +181,7 @@ def run_calibration_simulation(
     t0 = time.time()
     fp_gate_e = FixedPoint.from_decimal_string(str(food_gate_energy))
     fp_gate_b = FixedPoint.from_decimal_string(str(food_gate_biomass))
+    fp_gate_h = FixedPoint.from_decimal_string(str(food_gate_hunger_max))
 
     for tick in range(1, total_ticks + 1):
         # A. Autotroph replenishment
@@ -179,6 +191,18 @@ def run_calibration_simulation(
                 if cur < cap_val:
                     nxt = cur + repl_val
                     auto.set_property("biomass", nxt if nxt < cap_val else cap_val)
+
+        # Snapshot physiological values before tick for exact death-cause attribution
+        pre_tick_stats = {
+            eid: (
+                float(str(ent.get_property("hunger"))),
+                float(str(ent.get_property("thirst"))),
+                float(str(ent.get_property("energy"))),
+                float(str(ent.get_property("metabolic_rate"))),
+            )
+            for eid, ent in world.entities._entities.items()
+            if ent.entity_type == "agent" and ent.is_active and ent.get_property("is_alive") == 1
+        }
 
         # B. Advance tick & fatal journal check for rule_execution_failed
         prev_seg_count = len(world.event_journal._committed_segments)
@@ -198,12 +222,15 @@ def run_calibration_simulation(
         else:
             new_events = world.event_journal._records[prev_rec_count:]
 
+        destroy_rule_priority: Dict[int, int] = {}
         for ev in new_events:
             if ev.event_type in ("rule_execution_failed", "internal_runtime_error"):
                 quota_failures += 1
                 raise RuntimeError(
                     f"Fatal journal failure at tick {tick}: {ev.event_type} payload={ev.payload}"
                 )
+            elif ev.event_type == "entity_destroyed" and ev.payload.get("entity_type") == "agent":
+                destroy_rule_priority[int(ev.payload["entity_id"])] = ev.priority
 
         # C. Peak entities touched
         touches = len(world.entities_touched_this_tick)
@@ -277,12 +304,15 @@ def run_calibration_simulation(
                             "father_age_ticks": f_age,
                         })
 
-                # Check female fertile age & food gate
+                # Check female fertile age & physiological gates (energy, biomass, hunger)
                 age = ent.get_property("age_ticks")
                 if ent.get_property("sex") == 0 and maturity_age_ticks <= age < fertility_window_end_ticks:
                     living_females_15_44 += 1
                     yearly_fert_fem_ticks += 1
-                    passes_gate = (en_fp >= fp_gate_e and ent.get_property("biomass") >= fp_gate_b)
+                    eb_pass = (en_fp >= fp_gate_e and ent.get_property("biomass") >= fp_gate_b)
+                    passes_gate = eb_pass and (ent.get_property("hunger") <= fp_gate_h)
+                    if eb_pass:
+                        yearly_eb_gate_pass_ticks += 1
                     if passes_gate:
                         yearly_gate_pass_ticks += 1
                     # Diagnostic: Unmated drive-ready female
@@ -326,10 +356,28 @@ def run_calibration_simulation(
         if max_cell > peak_agents_per_cell:
             peak_agents_per_cell = max_cell
 
-        # Track deaths
+        # Track deaths and classify cause
         dead_this_tick = living_agents - current_living
         yearly_deaths += len(dead_this_tick)
         for deid in dead_this_tick:
+            prio = destroy_rule_priority.get(deid, -1)
+            if prio == 86 and deid in pre_tick_stats:
+                h_pre, th_pre, en_pre, mr_pre = pre_tick_stats[deid]
+                h_chk = h_pre + mr_pre
+                th_chk = th_pre + 1.0
+                en_chk = max(0.0, en_pre - mr_pre)
+                if th_chk >= 100.0 and not (h_chk >= 100.0 or en_chk <= 0.0):
+                    cause = "dehydration"
+                elif h_chk >= 100.0 or en_chk <= 0.0:
+                    cause = "starvation"
+                else:
+                    cause = "other"
+            elif prio == 85:
+                cause = "senescence"
+            else:
+                cause = "other"
+            yearly_deaths_by_cause[cause] += 1
+
             if tick > eval_start_tick:
                 meta = agent_meta.get(deid, {})
                 birth_t = meta.get("birth_tick", 0)
@@ -337,6 +385,7 @@ def run_calibration_simulation(
                 deaths_post_burnin.append({
                     "agent_id": deid,
                     "tick": tick,
+                    "cause": cause,
                     "age_at_death_ticks": age_at_death,
                     "age_at_death_years": age_at_death / 365.0,
                 })
@@ -349,7 +398,7 @@ def run_calibration_simulation(
             annual_living_sets[year] = set(living_agents)
             annual_cell_occupancies[year] = set(cell_density.keys())
 
-            # Track co-located pairs for Member Jaccard
+            # Track co-located pairs as spatial mixing diagnostic
             colocated_pairs: Set[Tuple[int, int]] = set()
             for pos, e_list in cell_agent_lists.items():
                 if len(e_list) >= 2:
@@ -375,6 +424,7 @@ def run_calibration_simulation(
                         sixty_plus += 1
 
             gate_pass_pct = (yearly_gate_pass_ticks / yearly_fert_fem_ticks * 100.0) if yearly_fert_fem_ticks else 0.0
+            eb_gate_pass_pct = (yearly_eb_gate_pass_ticks / yearly_fert_fem_ticks * 100.0) if yearly_fert_fem_ticks else 0.0
             mean_e_yr = (yearly_energy_sum / yearly_agent_ticks) if yearly_agent_ticks else 0.0
             mean_h_yr = (yearly_hunger_sum / yearly_agent_ticks) if yearly_agent_ticks else 0.0
             mean_plant_yr = (yearly_plant_bm_sum / yearly_plant_ticks) if yearly_plant_ticks else 0.0
@@ -383,6 +433,7 @@ def run_calibration_simulation(
                 "population": len(living_agents),
                 "births": yearly_births,
                 "deaths": yearly_deaths,
+                "deaths_by_cause": dict(yearly_deaths_by_cause),
                 "cumulative_births": cumulative_births,
                 "under_15": under_15,
                 "sixty_plus": sixty_plus,
@@ -390,6 +441,7 @@ def run_calibration_simulation(
                 "max_age_ticks": max_age,
                 "max_age_years": max_age / 365.0,
                 "gate_pass_pct": round(gate_pass_pct, 2),
+                "eb_gate_pass_pct": round(eb_gate_pass_pct, 2),
                 "gate_pass_ticks": yearly_gate_pass_ticks,
                 "fert_fem_ticks": yearly_fert_fem_ticks,
                 "mean_energy": round(mean_e_yr, 2),
@@ -403,18 +455,23 @@ def run_calibration_simulation(
                 pop = len(living_agents)
                 u15_pct = (under_15 / pop * 100) if pop else 0
                 s60_pct = (sixty_plus / pop * 100) if pop else 0
+                st = yearly_deaths_by_cause["starvation"]
+                de = yearly_deaths_by_cause["dehydration"]
+                se = yearly_deaths_by_cause["senescence"]
                 print(
-                    f"Year {year:3d}: Births={yearly_births:2d}, Deaths={yearly_deaths:2d}, EndPop={pop:3d}, "
-                    f"CumBirths={cumulative_births:3d}, GatePass={gate_pass_pct:5.1f}%, MeanE={mean_e_yr:5.1f}, "
-                    f"MeanH={mean_h_yr:4.1f}, PlantBM={mean_plant_yr:4.1f}, <15={u15_pct:4.1f}%, 60+={s60_pct:4.1f}%, "
-                    f"Peak/Cell={peak_agents_per_cell:2d}, OOB={total_out_of_bounds_agent_ticks}, Rate={rate:5.1f} t/s",
+                    f"Year {year:3d}: Births={yearly_births:2d}, Deaths={yearly_deaths:2d} (St:{st:2d}, De:{de:1d}, Se:{se:2d}), "
+                    f"EndPop={pop:3d}, CumBirths={cumulative_births:3d}, GatePass={gate_pass_pct:5.1f}% (EB:{eb_gate_pass_pct:5.1f}%), "
+                    f"MeanE={mean_e_yr:5.1f}, MeanH={mean_h_yr:4.1f}, PlantBM={mean_plant_yr:4.1f}, <15={u15_pct:4.1f}%, "
+                    f"60+={s60_pct:4.1f}%, Peak/Cell={peak_agents_per_cell:2d}, OOB={total_out_of_bounds_agent_ticks}, Rate={rate:5.1f} t/s",
                     flush=True,
                 )
 
             yearly_births = 0
             yearly_deaths = 0
+            yearly_deaths_by_cause = {"starvation": 0, "dehydration": 0, "senescence": 0, "other": 0}
             yearly_fert_fem_ticks = 0
             yearly_gate_pass_ticks = 0
+            yearly_eb_gate_pass_ticks = 0
             yearly_energy_sum = 0.0
             yearly_hunger_sum = 0.0
             yearly_agent_ticks = 0
@@ -470,6 +527,7 @@ def run_calibration_simulation(
     # Final 5-year Jaccards
     cell_jaccards: List[float] = []
     member_jaccards: List[float] = []
+    pair_jaccards: List[float] = []
     jaccard_start = max(2, total_years - 4)
     for y in range(jaccard_start, total_years + 1):
         # Cell-occupancy Jaccard
@@ -478,14 +536,21 @@ def run_calibration_simulation(
         c_union = len(c_prev | c_curr)
         cell_jaccards.append((len(c_prev & c_curr) / c_union) if c_union > 0 else 1.0)
 
-        # Member co-location pair Jaccard
+        # Member ID Jaccard (consecutive-year overlap of living entity IDs)
+        m_prev = annual_living_sets.get(y - 1, set())
+        m_curr = annual_living_sets.get(y, set())
+        m_union = len(m_prev | m_curr)
+        member_jaccards.append((len(m_prev & m_curr) / m_union) if m_union > 0 else 1.0)
+
+        # Co-located pair Jaccard (diagnostic only)
         p_prev = annual_colocated_pairs.get(y - 1, set())
         p_curr = annual_colocated_pairs.get(y, set())
         p_union = len(p_prev | p_curr)
-        member_jaccards.append((len(p_prev & p_curr) / p_union) if p_union > 0 else 1.0)
+        pair_jaccards.append((len(p_prev & p_curr) / p_union) if p_union > 0 else 1.0)
 
     mean_cell_jaccard = sum(cell_jaccards) / len(cell_jaccards) if cell_jaccards else 0.0
     mean_member_jaccard = sum(member_jaccards) / len(member_jaccards) if member_jaccards else 0.0
+    mean_pair_jaccard = sum(pair_jaccards) / len(pair_jaccards) if pair_jaccards else 0.0
 
     # Structured Penalties and Score Calculation
     def calc_penalty(val: float, low: float, high: float) -> float:
@@ -520,14 +585,17 @@ def run_calibration_simulation(
         "candidate_id": candidate_id,
         "seed": seed,
         "parameters": {
+            "fecundability_ppm": fecundability_ppm,
             "min_ibi_ticks": min_ibi_ticks,
             "min_ibi_years": round(min_ibi_ticks / 365.0, 2),
             "drive_increment": round(drive_increment, 6),
             "reproduction_cooldown": cooldown,
             "food_gate_energy": food_gate_energy,
             "food_gate_biomass": food_gate_biomass,
+            "food_gate_hunger_max": food_gate_hunger_max,
             "maturity_age_ticks": maturity_age_ticks,
             "fertility_window_end_ticks": fertility_window_end_ticks,
+            "plant_replenishment_per_tick": 1.2,
         },
         "demographics": {
             "mean_age_at_death_years": round(mean_age_at_death_years, 2),
@@ -583,6 +651,7 @@ def run_calibration_simulation(
         },
         "diagnostics": {
             "observed_mean_ibi_years": round(observed_mean_ibi_years, 2),
+            "colocated_pair_jaccard_diagnostic": round(mean_pair_jaccard, 4),
             "unmated_ready_females_total": unmated_ready_females_count,
             "total_births_post_burnin": total_births_post,
             "total_deaths_post_burnin": len(deaths_post_burnin),
@@ -648,7 +717,8 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("seed", nargs="?", type=int, default=101)
     ap.add_argument("candidate_id", nargs="?", default="C-01")
-    ap.add_argument("min_ibi_ticks", nargs="?", type=int, default=1200)
+    ap.add_argument("min_ibi_ticks", nargs="?", type=int, default=1000)
+    ap.add_argument("--fecundability", type=int, default=520)
     ap.add_argument("--years", type=int, default=100)
     ap.add_argument("--log-every", type=int, default=10)
     ap.add_argument("--nominal", action="store_true")
@@ -657,6 +727,7 @@ if __name__ == "__main__":
         seed=args.seed,
         candidate_id=args.candidate_id,
         min_ibi_ticks=args.min_ibi_ticks,
+        fecundability_ppm=args.fecundability,
         log_interval_years=args.log_every,
         total_years=args.years,
         nominal_mode=args.nominal,

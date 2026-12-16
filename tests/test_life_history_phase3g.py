@@ -155,52 +155,52 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
             )
 
     def test_04_loud_failure_boundary(self) -> None:
-        """Verify AR_05 succeeds at N=28 and fails with QuotaExceededError at N=32; AR_02 unconstrained fails at N=16."""
+        """Verify AR_05 succeeds at N=32 and fails with QuotaExceededError at N=34; AR_02 unconstrained fails at N=16."""
         interp = GRLInterpreter()
 
-        # 1. AR_05 at N = 28 (Passes: ops <= 256)
-        w28 = WorldState(seed=42)
-        load_ecosystem_resources(w28.resources)
-        load_agents(w28, version="v4")
-        rule_ar05 = self._set_ar05_fecundability(w28, 1000000)
+        # 1. AR_05 at N = 32 (Passes: 252 ops <= 256 after AR_05B split)
+        w32_pass = WorldState(seed=42)
+        load_ecosystem_resources(w32_pass.resources)
+        load_agents(w32_pass, version="v4")
+        rule_ar05 = self._set_ar05_fecundability(w32_pass, 1000000)
 
         # Candidate 0: eligible male with repro_ready_male = 1
-        create_v4_test_agent(w28, cell_x=0, cell_y=0, sex=1, repro_ready=0)
-        w28.entities.get_entity(1).set_property("repro_ready_male", 1)
+        create_v4_test_agent(w32_pass, cell_x=0, cell_y=0, sex=1, repro_ready=0)
+        w32_pass.entities.get_entity(1).set_property("repro_ready_male", 1)
 
-        # Candidates 1 to 26: non-ready candidates
-        for _ in range(26):
-            create_v4_test_agent(w28, cell_x=0, cell_y=0, sex=1, repro_ready=0)
-
-        # Candidate 27 (index 27, N=28 total): ready female
-        create_v4_test_agent(w28, cell_x=0, cell_y=0, sex=0, age_ticks=6000, energy=160.0, biomass=50.0, repro_ready=1)
-
-        ops28 = []
-        orig = interp._commit_transactions
-        def hook28(ctx, *a, **kw):
-            ops28.append(ctx.operations_count)
-            return orig(ctx, *a, **kw)
-        interp._commit_transactions = hook28
-        success28, msg28 = interp.execute_rule(rule_ar05, w28, cell=(0, 0))
-        self.assertTrue(success28, f"AR_05 failed at N=28: {msg28}")
-        self.assertLessEqual(ops28[0], 256)
-
-        # 2. AR_05 at N = 32 (Fails loudly: QuotaExceededError > 256 ops)
-        w32 = WorldState(seed=42)
-        load_ecosystem_resources(w32.resources)
-        load_agents(w32, version="v4")
-        rule_ar05_32 = self._set_ar05_fecundability(w32, 1000000)
-
-        create_v4_test_agent(w32, cell_x=0, cell_y=0, sex=1, repro_ready=0)
-        w32.entities.get_entity(1).set_property("repro_ready_male", 1)
+        # Candidates 1 to 30: non-ready candidates
         for _ in range(30):
-            create_v4_test_agent(w32, cell_x=0, cell_y=0, sex=1, repro_ready=0)
-        create_v4_test_agent(w32, cell_x=0, cell_y=0, sex=0, age_ticks=6000, energy=160.0, biomass=50.0, repro_ready=1)
+            create_v4_test_agent(w32_pass, cell_x=0, cell_y=0, sex=1, repro_ready=0)
+
+        # Candidate 31 (index 31, N=32 total): ready female
+        create_v4_test_agent(w32_pass, cell_x=0, cell_y=0, sex=0, age_ticks=6000, energy=160.0, biomass=50.0, repro_ready=1)
+
+        ops32 = []
+        orig = interp._commit_transactions
+        def hook32(ctx, *a, **kw):
+            ops32.append(ctx.operations_count)
+            return orig(ctx, *a, **kw)
+        interp._commit_transactions = hook32
+        success32_pass, msg32_pass = interp.execute_rule(rule_ar05, w32_pass, cell=(0, 0))
+        self.assertTrue(success32_pass, f"AR_05 failed at N=32: {msg32_pass}")
+        self.assertLessEqual(ops32[0], 256)
+
+        # 2. AR_05 at N = 34 (Fails loudly: QuotaExceededError > 256 ops)
+        w34 = WorldState(seed=42)
+        load_ecosystem_resources(w34.resources)
+        load_agents(w34, version="v4")
+        rule_ar05_34 = self._set_ar05_fecundability(w34, 1000000)
+
+        create_v4_test_agent(w34, cell_x=0, cell_y=0, sex=1, repro_ready=0)
+        w34.entities.get_entity(1).set_property("repro_ready_male", 1)
+        for _ in range(32):
+            create_v4_test_agent(w34, cell_x=0, cell_y=0, sex=1, repro_ready=0)
+        create_v4_test_agent(w34, cell_x=0, cell_y=0, sex=0, age_ticks=6000, energy=160.0, biomass=50.0, repro_ready=1)
 
         interp._commit_transactions = orig
-        success32, msg32 = interp.execute_rule(rule_ar05_32, w32, cell=(0, 0))
-        self.assertFalse(success32)
-        self.assertIn("exceeded max_operations_per_rule", msg32)
+        success34, msg34 = interp.execute_rule(rule_ar05_34, w34, cell=(0, 0))
+        self.assertFalse(success34)
+        self.assertIn("exceeded max_operations_per_rule", msg34)
 
         # 3. Unconstrained AR_02 (limit 64) at N = 16 (Fails loudly: 320 ops > 256)
         w16 = WorldState(seed=42)
@@ -337,6 +337,7 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
             "AR_03_DRINK",
             "AR_04_EAT",
             "AR_05_REPRODUCE",
+            "AR_05B_NEWBORN_MUTATION",
             "AR_06_REST",
             "AR_07_FORAGE_MOVE",
             "AR_08_CROWDING_AVOIDANCE",
@@ -677,8 +678,8 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
         computed_state_hash = w.compute_state_hash()
         computed_journal_hash = w.event_journal.last_hash
 
-        expected_state_hash = "9a4e5956a793950197c39fd5648e44d87deca12b2012072e7f06da133f2d6250"
-        expected_journal_hash = "ce30a7d476f2db193ae52febd97db2a4bb092fcf0b9ba40fa63c0361e0975f8a"
+        expected_state_hash = "8e59f0e9efadea2e0fcefade4b3076384c7e22bba62f9c9e6c3d7412896ce565"
+        expected_journal_hash = "7e339121b907ef9374ea197c2a3ce8a7fe45c61b71ae2a176bd2a4b2fb5fc4cc"
 
         self.assertEqual(computed_state_hash, expected_state_hash, "v4 500-tick state hash drifted")
         self.assertEqual(computed_journal_hash, expected_journal_hash, "v4 500-tick journal hash drifted")
@@ -931,6 +932,94 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
             n_m = sum(1 for s in sexes if s == 1)
             self.assertEqual(n_f, n_m, f"Sex imbalance in cell {pos}: {n_f}F vs {n_m}M")
             self.assertGreaterEqual(n_f, 1, f"Cell {pos} has zero females")
+
+    def test_21_mutation_bounds_min_max_all_loci_zero_failures(self) -> None:
+        """Verify draw-compute-reject mutation semantics across min & max bounds for all 5 loci and <=256 worst-case ops."""
+        # 1. Verify worst-case AR_05_REPRODUCE and AR_05B_NEWBORN_MUTATION ops with 12-candidate scan & 5/5 mutations <= 256
+        w_ops = WorldState(seed=1)
+        w_ops.audit_level = "TRACE"
+        load_ecosystem_resources(w_ops.resources)
+        load_agents(w_ops, mutation_rate_per_thousand=1000, version="v4")
+        self._set_ar05_fecundability(w_ops, 1000000)
+
+        for _ in range(10):
+            create_v4_test_agent(w_ops, cell_x=0, cell_y=0, sex=1, energy=180.0, biomass=60.0, hunger=0.0, age_ticks=7000)
+        create_v4_test_agent(w_ops, cell_x=0, cell_y=0, sex=0, energy=180.0, biomass=60.0, hunger=0.0, age_ticks=7000, repro_ready=1)
+        mate_eid = create_v4_test_agent(w_ops, cell_x=0, cell_y=0, sex=1, energy=180.0, biomass=60.0, hunger=0.0, age_ticks=7000)
+        w_ops.entities.get_entity(mate_eid).set_property("repro_ready_male", 1)
+
+        interp = w_ops.rule_registry.interpreter
+        ok05, msg05 = interp.execute_rule(w_ops.rule_registry.get_rule("AR_05_REPRODUCE"), w_ops, cell=(0, 0))
+        self.assertTrue(ok05, f"Worst-case AR_05_REPRODUCE failed: {msg05}")
+        ok05b, msg05b = interp.execute_rule(w_ops.rule_registry.get_rule("AR_05B_NEWBORN_MUTATION"), w_ops, cell=(0, 0))
+        self.assertTrue(ok05b, f"Worst-case AR_05B_NEWBORN_MUTATION failed: {msg05b}")
+        failures_ops = [e for e in w_ops.event_journal.records if e.event_type == "rule_execution_failed"]
+        self.assertEqual(failures_ops, [])
+
+        # 2. Boundary tests at MIN and MAX for all 5 loci over many births (mutation_rate = 1000/1000)
+        loci_specs = [
+            ("gene_metabolic_rate", 50, 200),
+            ("gene_foraging_range", 1, 3),
+            ("gene_fertility", 50, 200),
+            ("gene_longevity", 500, 2500),
+            ("gene_boldness", 0, 100),
+        ]
+
+        for locus, lo, hi in loci_specs:
+            for bound_label, bound_val in (("min", lo), ("max", hi)):
+                w = WorldState(seed=42)
+                load_ecosystem_resources(w.resources)
+                load_agents(w, mutation_rate_per_thousand=1000, version="v4")
+                self._set_ar05_fecundability(w, 1000000)
+                r_repro = w.rule_registry.get_rule("AR_05_REPRODUCE")
+                r_mut = w.rule_registry.get_rule("AR_05B_NEWBORN_MUTATION")
+                it = w.rule_registry.interpreter
+
+                fid = create_v4_test_agent(w, cell_x=0, cell_y=0, sex=0, age_ticks=7000, energy=180.0, biomass=60.0, hunger=0.0, repro_ready=1)
+                mid = create_v4_test_agent(w, cell_x=0, cell_y=0, sex=1, age_ticks=7000, energy=180.0, biomass=60.0, hunger=0.0)
+                f_ent = w.entities.get_entity(fid)
+                m_ent = w.entities.get_entity(mid)
+                m_ent.set_property("repro_ready_male", 1)
+                f_ent.set_property(locus, bound_val)
+                m_ent.set_property(locus, bound_val)
+
+                births = 0
+                in_bounds_moves = 0
+                stays_at_bound = 0
+                for _ in range(120):
+                    w.clock.advance_tick()
+                    f_ent.set_property("repro_ready", 1)
+                    f_ent.set_property("reproduction_cooldown", 0)
+                    f_ent.set_property("energy", FixedPoint.from_decimal_string("180.000000"))
+                    f_ent.set_property("biomass", FixedPoint.from_decimal_string("60.000000"))
+                    f_ent.set_property("hunger", FixedPoint.from_decimal_string("0.000000"))
+                    m_ent.set_property("energy", FixedPoint.from_decimal_string("180.000000"))
+                    m_ent.set_property("biomass", FixedPoint.from_decimal_string("60.000000"))
+
+                    ok_r, msg_r = it.execute_rule(r_repro, w, cell=(0, 0))
+                    self.assertTrue(ok_r, f"{locus} {bound_label} AR_05 failed: {msg_r}")
+                    ok_m, msg_m = it.execute_rule(r_mut, w, cell=(0, 0))
+                    self.assertTrue(ok_m, f"{locus} {bound_label} AR_05B failed: {msg_m}")
+
+                    child_ids = [eid for eid in w.entities._entities.keys() if eid not in (fid, mid)]
+                    self.assertEqual(len(child_ids), 1)
+                    child = w.entities.get_entity(child_ids[0])
+                    val = int(child.get_property(locus))
+                    self.assertGreaterEqual(val, lo, f"{locus} {bound_label} underflow: {val} < {lo}")
+                    self.assertLessEqual(val, hi, f"{locus} {bound_label} overflow: {val} > {hi}")
+                    if val == bound_val:
+                        stays_at_bound += 1
+                    else:
+                        in_bounds_moves += 1
+                    births += 1
+                    w.entities.destroy_entity(child.id)
+                    w.spatial_index.remove_entity(child.id)
+
+                fails = [e for e in w.event_journal.records if e.event_type == "rule_execution_failed"]
+                self.assertEqual(fails, [], f"Found rule_execution_failed for {locus} at {bound_label}: {fails}")
+                self.assertEqual(births, 120)
+                self.assertGreater(stays_at_bound, 0, f"{locus} {bound_label} never observed out-of-range rejection/zero-step")
+                self.assertGreater(in_bounds_moves, 0, f"{locus} {bound_label} never mutated inward")
 
     @staticmethod
     def _run_cell_census(world: WorldState, cap: int = 12) -> tuple[int, dict[tuple[int, int], int]]:

@@ -20,9 +20,11 @@ from genesis.grl.ast import (
     ForEachNode,
     GetPropertyNode,
     GetResourceNode,
+    GetVarNode,
     GRLNode,
     HasRelationshipNode,
     IfNode,
+    LetNode,
     LiteralNode,
     ProduceResourceNode,
     RandomFixedNode,
@@ -69,6 +71,8 @@ class GRLSerializer:
             return str(node.value)
         elif isinstance(node, GetPropertyNode):
             return f"{node.entity_var}.{node.property_name}"
+        elif isinstance(node, GetVarNode):
+            return node.var_name
         elif isinstance(node, GetResourceNode):
             return f'world.resource("{node.pool_name}")'
         elif isinstance(node, HasRelationshipNode):
@@ -96,6 +100,8 @@ class GRLSerializer:
         ind = "  " * indent
         if isinstance(node, SetPropertyNode):
             return f"{ind}{node.entity_var}.{node.property_name} = {self.format_expression(node.value_expr)}"
+        elif isinstance(node, LetNode):
+            return f"{ind}LET {node.var_name} = {self.format_expression(node.value_expr)}"
         elif isinstance(node, AdjustPropertyNode):
             return f"{ind}{node.entity_var}.{node.property_name} += {self.format_expression(node.delta_expr)}"
         elif isinstance(node, ConsumeResourceNode):

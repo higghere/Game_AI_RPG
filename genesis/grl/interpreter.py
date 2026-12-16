@@ -31,9 +31,11 @@ from genesis.grl.ast import (
     ForEachNode,
     GetPropertyNode,
     GetResourceNode,
+    GetVarNode,
     GRLNode,
     HasRelationshipNode,
     IfNode,
+    LetNode,
     LiteralNode,
     ProduceResourceNode,
     RandomFixedNode,
@@ -332,6 +334,11 @@ class GRLInterpreter:
                 return ctx.staged_properties[staged_key]
             return ent.get_property(node.property_name)
 
+        elif isinstance(node, GetVarNode):
+            if node.var_name not in ctx.variables:
+                raise GRLExecutionError(f"Undefined local variable '{node.var_name}'")
+            return ctx.variables[node.var_name]
+
         elif isinstance(node, GetResourceNode):
             pool = world.resources.get_pool(node.pool_name)
             if not pool:
@@ -441,7 +448,10 @@ class GRLInterpreter:
         """Evaluate an effect/action node, staging mutations in ctx."""
         ctx.consume_op()
 
-        if isinstance(node, SetPropertyNode):
+        if isinstance(node, LetNode):
+            ctx.variables[node.var_name] = self.eval_expression(node.value_expr, ctx, world)
+
+        elif isinstance(node, SetPropertyNode):
             ent = ctx.variables.get(node.entity_var)
             if not isinstance(ent, Entity):
                 raise GRLExecutionError(f"Cannot set property on non-entity '{node.entity_var}'")

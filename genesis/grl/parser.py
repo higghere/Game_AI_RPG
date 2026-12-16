@@ -21,9 +21,11 @@ from genesis.grl.ast import (
     ForEachNode,
     GetPropertyNode,
     GetResourceNode,
+    GetVarNode,
     GRLNode,
     HasRelationshipNode,
     IfNode,
+    LetNode,
     LiteralNode,
     ProduceResourceNode,
     RandomFixedNode,
@@ -57,6 +59,7 @@ TARGET_SELECTOR_ALLOWED_KEYS = {
 EXPRESSION_ALLOWED_KEYS: Dict[str, set] = {
     "LITERAL": {"op", "type", "value"},
     "GET_PROPERTY": {"op", "entity", "property"},
+    "GET_VAR": {"op", "var"},
     "GET_RESOURCE": {"op", "pool"},
     "HAS_RELATIONSHIP": {"op", "source", "target", "rel_type"},
     "RANDOM_INT": {"op", "min", "max"},
@@ -73,6 +76,7 @@ for uop in UNARY_OPS:
 
 EFFECT_ALLOWED_KEYS: Dict[str, set] = {
     "SET_PROPERTY": {"op", "entity", "property", "value"},
+    "LET": {"op", "var", "value"},
     "ADJUST_PROPERTY": {"op", "entity", "property", "delta"},
     "CONSUME_RESOURCE": {"op", "pool", "amount"},
     "PRODUCE_RESOURCE": {"op", "pool", "amount"},
@@ -204,6 +208,12 @@ class GRLParser:
                 property_name=node["property"],
             )
 
+        elif op == "GET_VAR":
+            var_name = node.get("var")
+            if not var_name or not isinstance(var_name, str):
+                raise GRLValidationError("GET_VAR requires a non-empty string 'var'")
+            return GetVarNode(var_name=var_name)
+
         elif op == "GET_RESOURCE":
             return GetResourceNode(pool_name=node["pool"])
 
@@ -277,6 +287,17 @@ class GRLParser:
             return SetPropertyNode(
                 entity_var=node.get("entity", "target"),
                 property_name=node["property"],
+                value_expr=self.parse_expression(node["value"]),
+            )
+
+        elif op == "LET":
+            var_name = node.get("var")
+            if not var_name or not isinstance(var_name, str):
+                raise GRLValidationError("LET requires a non-empty string 'var'")
+            if "value" not in node:
+                raise GRLValidationError("LET requires 'value'")
+            return LetNode(
+                var_name=var_name,
                 value_expr=self.parse_expression(node["value"]),
             )
 

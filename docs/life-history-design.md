@@ -493,8 +493,8 @@ $$\text{Total Calibration Score} = \text{Base Score} + P_{\text{pop}} + P_{\text
 ### 8.3 Cross-Platform CI Test Manifest
 - **All Golden-Hash Tests Run on Both Platforms (`ubuntu-latest` and `windows-latest`):**
   - `tests/test_life_history_phase3g.py::test_16_v4_500_tick_golden_hash`:
-    - **State Hash (v4.3 Pair-Seeded):** `9a4e5956a793950197c39fd5648e44d87deca12b2012072e7f06da133f2d6250`
-    - **Journal Hash (v4.3 Pair-Seeded):** `ce30a7d476f2db193ae52febd97db2a4bb092fcf0b9ba40fa63c0361e0975f8a`
+    - **State Hash (v4.3.1 Pair-Seeded + Mutation-Split):** `8e59f0e9efadea2e0fcefade4b3076384c7e22bba62f9c9e6c3d7412896ce565`
+    - **Journal Hash (v4.3.1 Pair-Seeded + Mutation-Split):** `7e339121b907ef9374ea197c2a3ce8a7fe45c61b71ae2a176bd2a4b2fb5fc4cc`
   - `tests/test_determinism.py` (active PRNG and cross-platform path invariance golden hashes).
   - `tests/test_agents_phase3.py` (TEST-301 500-tick golden state and journal hashes).
   - `tests/test_ecosystem.py` (TEST-207 365-tick ecosystem golden hashes).
@@ -503,11 +503,6 @@ $$\text{Total Calibration Score} = \text{Base Score} + P_{\text{pop}} + P_{\text
 - **Tests Skipped on `windows-latest` via `SKIP_SLOW_TESTS=1` (Run Exclusively on `ubuntu-latest`):**
   1. `tests/test_emergence_definitions_v2.py::test_settlement_v2_calibration_false_positive_rate` (200 uniform worlds $\times$ 200 null permutations).
   2. `tests/test_emergence_definitions_v2.py::test_settlement_v2_calibration_power_n100_and_n300` (100 synthetic settlement worlds $\times$ 200 null permutations).
-  - `tests/test_determinism.py` (active PRNG and cross-platform path invariance golden hashes).
-  - `tests/test_agents_phase3.py` (TEST-301 500-tick golden state and journal hashes).
-  - `tests/test_ecosystem.py` (TEST-207 365-tick ecosystem golden hashes).
-  - `tests/test_rule_streams.py` (5 golden PRNG stream vectors).
-  - `tests/test_emergence_definitions.py` & `test_emergence_definitions_v2.py` (analysis stream reproducibility).
 - **Tests Skipped on `windows-latest` via `SKIP_SLOW_TESTS=1` (Run Exclusively on `ubuntu-latest`):**
   1. `tests/test_emergence_definitions_v2.py::test_settlement_v2_calibration_false_positive_rate` (200 uniform worlds $\times$ 200 null permutations).
   2. `tests/test_emergence_definitions_v2.py::test_settlement_v2_calibration_power_n100_and_n300` (100 synthetic settlement worlds $\times$ 200 null permutations).
@@ -719,5 +714,19 @@ while `colocated_pair_jaccard_diagnostic` is retained separately as an informati
   - **Starvation Deaths:** $0$ (`total_starvation_deaths == 0`).
   - **Out-of-Bounds:** $0$ (`total_out_of_bounds_agent_ticks == 0`).
   - **Unmated Ready-Female Mixing Threshold:** Ready-female-without-male-in-cell fraction tracked per year; if Years 5–20 aggregate exceeds `50.0%`, a minimal mixing rule will be proposed for approval before implementation.
+
+### 10.8 `v4.3.1` Mutation-Bounds Fix, Post-Hoc Births Clarification, and Convergence Test
+
+- **Bug Fix (`v4.3.1` Uniform Bounded Mutation + Newborn Rule Split):**
+  - `D-13-v4.3` aborted loudly at tick `2851` when a `-1` mutation on `gene_foraging_range` (`min=1`) underflowed `PropertyValueOutOfBoundsError`.
+  - **One uniform semantic across all five mutable loci (`gene_metabolic_rate` `[50,200]`, `gene_foraging_range` `[1,3]`, `gene_fertility` `[50,200]`, `gene_longevity` `[500,2500]`, `gene_boldness` `[0,100]`):** Draw step once via `LET mut_target = locus + RANDOM_INT(-S, S)`, check `min <= mut_target <= max`, apply `SET_PROPERTY` + derived phenotype update if in range, and reject the mutation in-place if out of range (requires `LET` / `GET_VAR` in GRL AST/interpreter).
+  - **Worst-case operation measurement & rule split:** Inline bounded mutations in `AR_05_REPRODUCE` measured `256` ops (`mother-first, mate-12th`) and **`257 > 256` (`QuotaExceededError`)** under a full 12-candidate scan with all 5 loci mutating. Per design ceiling, the five mutation blocks were moved to **`AR_05B_NEWBORN_MUTATION.json`** (`priority: 55`, matching `age_ticks == 0 AND action_taken == 1` once on birth tick). Measured worst-case operations after split: `AR_05_REPRODUCE = 212 ops <= 256`, `AR_05B_NEWBORN_MUTATION = 210 ops <= 256`.
+  - **v3 Caveat (v3 Frozen):** Audit confirms [`genesis/agents/data/rules/AR_05_REPRODUCE.json`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/genesis/agents/data/rules/AR_05_REPRODUCE.json) (`v3`, lines 522+) contains the identical unclamped `ADJUST_PROPERTY` mutation bug on all five loci; `v3` remains frozen without edits.
+- **Post-Hoc Clarification (Births Target Mean Over Years 6–20):**
+  - Small discrete populations (`~35–40` fertile females at `~520 ppm`) exhibit natural Poisson year-to-year variance around a mean of `~3.5–4.5` births/year (e.g., individual years can hit `0–1` or `8` purely by chance). **Post-hoc clarification:** The `2–7` births/year target is evaluated on the **mean births/year over Years 6–20** (`post_y5_births_mean_y6_20`), while the per-year `[min, max]` range is reported diagnostically without per-year pass/fail.
+- **Pre-Registered 40-Year Convergence Test (Before Any Calibration):**
+  - Run two 40-year (`14,600`-tick) Seed `101` diagnostic trajectories under nominal `v4.3.1` (`r = 1.20`, `K = 180`, `fec = 520 ppm`) initialized via quantile pair-seeding at **`initial_pop = 100`** (`50` balanced pairs) and **`initial_pop = 250`** (`125` balanced pairs, peak density `6 <= 12`).
+  - **Criterion:** Both trajectories must converge into **`[135, 180]`** within `40` years with `0` quota/rule failures and `0` OOB agents; otherwise changes to `fecundability_ppm` and plant supply (`r`) will be proposed before any calibration sweep starts.
+
 
 

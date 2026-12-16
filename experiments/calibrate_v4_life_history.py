@@ -39,8 +39,9 @@ def run_calibration_simulation(
     log_interval_years: int = 10,
     total_years: int = 100,
     nominal_mode: bool = False,
+    initial_pop: int = 150,
 ) -> Dict[str, Any]:
-    """Execute a simulation under the human-scale life history architecture (v4/v4.3)."""
+    """Execute a simulation under the human-scale life history architecture (v4/v4.3.1)."""
     drive_increment = 80.0 / float(min_ibi_ticks)
     cooldown = min_ibi_ticks
 
@@ -48,12 +49,17 @@ def run_calibration_simulation(
     mode_label = "DIAGNOSTIC" if nominal_mode or total_years != 100 else "CALIBRATION"
     print(f"GENESIS PHASE 3g {mode_label} RUN: {candidate_id} | Seed {seed}", flush=True)
     if nominal_mode:
-        print("Parameters: Nominal v4.3 rules on disk (fec=520 ppm, inc=0.080000, cd=730, E_cap=200.0, birth_cost=55.0/parent)", flush=True)
+        print(f"Parameters: Nominal v4.3.1 rules on disk (InitPop={initial_pop}, fec=520 ppm, inc=0.080000, cd=730, E_cap=200.0, birth_cost=55.0/parent)", flush=True)
     else:
-        print(f"Parameters: Fecundability={fecundability_ppm} ppm | IBI={min_ibi_ticks} ticks ({min_ibi_ticks/365.0:.2f}y) | Increment={drive_increment:.6f} | Cooldown={cooldown}", flush=True)
+        print(f"Parameters: InitPop={initial_pop} | Fecundability={fecundability_ppm} ppm | IBI={min_ibi_ticks} ticks ({min_ibi_ticks/365.0:.2f}y) | Increment={drive_increment:.6f} | Cooldown={cooldown}", flush=True)
     print(f"Food Gate: Energy>={food_gate_energy:.1f}, Biomass>={food_gate_biomass:.1f}, Hunger<={food_gate_hunger_max:.1f} | Maturity={maturity_age_ticks} | FertEnd={fertility_window_end_ticks}", flush=True)
     print(f"Grid: {grid_w}x{grid_h} (50 cells, 50 plants, repl=1.20/tick, K=180) | Duration: {total_years}y ({total_years * 365:,} ticks)", flush=True)
     print("=" * 80, flush=True)
+
+    out_dir = Path("experiments")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    prefix = "diagnostic" if nominal_mode or total_years != 100 else "calibration"
+    out_file = out_dir / f"{prefix}_{candidate_id}_seed_{seed}.json"
 
     world = WorldState(seed=seed)
     load_ecosystem_schemas(world.schema_registry)
@@ -96,16 +102,45 @@ def run_calibration_simulation(
     repl_val = FixedPoint.from_decimal_string("1.200000")
     autos = [world.entities.get_entity(eid) for eid in auto_eids]
 
-    # 4. Founders: 150 deterministic founders from stationary quantile schedule
+    # 4. Founders: co-located male-female pairs from stationary quantile schedule
+    if initial_pop % 2 != 0:
+        raise ValueError(f"initial_pop must be even for co-located pair seeding, got {initial_pop}")
     params_file = Path("genesis/agents/data/agents_params_v4.json")
     with open(params_file, "r", encoding="utf-8") as f:
         params_data = json.load(f)
-    founders = params_data["founder_schedule"]["founders"]
+    base_founders = params_data["founder_schedule"]["founders"]
+    base_pairs = len(base_founders) // 2
+    target_pairs = initial_pop // 2
+    if target_pairs == base_pairs:
+        selected_founders = base_founders
+    else:
+        selected_founders = []
+        for k in range(target_pairs):
+            p_idx = (k * base_pairs) // target_pairs
+            selected_founders.append(base_founders[2 * p_idx])
+            selected_founders.append(base_founders[2 * p_idx + 1])
+
+    def _age_band_and_ppm(age_t: int) -> Tuple[str, int]:
+        if age_t < 5475:
+            return "[0,15)", 5
+        if age_t < 16425:
+            return "[15,45)", 50
+        if age_t < 25550:
+            return "[45,70)", 250
+        if age_t < 36500:
+            return "[70,100)", 1000
+        return "[100+)", 1000000
 
     agent_meta: Dict[int, Dict[str, Any]] = {}
     living_agents: Set[int] = set()
+    y1_band_counts: Dict[str, int] = {"[0,15)": 0, "[15,45)": 0, "[45,70)": 0, "[70,100)": 0, "[100+)": 0}
+    y1_band_expected: Dict[str, float] = {"[0,15)": 0.0, "[15,45)": 0.0, "[45,70)": 0.0, "[70,100)": 0.0, "[100+)": 0.0}
+    y1_band_observed: Dict[str, int] = {"[0,15)": 0, "[15,45)": 0, "[45,70)": 0, "[70,100)": 0, "[100+)": 0}
+    founder_tick0_ppm_by_band: Dict[str, Set[int]] = {"[0,15)": set(), "[15,45)": set(), "[45,70)": set(), "[70,100)": set(), "[100+)": set()}
+    milestone_examples: List[Dict[str, Any]] = []
+    founder_prev_ppm: Dict[int, int] = {}
 
-    for i, founder in enumerate(founders):
+    for i, founder in enumerate(selected_founders):
         pair_idx = i // 2
         cx = pair_idx % grid_w
         cy = (pair_idx // grid_w) % grid_h
@@ -116,7 +151,14 @@ def run_calibration_simulation(
         init_h = float(founder.get("initial_hunger", (slot * 10 + (i % 7)) % 30))
         init_t = float(founder.get("initial_thirst", (slot * 10 + 15 + (i % 5)) % 30))
         init_drive = float(founder.get("initial_reproduction_drive", 0.0))
-        ppm = 5 if age < 5475 else 50 if age < 16425 else 250 if age < 25550 else 1000 if age < 36500 else 1000000
+        b0, ppm = _age_band_and_ppm(age)
+        y1_band_counts[b0] += 1
+        founder_tick0_ppm_by_band[b0].add(ppm)
+        surv = 1.0
+        for dt in range(1, 366):
+            _, ppm_dt = _age_band_and_ppm(age + dt)
+            surv *= (1.0 - ppm_dt * 1e-6)
+        y1_band_expected[b0] += (1.0 - surv)
 
         eid = create_v4_test_agent(
             world,
@@ -136,12 +178,14 @@ def run_calibration_simulation(
         if sex == 1 and 5475 <= age < 16425:
             world.entities.get_entity(eid).set_property("repro_ready_male", 1)
 
+        founder_prev_ppm[eid] = ppm
         agent_meta[eid] = {
             "birth_tick": -age,
             "sex": sex,
             "mother_id": None,
             "father_id": None,
             "births": [],
+            "founder_band_t0": b0,
         }
         living_agents.add(eid)
 
@@ -187,7 +231,75 @@ def run_calibration_simulation(
     fp_gate_b = FixedPoint.from_decimal_string(str(food_gate_biomass))
     fp_gate_h = FixedPoint.from_decimal_string(str(food_gate_hunger_max))
 
-    for tick in range(1, total_ticks + 1):
+    def _write_incremental(
+        status: str,
+        last_tick: int = 0,
+        last_completed_year: int = 0,
+        error_message: str | None = None,
+    ) -> None:
+        partial_payload = {
+            "candidate_id": candidate_id,
+            "seed": seed,
+            "status": status,
+            "last_tick": last_tick,
+            "last_completed_year": last_completed_year,
+            "aborted_tick": last_tick if status == "aborted" else None,
+            "error_message": error_message,
+            "initial_population": initial_pop,
+            "parameters": {
+                "fecundability_ppm": fecundability_ppm,
+                "min_ibi_ticks": min_ibi_ticks,
+                "min_ibi_years": round(min_ibi_ticks / 365.0, 2),
+                "drive_increment": round(drive_increment, 6),
+                "reproduction_cooldown": cooldown,
+                "food_gate_energy": food_gate_energy,
+                "food_gate_biomass": food_gate_biomass,
+                "food_gate_hunger_max": food_gate_hunger_max,
+                "maturity_age_ticks": maturity_age_ticks,
+                "fertility_window_end_ticks": fertility_window_end_ticks,
+                "plant_replenishment_per_tick": 1.2,
+            },
+            "year1_mortality_audit": {
+                "bands": {
+                    b: {
+                        "founders_t0": y1_band_counts[b],
+                        "tick0_hazard_ppm": sorted(founder_tick0_ppm_by_band[b]),
+                        "expected_y1_senescence_deaths": round(y1_band_expected[b], 3),
+                        "observed_y1_deaths": y1_band_observed[b],
+                    }
+                    for b in ["[0,15)", "[15,45)", "[45,70)", "[70,100)", "[100+)"]
+                },
+                "expected_y1_total": round(sum(y1_band_expected.values()), 3),
+                "observed_y1_total": sum(y1_band_observed.values()),
+                "first_milestone_transitions": milestone_examples[:10],
+            },
+            "invariants_and_census_partial": {
+                "quota_failures": quota_failures,
+                "peak_touches": peak_touches,
+                "peak_agents_per_cell": peak_agents_per_cell,
+                "total_skipped_agent_ticks": total_skipped_agent_ticks,
+                "total_out_of_bounds_agent_ticks": total_out_of_bounds_agent_ticks,
+                "peak_out_of_bounds_per_tick": peak_out_of_bounds_per_tick,
+                "max_energy_observed": round(max_energy_observed, 6),
+                "total_deaths_by_cause": dict(total_deaths_by_cause),
+                "cumulative_births": cumulative_births,
+            },
+            "current_year_partial": {
+                "births": yearly_births,
+                "deaths": yearly_deaths,
+                "deaths_by_cause": dict(yearly_deaths_by_cause),
+            },
+            "annual_snapshots": annual_snapshots,
+        }
+        with open(out_file, "w", encoding="utf-8") as f:
+            json.dump(partial_payload, f, indent=2)
+
+    _write_incremental("in_progress", last_tick=0, last_completed_year=0)
+
+    current_tick_for_abort = 0
+    try:
+      for tick in range(1, total_ticks + 1):
+        current_tick_for_abort = tick
         # A. Autotroph replenishment
         for auto in autos:
             if auto and auto.is_active:
@@ -308,6 +420,20 @@ def run_calibration_simulation(
                             "father_age_ticks": f_age,
                         })
 
+                # Track founder milestone hazard transitions cleanly
+                if eid in founder_prev_ppm:
+                    cur_ppm = int(ent.get_property("hazard_ppm"))
+                    if cur_ppm != founder_prev_ppm[eid]:
+                        if len(milestone_examples) < 10:
+                            milestone_examples.append({
+                                "agent_id": eid,
+                                "tick": tick,
+                                "age_ticks": int(ent.get_property("age_ticks")),
+                                "prev_hazard_ppm": founder_prev_ppm[eid],
+                                "new_hazard_ppm": cur_ppm,
+                            })
+                        founder_prev_ppm[eid] = cur_ppm
+
                 # Check female fertile age & physiological gates (energy, biomass, hunger)
                 age = ent.get_property("age_ticks")
                 if ent.get_property("sex") == 0 and maturity_age_ticks <= age < fertility_window_end_ticks:
@@ -385,6 +511,8 @@ def run_calibration_simulation(
                 cause = "other"
             yearly_deaths_by_cause[cause] += 1
             total_deaths_by_cause[cause] += 1
+            if tick <= ticks_per_year and deid in agent_meta and "founder_band_t0" in agent_meta[deid]:
+                y1_band_observed[agent_meta[deid]["founder_band_t0"]] += 1
 
             if tick > eval_start_tick:
                 meta = agent_meta.get(deid, {})
@@ -434,6 +562,8 @@ def run_calibration_simulation(
             gate_pass_pct = (yearly_gate_pass_ticks / yearly_fert_fem_ticks * 100.0) if yearly_fert_fem_ticks else 0.0
             eb_gate_pass_pct = (yearly_eb_gate_pass_ticks / yearly_fert_fem_ticks * 100.0) if yearly_fert_fem_ticks else 0.0
             unmated_ready_pct = (yearly_unmated_ready_fem_ticks / yearly_ready_fem_ticks * 100.0) if yearly_ready_fem_ticks else 0.0
+            woman_years_yr = yearly_fert_fem_ticks / float(ticks_per_year)
+            yearly_tfr = (30.0 * yearly_births / woman_years_yr) if woman_years_yr > 0 else 0.0
             mean_e_yr = (yearly_energy_sum / yearly_agent_ticks) if yearly_agent_ticks else 0.0
             mean_h_yr = (yearly_hunger_sum / yearly_agent_ticks) if yearly_agent_ticks else 0.0
             mean_plant_yr = (yearly_plant_bm_sum / yearly_plant_ticks) if yearly_plant_ticks else 0.0
@@ -441,6 +571,8 @@ def run_calibration_simulation(
             annual_snapshots[year] = {
                 "population": len(living_agents),
                 "births": yearly_births,
+                "yearly_tfr": round(yearly_tfr, 2),
+                "woman_years_15_44": round(woman_years_yr, 2),
                 "deaths": yearly_deaths,
                 "deaths_by_cause": dict(yearly_deaths_by_cause),
                 "cumulative_births": cumulative_births,
@@ -471,12 +603,14 @@ def run_calibration_simulation(
                 de = yearly_deaths_by_cause["dehydration"]
                 se = yearly_deaths_by_cause["senescence"]
                 print(
-                    f"Year {year:3d}: Births={yearly_births:2d}, Deaths={yearly_deaths:2d} (St:{st:2d}, De:{de:1d}, Se:{se:2d}), "
+                    f"Year {year:3d}: Births={yearly_births:2d} (TFR={yearly_tfr:4.2f}), Deaths={yearly_deaths:2d} (St:{st:2d}, De:{de:1d}, Se:{se:2d}), "
                     f"EndPop={pop:3d}, CumBirths={cumulative_births:3d}, GatePass={gate_pass_pct:5.1f}% (EB:{eb_gate_pass_pct:5.1f}%), "
                     f"UnmatedReady={unmated_ready_pct:5.1f}%, MeanE={mean_e_yr:5.1f}, MeanH={mean_h_yr:4.1f}, PlantBM={mean_plant_yr:4.1f}, "
                     f"<15={u15_pct:4.1f}%, 60+={s60_pct:4.1f}%, Peak/Cell={peak_agents_per_cell:2d}, OOB={total_out_of_bounds_agent_ticks}, Rate={rate:5.1f} t/s",
                     flush=True,
                 )
+
+            _write_incremental("in_progress", last_tick=tick, last_completed_year=year)
 
             yearly_births = 0
             yearly_deaths = 0
@@ -491,6 +625,14 @@ def run_calibration_simulation(
             yearly_agent_ticks = 0
             yearly_plant_bm_sum = 0.0
             yearly_plant_ticks = 0
+    except Exception as abort_exc:
+        _write_incremental(
+            "aborted",
+            last_tick=current_tick_for_abort,
+            last_completed_year=len(annual_snapshots),
+            error_message=str(abort_exc),
+        )
+        raise
 
     # Compute Summary Statistics (Years 31-100 if 100y run, else all years)
     post_years = list(range(31, total_years + 1)) if total_years > 30 else list(range(1, total_years + 1))
@@ -605,9 +747,17 @@ def run_calibration_simulation(
 
     total_score = base_score + pop_penalty + oldest_penalty
 
+    post_y5_years = [y for y in range(6, min(20, total_years) + 1)]
+    post_y5_births = [annual_snapshots[y]["births"] for y in post_y5_years]
+    post_y5_births_mean = (sum(post_y5_births) / len(post_y5_births)) if post_y5_births else 0.0
+    post_y5_births_min = min(post_y5_births) if post_y5_births else 0
+    post_y5_births_max = max(post_y5_births) if post_y5_births else 0
+
     results = {
         "candidate_id": candidate_id,
         "seed": seed,
+        "status": "completed",
+        "initial_population": initial_pop,
         "parameters": {
             "fecundability_ppm": fecundability_ppm,
             "min_ibi_ticks": min_ibi_ticks,
@@ -640,6 +790,23 @@ def run_calibration_simulation(
             "population_mean": round(mean_pop, 1),
             "population_final": pop_final,
             "population_range_pass": (min_pop >= 100 and max_pop <= 300),
+            "post_y5_births_mean_y6_20": round(post_y5_births_mean, 2),
+            "post_y5_births_range_y6_20": [post_y5_births_min, post_y5_births_max],
+            "post_y5_births_mean_pass": 2.0 <= post_y5_births_mean <= 7.0,
+        },
+        "year1_mortality_audit": {
+            "bands": {
+                b: {
+                    "founders_t0": y1_band_counts[b],
+                    "tick0_hazard_ppm": sorted(founder_tick0_ppm_by_band[b]),
+                    "expected_y1_senescence_deaths": round(y1_band_expected[b], 3),
+                    "observed_y1_deaths": y1_band_observed[b],
+                }
+                for b in ["[0,15)", "[15,45)", "[45,70)", "[70,100)", "[100+)"]
+            },
+            "expected_y1_total": round(sum(y1_band_expected.values()), 3),
+            "observed_y1_total": sum(y1_band_observed.values()),
+            "first_milestone_transitions": milestone_examples[:10],
         },
         "invariants_and_census": {
             "quota_failures": quota_failures,
@@ -718,6 +885,7 @@ def run_calibration_simulation(
     print(f"  Share 60+:          {results['demographics']['sixty_plus_share_pct']}% (Target 2-12%) -> {'PASS' if results['demographics']['sixty_plus_share_pass'] else 'FAIL'}")
     print(f"  Oldest Living:      {results['demographics']['oldest_living_years']}y (Target <= 100y) -> {'PASS' if results['demographics']['oldest_pass'] else 'FAIL'}")
     print(f"  Pop Range:          [{results['demographics']['population_min']}, {results['demographics']['population_max']}], Final={results['demographics']['population_final']} (Target 100-300) -> {'PASS' if results['demographics']['population_range_pass'] else 'FAIL'}")
+    print(f"  Births Y6-20 Mean:  {results['demographics']['post_y5_births_mean_y6_20']}/yr (Target 2-7/yr; yearly range [{post_y5_births_min}, {post_y5_births_max}]) -> {'PASS' if results['demographics']['post_y5_births_mean_pass'] else 'FAIL'}")
     print(f"  Quota Failures:     {results['invariants_and_census']['quota_failures']} (Target == 0) -> {'PASS' if results['invariants_and_census']['quota_failures_pass'] else 'FAIL'}")
     print(f"  Peak Touches:       {results['invariants_and_census']['peak_touches']} (Target < 1000) -> {'PASS' if results['invariants_and_census']['peak_touches_pass'] else 'FAIL'}")
     print(f"  Peak/Cell:          {results['invariants_and_census']['peak_agents_per_cell']} (Target <= 12) -> {'PASS' if results['invariants_and_census']['peak_agents_per_cell_pass'] else 'FAIL'}")
@@ -732,11 +900,7 @@ def run_calibration_simulation(
     print(f"  OVERALL VERDICT:    {'ALL TARGETS PASSED' if results['all_targets_pass'] else 'TARGETS FAILED'}")
     print("=" * 80, flush=True)
 
-    # Save run artifact under experiments/
-    out_dir = Path("experiments")
-    out_dir.mkdir(parents=True, exist_ok=True)
-    prefix = "diagnostic" if nominal_mode or total_years != 100 else "calibration"
-    out_file = out_dir / f"{prefix}_{candidate_id}_seed_{seed}.json"
+    # Save final completed run artifact under experiments/
     with open(out_file, "w", encoding="utf-8") as f:
         json.dump(results, f, indent=2)
     print(f"Saved run artifact to {out_file}", flush=True)
@@ -754,6 +918,7 @@ if __name__ == "__main__":
     ap.add_argument("--years", type=int, default=100)
     ap.add_argument("--log-every", type=int, default=10)
     ap.add_argument("--nominal", action="store_true")
+    ap.add_argument("--initial-pop", type=int, default=150)
     args = ap.parse_args()
     run_calibration_simulation(
         seed=args.seed,
@@ -763,4 +928,5 @@ if __name__ == "__main__":
         log_interval_years=args.log_every,
         total_years=args.years,
         nominal_mode=args.nominal,
+        initial_pop=args.initial_pop,
     )

@@ -31,6 +31,11 @@ class GetPropertyNode(GRLNode):
 
 
 @dataclass
+class GetVarNode(GRLNode):
+    var_name: str
+
+
+@dataclass
 class GetResourceNode(GRLNode):
     pool_name: str
 
@@ -85,6 +90,12 @@ class AggregateNode(GRLNode):
 class SetPropertyNode(GRLNode):
     entity_var: str
     property_name: str
+    value_expr: GRLNode
+
+
+@dataclass
+class LetNode(GRLNode):
+    var_name: str
     value_expr: GRLNode
 
 
@@ -212,6 +223,8 @@ def ast_to_canonical_dict(node: Any) -> Any:
         return {"op": "LITERAL", "type": node.val_type, "value": val}
     elif isinstance(node, GetPropertyNode):
         return {"op": "GET_PROPERTY", "entity": node.entity_var, "property": node.property_name}
+    elif isinstance(node, GetVarNode):
+        return {"op": "GET_VAR", "var": node.var_name}
     elif isinstance(node, GetResourceNode):
         return {"op": "GET_RESOURCE", "pool": node.pool_name}
     elif isinstance(node, HasRelationshipNode):
@@ -222,6 +235,8 @@ def ast_to_canonical_dict(node: Any) -> Any:
         return {"op": node.op, "operand": ast_to_canonical_dict(node.operand)}
     elif isinstance(node, SetPropertyNode):
         return {"op": "SET_PROPERTY", "entity": node.entity_var, "property": node.property_name, "value": ast_to_canonical_dict(node.value_expr)}
+    elif isinstance(node, LetNode):
+        return {"op": "LET", "var": node.var_name, "value": ast_to_canonical_dict(node.value_expr)}
     elif isinstance(node, AdjustPropertyNode):
         return {"op": "ADJUST_PROPERTY", "entity": node.entity_var, "property": node.property_name, "delta": ast_to_canonical_dict(node.delta_expr)}
     elif isinstance(node, ConsumeResourceNode):

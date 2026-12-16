@@ -67,7 +67,7 @@ def load_agent_rules(
     for file_path in rule_files:
         with open(file_path, "r", encoding="utf-8") as f:
             rule_dict = json.load(f)
-        if rule_dict.get("rule_id") == "AR_05_REPRODUCE" and mutation_rate_per_thousand != 10:
+        if rule_dict.get("rule_id") in ("AR_05_REPRODUCE", "AR_05B_NEWBORN_MUTATION") and mutation_rate_per_thousand != 10:
             rule_str = json.dumps(rule_dict)
             rule_str = rule_str.replace('"value": "10"', f'"value": "{mutation_rate_per_thousand}"')
             rule_dict = json.loads(rule_str)

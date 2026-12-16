@@ -137,7 +137,7 @@
                 "right": {
                   "op": "LITERAL",
                   "type": "INT64",
-                  "value": "520"
+                  "value": "2200"
                 }
               },
               "then": [
@@ -350,6 +350,21 @@
               "value": "0"
             },
             "reproduction_cooldown": {
+              "op": "LITERAL",
+              "type": "INT64",
+              "value": "0"
+            },
+            "mut_scratch": {
+              "op": "LITERAL",
+              "type": "INT64",
+              "value": "0"
+            },
+            "mutated": {
+              "op": "LITERAL",
+              "type": "INT64",
+              "value": "0"
+            },
+            "natal_dispersed": {
               "op": "LITERAL",
               "type": "INT64",
               "value": "0"

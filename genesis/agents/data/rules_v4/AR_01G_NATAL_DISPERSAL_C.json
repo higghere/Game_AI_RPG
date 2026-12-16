@@ -1,0 +1,191 @@
+{
+  "rule_id": "AR_01G_NATAL_DISPERSAL_C",
+  "name": "Age-15 Natal Dispersal (Radius-2 Bounded PRNG Move, Batch C)",
+  "version": "2.0.0",
+  "author": "genesis_phase3g_v4.4",
+  "priority": 87,
+  "spatial_partitioned": true,
+  "target_selector": {
+    "entity_type": "agent",
+    "limit": 4,
+    "shuffle": true,
+    "filter": {
+      "op": "AND",
+      "left": {
+        "op": "GREATER_THAN_OR_EQUAL",
+        "left": {
+          "op": "GET_PROPERTY",
+          "entity": "target",
+          "property": "age_ticks"
+        },
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "5475"
+        }
+      },
+      "right": {
+        "op": "EQUALS",
+        "left": {
+          "op": "GET_PROPERTY",
+          "entity": "target",
+          "property": "natal_dispersed"
+        },
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "0"
+        }
+      }
+    }
+  },
+  "preconditions": [],
+  "effects": [
+    {
+      "op": "ADJUST_PROPERTY",
+      "entity": "target",
+      "property": "cell_x",
+      "delta": {
+        "op": "RANDOM_INT",
+        "min": -2,
+        "max": 2
+      }
+    },
+    {
+      "op": "IF",
+      "condition": {
+        "op": "LESS_THAN",
+        "left": {
+          "op": "GET_PROPERTY",
+          "entity": "target",
+          "property": "cell_x"
+        },
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "0"
+        }
+      },
+      "then": [
+        {
+          "op": "SET_PROPERTY",
+          "entity": "target",
+          "property": "cell_x",
+          "value": {
+            "op": "LITERAL",
+            "type": "INT64",
+            "value": "0"
+          }
+        }
+      ],
+      "else": []
+    },
+    {
+      "op": "IF",
+      "condition": {
+        "op": "GREATER_THAN",
+        "left": {
+          "op": "GET_PROPERTY",
+          "entity": "target",
+          "property": "cell_x"
+        },
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "9"
+        }
+      },
+      "then": [
+        {
+          "op": "SET_PROPERTY",
+          "entity": "target",
+          "property": "cell_x",
+          "value": {
+            "op": "LITERAL",
+            "type": "INT64",
+            "value": "9"
+          }
+        }
+      ],
+      "else": []
+    },
+    {
+      "op": "ADJUST_PROPERTY",
+      "entity": "target",
+      "property": "cell_y",
+      "delta": {
+        "op": "RANDOM_INT",
+        "min": -2,
+        "max": 2
+      }
+    },
+    {
+      "op": "IF",
+      "condition": {
+        "op": "LESS_THAN",
+        "left": {
+          "op": "GET_PROPERTY",
+          "entity": "target",
+          "property": "cell_y"
+        },
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "0"
+        }
+      },
+      "then": [
+        {
+          "op": "SET_PROPERTY",
+          "entity": "target",
+          "property": "cell_y",
+          "value": {
+            "op": "LITERAL",
+            "type": "INT64",
+            "value": "0"
+          }
+        }
+      ],
+      "else": []
+    },
+    {
+      "op": "IF",
+      "condition": {
+        "op": "GREATER_THAN",
+        "left": {
+          "op": "GET_PROPERTY",
+          "entity": "target",
+          "property": "cell_y"
+        },
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "4"
+        }
+      },
+      "then": [
+        {
+          "op": "SET_PROPERTY",
+          "entity": "target",
+          "property": "cell_y",
+          "value": {
+            "op": "LITERAL",
+            "type": "INT64",
+            "value": "4"
+          }
+        }
+      ],
+      "else": []
+    },
+    {
+      "op": "SET_PROPERTY",
+      "entity": "target",
+      "property": "natal_dispersed",
+      "value": {
+        "op": "LITERAL",
+        "type": "INT64",
+        "value": "1"
+      }
+    }
+  ]
+}

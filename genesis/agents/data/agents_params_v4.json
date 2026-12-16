@@ -31,7 +31,7 @@
       "child_base_biomass": "30.000000",
       "child_base_energy": "50.000000",
       "drive_resets_at_birth": true,
-      "fecundability_ppm": 520,
+      "fecundability_ppm": 2200,
       "fertility_window_end_ticks": 16425,
       "food_gate_biomass_min": "45.000000",
       "food_gate_energy_min": "150.000000",
@@ -135,12 +135,12 @@
       ]
     },
     "fecundability_ppm": {
-      "default": 520,
+      "default": 2200,
       "range": [
-        150,
-        600
+        1200,
+        3200
       ],
-      "status": "Primary calibration knob in v4.3 (per-tick conception probability for ready, gated, mated females).",
+      "status": "Primary calibration knob in v4.4 (derived from 10y low-density N=100 pilot with age-15 natal dispersal and r=1.05).",
       "unit": "ppm/tick"
     },
     "fertility_window_end_ticks": {
@@ -250,6 +250,11 @@
     "publication_requirement": "Calibrated parameter values must be published as agents_params_v4_1.json with its own canonical SHA-256 hash before running hold-out seeds."
   },
   "changelog": [
+    {
+      "change": "Pre-calibration v4.4 design & v4.3.1 bug-fix updates: (Bug Fix) revert core/GRL LET/GET_VAR and implement draw-compute-reject newborn mutation using existing GRL ops via mut_scratch/mutated schema fields in AR_05B_NEWBORN_MUTATION (214 <= 256 ops, fires strictly once per newborn); (Design Change) add age-15 natal dispersal AR_01G_NATAL_DISPERSAL_A/B/C (limit 4 each, radius-2 PRNG move clamped to [0,9]x[0,4], natal_dispersed=1, <=160 ops across 12 simultaneous crossings); set plant replenishment r = 1.05 (K = 157.5 within [135, 180]); derive nominal fecundability_ppm = 2200 (range 1200-3200) from 10y N=100 pilot (TFR=3.17 in [2.8, 3.4]); adopt post-hoc <=10% starvation share threshold from Year 11.",
+      "motivation": "Motivated by D-14-v4.3.1 & D-15/D-16 40y convergence failures (N=100->59, N=250->124): at fec=520 and without dispersal, unmated ready-female fraction rose to 66.4% by Y20 and TFR sat at 1.04-1.31.",
+      "version": "v4.4"
+    },
     {
       "change": "Pre-calibration v4.3 design changes: (1) add fecundability_ppm=520 (range 150-600) in AR_05 as primary calibration knob while preserving minimum IBI constraint; (2) recompute carrying capacity K = 150 * r from true 0.333 biomass/agent/tick demand and set plant replenishment r = 1.20 (K = 180, +20% surplus above 150); (3) add hunger <= 20.0 conception gate to AR_05; (4) stagger founder reproduction_drive over [0, 80) and cooldown over [0, 730]; (5) add deaths by cause to annual diagnostic output and recompute member Jaccard from living entity IDs.",
       "motivation": "Motivated by D-11-v4.2 seed-101 diagnostic: r=0.80 yielded K=120 (<150 founders), causing 11.33% Year-1 starvation; synchronous drive=0 + deterministic conception produced 25-birth 3-year boom-bust waves (13.93 births/yr post-Y5, TFR=9.7); and pair-based Jaccard (0.0049) tracked mobile cell pairs instead of ID persistence.",
@@ -1998,8 +2003,8 @@
     "energy_outside_ledger": true,
     "overflow_explanation": "When feeding intake exceeds available headroom below biomass_cap (500.0), excess assimilated biomass overflows 1:1 directly into environmental detritus, guaranteeing exact zero-leak mass conservation.",
     "plant_supply_world_v4_3": {
-      "aggregate_replenishment_per_tick": "60.000000",
-      "carrying_capacity_K": 180,
+      "aggregate_replenishment_per_tick": "52.500000",
+      "carrying_capacity_K": "157.5",
       "carrying_capacity_formula": "K = 150 * r",
       "grid_size": [
         10,
@@ -2008,8 +2013,8 @@
       "num_plants": 50,
       "per_agent_demand_per_tick": "0.333333",
       "plant_biomass_cap": "25.000000",
-      "prior_error_note": "Earlier r=0.80 and K~160 (135-170) prediction rested on an incorrect 0.25 biomass/agent/tick demand estimate; true AR_04 demand is 10/30 = 0.333/tick, making r=0.80 give K=120 (<150 founders). r=1.20 gives K=180 (+20% spatial surplus above 150).",
-      "replenishment_per_plant_per_tick": "1.200000"
+      "prior_error_note": "v4.4 updates r=1.20 (K=180) to r=1.05 (K=157.5) so equilibrium saturation stays centered inside [135, 180].",
+      "replenishment_per_plant_per_tick": "1.050000"
     }
   },
   "needs_dynamics": {

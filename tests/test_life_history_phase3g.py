@@ -44,6 +44,8 @@ def create_v4_test_agent(
     hazard_ppm: int = 5,
     repro_ready: int = 0,
     reproduction_cooldown: int = 0,
+    mutated: int | None = None,
+    natal_dispersed: int | None = None,
 ) -> int:
     """Helper to instantiate a valid v4 Agent entity with all lifecycle properties."""
     eid = create_test_agent(
@@ -65,6 +67,9 @@ def create_v4_test_agent(
     ent.set_property("repro_ready", repro_ready)
     ent.set_property("repro_ready_male", 0)
     ent.set_property("reproduction_cooldown", reproduction_cooldown)
+    ent.set_property("mut_scratch", 0)
+    ent.set_property("mutated", (1 if age_ticks > 0 else 0) if mutated is None else mutated)
+    ent.set_property("natal_dispersed", (1 if age_ticks >= 5475 else 0) if natal_dispersed is None else natal_dispersed)
     return eid
 
 
@@ -75,7 +80,7 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
         """Verify agents_params_v4.json matches canonical SHA-256 hash."""
         params = load_agents_params(version="v4", verify_hash=True)
         computed = compute_canonical_params_hash(params)
-        expected = "dd4f853c0da6dec278a213d58d9fcaeca6d585d88f97a739475e35580ce43c0f"
+        expected = "7f458caaa666691bce8c3103071395a481c1ab314e52bf98a9800a22fd852c70"
         self.assertEqual(computed, expected)
         self.assertEqual(FROZEN_AGENTS_PARAMS_V4_HASH, expected)
 
@@ -87,7 +92,7 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
         from genesis.grl.parser import GRLParser
 
         with open(DATA_DIR / "rules_v4" / "AR_05_REPRODUCE.json", "r", encoding="utf-8") as f:
-            rule_str = f.read().replace('"value": "520"', f'"value": "{ppm}"')
+            rule_str = f.read().replace('"value": "2200"', f'"value": "{ppm}"')
         rule = GRLParser().parse_rule(json.loads(rule_str))
         world.rule_registry.register_rule(rule, world=world)
         return rule
@@ -332,6 +337,9 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
             "AR_01D_NEEDS",
             "AR_01E_FERTILITY",
             "AR_01F_TRANSITIONS",
+            "AR_01G_NATAL_DISPERSAL_A",
+            "AR_01G_NATAL_DISPERSAL_B",
+            "AR_01G_NATAL_DISPERSAL_C",
             "AR_02A_STARVATION_MORTALITY",
             "AR_02B_SENESCENCE_MORTALITY",
             "AR_03_DRINK",
@@ -678,8 +686,8 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
         computed_state_hash = w.compute_state_hash()
         computed_journal_hash = w.event_journal.last_hash
 
-        expected_state_hash = "8e59f0e9efadea2e0fcefade4b3076384c7e22bba62f9c9e6c3d7412896ce565"
-        expected_journal_hash = "7e339121b907ef9374ea197c2a3ce8a7fe45c61b71ae2a176bd2a4b2fb5fc4cc"
+        expected_state_hash = "b28222250b9bedcc3a42a3b551b8084b049fa0e563b1250a8aff89038c8fdcb6"
+        expected_journal_hash = "de88183a605e960302857c77a37f9eb5f72f3bbe9a8708de4428130a5a9949b6"
 
         self.assertEqual(computed_state_hash, expected_state_hash, "v4 500-tick state hash drifted")
         self.assertEqual(computed_journal_hash, expected_journal_hash, "v4 500-tick journal hash drifted")
@@ -874,7 +882,7 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
                 w_s.entities.destroy_entity(newest)
                 w_s.spatial_index.remove_entity(newest)
 
-        p = 520.0 / 1000000.0
+        p = 2200.0 / 1000000.0
         exp = trials * p
         se = math.sqrt(trials * p * (1.0 - p))
         self.assertLessEqual(abs(births - exp), 3.0 * se, f"Births={births} outside 3 SE of {exp:.2f} +/- {3*se:.2f}")
@@ -1020,6 +1028,69 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
                 self.assertEqual(births, 120)
                 self.assertGreater(stays_at_bound, 0, f"{locus} {bound_label} never observed out-of-range rejection/zero-step")
                 self.assertGreater(in_bounds_moves, 0, f"{locus} {bound_label} never mutated inward")
+
+        # 3. Assert newborn mutation fires strictly once per newborn (same-tick repeat & across subsequent ticks)
+        w_once = WorldState(seed=777)
+        load_ecosystem_resources(w_once.resources)
+        load_agents(w_once, mutation_rate_per_thousand=1000, version="v4")
+        self._set_ar05_fecundability(w_once, 1000000)
+        from tests.test_agents_phase3 import create_test_plant
+        create_test_plant(w_once, cell_x=0, cell_y=0, biomass=50.0)
+        f_once = create_v4_test_agent(w_once, cell_x=0, cell_y=0, sex=0, age_ticks=7000, energy=180.0, biomass=60.0, hunger=0.0, reproduction_drive=85.0, repro_ready=1, hazard_ppm=0)
+        m_once = create_v4_test_agent(w_once, cell_x=0, cell_y=0, sex=1, age_ticks=7000, energy=180.0, biomass=60.0, hunger=0.0, hazard_ppm=0)
+        w_once.entities.get_entity(m_once).set_property("repro_ready_male", 1)
+        w_once.advance_tick()
+        child_once_ids = [eid for eid in w_once.entities._entities if w_once.entities.get_entity(eid).entity_type == "agent" and eid not in (f_once, m_once)]
+        self.assertEqual(len(child_once_ids), 1)
+        c_ent = w_once.entities.get_entity(child_once_ids[0])
+        self.assertEqual(c_ent.get_property("mutated"), 1)
+        snap = tuple(c_ent.get_property(loc) for loc, _, _ in loci_specs)
+
+        # Re-executing AR_05B in the same tick and advancing 10 more ticks must NOT re-mutate child
+        w_once.rule_registry.interpreter.execute_rule(w_once.rule_registry.get_rule("AR_05B_NEWBORN_MUTATION"), w_once, cell=(0, 0))
+        self.assertEqual(tuple(c_ent.get_property(loc) for loc, _, _ in loci_specs), snap)
+        for _ in range(10):
+            w_once.advance_tick()
+            self.assertEqual(tuple(c_ent.get_property(loc) for loc, _, _ in loci_specs), snap)
+
+    def test_22_natal_dispersal_12_simultaneous_crossings_once_per_agent(self) -> None:
+        """Verify 12 simultaneous age-15 crossings trigger bounded radius-2 natal dispersal once with <=256 ops."""
+        w = WorldState(seed=42)
+        w.audit_level = "TRACE"
+        load_ecosystem_resources(w.resources)
+        load_agents(w, version="v4")
+        eids = [create_v4_test_agent(w, cell_x=0, cell_y=0, sex=i % 2, age_ticks=5474, hazard_ppm=0, natal_dispersed=0) for i in range(12)]
+
+        w.advance_tick()
+        dispersal_evs = [
+            ev for ev in w.event_journal.records
+            if ev.event_type in ("rule_executed_success", "rule_execution_failed")
+            and "AR_01G_NATAL_DISPERSAL" in ev.payload.get("rule_id", "")
+        ]
+        self.assertEqual([ev for ev in dispersal_evs if ev.event_type == "rule_execution_failed"], [])
+        self.assertGreater(len(dispersal_evs), 0)
+        for ev in dispersal_evs:
+            self.assertLessEqual(int(ev.payload["operations_consumed"]), 256)
+
+        pos_after_dispersal = {}
+        for eid in eids:
+            ent = w.entities.get_entity(eid)
+            cx, cy = int(ent.get_property("cell_x")), int(ent.get_property("cell_y"))
+            self.assertEqual(ent.get_property("natal_dispersed"), 1)
+            self.assertGreaterEqual(cx, 0)
+            self.assertLessEqual(cx, 9)
+            self.assertGreaterEqual(cy, 0)
+            self.assertLessEqual(cy, 4)
+            self.assertLessEqual(cx, 2)
+            self.assertLessEqual(cy, 2)
+            pos_after_dispersal[eid] = (cx, cy)
+
+        # Ensure natal dispersal does NOT fire again on subsequent ticks
+        for _ in range(5):
+            w.advance_tick()
+            for eid in eids:
+                ent = w.entities.get_entity(eid)
+                self.assertEqual((int(ent.get_property("cell_x")), int(ent.get_property("cell_y"))), pos_after_dispersal[eid])
 
     @staticmethod
     def _run_cell_census(world: WorldState, cap: int = 12) -> tuple[int, dict[tuple[int, int], int]]:

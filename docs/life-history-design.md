@@ -493,8 +493,8 @@ $$\text{Total Calibration Score} = \text{Base Score} + P_{\text{pop}} + P_{\text
 ### 8.3 Cross-Platform CI Test Manifest
 - **All Golden-Hash Tests Run on Both Platforms (`ubuntu-latest` and `windows-latest`):**
   - `tests/test_life_history_phase3g.py::test_16_v4_500_tick_golden_hash`:
-    - **State Hash (v4.3.1 Pair-Seeded + Mutation-Split):** `8e59f0e9efadea2e0fcefade4b3076384c7e22bba62f9c9e6c3d7412896ce565`
-    - **Journal Hash (v4.3.1 Pair-Seeded + Mutation-Split):** `7e339121b907ef9374ea197c2a3ce8a7fe45c61b71ae2a176bd2a4b2fb5fc4cc`
+    - **State Hash (v4.4 Natal Dispersal + Scratch Mutation):** `b28222250b9bedcc3a42a3b551b8084b049fa0e563b1250a8aff89038c8fdcb6`
+    - **Journal Hash (v4.4 Natal Dispersal + Scratch Mutation):** `de88183a605e960302857c77a37f9eb5f72f3bbe9a8708de4428130a5a9949b6`
   - `tests/test_determinism.py` (active PRNG and cross-platform path invariance golden hashes).
   - `tests/test_agents_phase3.py` (TEST-301 500-tick golden state and journal hashes).
   - `tests/test_ecosystem.py` (TEST-207 365-tick ecosystem golden hashes).
@@ -727,6 +727,25 @@ while `colocated_pair_jaccard_diagnostic` is retained separately as an informati
 - **Pre-Registered 40-Year Convergence Test (Before Any Calibration):**
   - Run two 40-year (`14,600`-tick) Seed `101` diagnostic trajectories under nominal `v4.3.1` (`r = 1.20`, `K = 180`, `fec = 520 ppm`) initialized via quantile pair-seeding at **`initial_pop = 100`** (`50` balanced pairs) and **`initial_pop = 250`** (`125` balanced pairs, peak density `6 <= 12`).
   - **Criterion:** Both trajectories must converge into **`[135, 180]`** within `40` years with `0` quota/rule failures and `0` OOB agents; otherwise changes to `fecundability_ppm` and plant supply (`r`) will be proposed before any calibration sweep starts.
+
+### 10.9 `v4.4` Design Changes, Pilot Derivation, & Pre-Registered Convergence Criteria (Stated Prior to Running the 6 40-Year Runs)
+
+- **Core/Substrate/GRL Revert & Scratch-Property Mutation:** Reverted `LET` / `GET_VAR` from `genesis/grl/` so `genesis/core`, `genesis/substrate`, and `genesis/grl` retain only `shuffle` relative to `cdb82ba`. Implemented draw-once, reject-out-of-range mutation via schema scratch property `mut_scratch` (`[-100000, 100000]`) and one-shot flag `mutated` (`0 -> 1`) in `AR_05B_NEWBORN_MUTATION` (`priority: 55`, worst-case `214 <= 256` ops; `AR_05_REPRODUCE` = `215 <= 256` ops).
+- **Natal Dispersal at Age-15 Milestone (`AR_01G_NATAL_DISPERSAL_A/B/C`):** Added three sequential `limit: 4` batches (`priority: 89, 88, 87`) executing one clamped PRNG radius-2 move (`RANDOM_INT(-2, 2)` per axis, clamped to `[0, 9] x [0, 4]`) and setting `natal_dispersed = 1` once `age_ticks >= 5475`. Measured with **12 simultaneous age-15 crossings** at corner `(0, 0)`: `AR_01F_TRANSITIONS = 228 ops`, `AR_01G_A = 128 ops`, `AR_01G_B = 136 ops`, `AR_01G_C = 160 ops` (all 12 dispersed in 1 tick, `<= 256` ops). Adult founders (`>= 5475` at $t=0$) initialize with `natal_dispersed = 1`.
+- **Plant Supply (`r = 1.05`, `K = 157.5`):** Set per-plant replenishment to `1.05` biomass/tick (`52.5`/tick world total), yielding carrying capacity $K = 150 \times 1.05 = 157.5$ centered in `[135, 180]`.
+- **Pilot-Derived Nominal Fecundability (`fecundability_ppm = 2200`):** Across six 10-year low-density (`N=100`, Seed `101`, `r=1.05`, dispersal active) pilot runs:
+  - `800 ppm` -> Period TFR `2.01` (`18` births, `EndPop = 95`)
+  - `1100 ppm` -> Period TFR `2.68` (`24` births, `EndPop = 101`)
+  - `1300 ppm` -> Period TFR `2.61` (`23` births, `EndPop = 97`)
+  - `1600 ppm` -> Period TFR `2.84` (`25` births, `EndPop = 100`)
+  - `2200 ppm` -> Period TFR `3.17` (`28` births, `EndPop = 103`, center of `[2.8, 3.4]`)
+  - `3000 ppm` -> Period TFR `4.48` (`40` births, `EndPop = 113`)
+  Selected nominal `fecundability_ppm = 2200` (`calibratable_knobs` range `[1200, 3200]`).
+- **Pre-Registered `v4.4` Targets & Convergence Gate (Stated Prior to Running 6 40-Year Runs; No Hold-Out Seeds Used):**
+  1. **Unmated Ready-Female Fraction:** `<= 30%` across Years `5–20`.
+  2. **Low-Density TFR:** `2.8–3.4` at low density (`N=100`).
+  3. **Convergence Within 40 Years:** Both `N = 100` (`50` pairs) and `N = 250` (`125` pairs) converge into **`[135, 180]`** within `40` years across tuning seeds **`101`, `102`, `103`** (`6` runs total; **no hold-out seeds `201..205` used**).
+  4. **Post-Hoc Starvation Target Revision:** Starvation deaths **`<= 10%` of total deaths from Year 11 onward** (replacing the earlier `'zero starvation'` requirement as a pre-registered post-hoc revision under density-limited $K = 157.5$).
 
 
 

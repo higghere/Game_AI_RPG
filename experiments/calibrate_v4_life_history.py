@@ -106,8 +106,9 @@ def run_calibration_simulation(
     living_agents: Set[int] = set()
 
     for i, founder in enumerate(founders):
-        cx = i % grid_w
-        cy = (i // grid_w) % grid_h
+        pair_idx = i // 2
+        cx = pair_idx % grid_w
+        cy = (pair_idx // grid_w) % grid_h
         slot = i // (grid_w * grid_h)
         age = founder["age_ticks"]
         sex = founder["sex"]
@@ -168,7 +169,10 @@ def run_calibration_simulation(
     yearly_births = 0
     yearly_deaths = 0
     yearly_deaths_by_cause = {"starvation": 0, "dehydration": 0, "senescence": 0, "other": 0}
+    total_deaths_by_cause = {"starvation": 0, "dehydration": 0, "senescence": 0, "other": 0}
     yearly_fert_fem_ticks = 0
+    yearly_ready_fem_ticks = 0
+    yearly_unmated_ready_fem_ticks = 0
     yearly_gate_pass_ticks = 0
     yearly_eb_gate_pass_ticks = 0
     yearly_energy_sum = 0.0
@@ -315,12 +319,13 @@ def run_calibration_simulation(
                         yearly_eb_gate_pass_ticks += 1
                     if passes_gate:
                         yearly_gate_pass_ticks += 1
-                    # Diagnostic: Unmated drive-ready female
-                    if (
-                        passes_gate
-                        and ent.get_property("reproduction_drive") >= FixedPoint.from_int(80)
+                    # Diagnostic: Ready-female without male-in-cell fraction (all drive+cooldown ready)
+                    is_ready_fem = (
+                        ent.get_property("reproduction_drive") >= FixedPoint.from_int(80)
                         and ent.get_property("reproduction_cooldown") <= 0
-                    ):
+                    )
+                    if is_ready_fem:
+                        yearly_ready_fem_ticks += 1
                         eligible_males = 0
                         cell_eids = world.spatial_index.get_entities_in_cell(*pos)
                         for ceid in cell_eids:
@@ -335,7 +340,9 @@ def run_calibration_simulation(
                             ):
                                 eligible_males += 1
                         if eligible_males == 0:
-                            unmated_ready_females_count += 1
+                            yearly_unmated_ready_fem_ticks += 1
+                            if passes_gate:
+                                unmated_ready_females_count += 1
 
         total_out_of_bounds_agent_ticks += oob_this_tick
         if oob_this_tick > peak_out_of_bounds_per_tick:
@@ -377,6 +384,7 @@ def run_calibration_simulation(
             else:
                 cause = "other"
             yearly_deaths_by_cause[cause] += 1
+            total_deaths_by_cause[cause] += 1
 
             if tick > eval_start_tick:
                 meta = agent_meta.get(deid, {})
@@ -425,6 +433,7 @@ def run_calibration_simulation(
 
             gate_pass_pct = (yearly_gate_pass_ticks / yearly_fert_fem_ticks * 100.0) if yearly_fert_fem_ticks else 0.0
             eb_gate_pass_pct = (yearly_eb_gate_pass_ticks / yearly_fert_fem_ticks * 100.0) if yearly_fert_fem_ticks else 0.0
+            unmated_ready_pct = (yearly_unmated_ready_fem_ticks / yearly_ready_fem_ticks * 100.0) if yearly_ready_fem_ticks else 0.0
             mean_e_yr = (yearly_energy_sum / yearly_agent_ticks) if yearly_agent_ticks else 0.0
             mean_h_yr = (yearly_hunger_sum / yearly_agent_ticks) if yearly_agent_ticks else 0.0
             mean_plant_yr = (yearly_plant_bm_sum / yearly_plant_ticks) if yearly_plant_ticks else 0.0
@@ -444,6 +453,9 @@ def run_calibration_simulation(
                 "eb_gate_pass_pct": round(eb_gate_pass_pct, 2),
                 "gate_pass_ticks": yearly_gate_pass_ticks,
                 "fert_fem_ticks": yearly_fert_fem_ticks,
+                "ready_fem_ticks": yearly_ready_fem_ticks,
+                "unmated_ready_fem_ticks": yearly_unmated_ready_fem_ticks,
+                "unmated_ready_fem_pct": round(unmated_ready_pct, 2),
                 "mean_energy": round(mean_e_yr, 2),
                 "mean_hunger": round(mean_h_yr, 2),
                 "mean_plant_bm": round(mean_plant_yr, 2),
@@ -461,8 +473,8 @@ def run_calibration_simulation(
                 print(
                     f"Year {year:3d}: Births={yearly_births:2d}, Deaths={yearly_deaths:2d} (St:{st:2d}, De:{de:1d}, Se:{se:2d}), "
                     f"EndPop={pop:3d}, CumBirths={cumulative_births:3d}, GatePass={gate_pass_pct:5.1f}% (EB:{eb_gate_pass_pct:5.1f}%), "
-                    f"MeanE={mean_e_yr:5.1f}, MeanH={mean_h_yr:4.1f}, PlantBM={mean_plant_yr:4.1f}, <15={u15_pct:4.1f}%, "
-                    f"60+={s60_pct:4.1f}%, Peak/Cell={peak_agents_per_cell:2d}, OOB={total_out_of_bounds_agent_ticks}, Rate={rate:5.1f} t/s",
+                    f"UnmatedReady={unmated_ready_pct:5.1f}%, MeanE={mean_e_yr:5.1f}, MeanH={mean_h_yr:4.1f}, PlantBM={mean_plant_yr:4.1f}, "
+                    f"<15={u15_pct:4.1f}%, 60+={s60_pct:4.1f}%, Peak/Cell={peak_agents_per_cell:2d}, OOB={total_out_of_bounds_agent_ticks}, Rate={rate:5.1f} t/s",
                     flush=True,
                 )
 
@@ -470,6 +482,8 @@ def run_calibration_simulation(
             yearly_deaths = 0
             yearly_deaths_by_cause = {"starvation": 0, "dehydration": 0, "senescence": 0, "other": 0}
             yearly_fert_fem_ticks = 0
+            yearly_ready_fem_ticks = 0
+            yearly_unmated_ready_fem_ticks = 0
             yearly_gate_pass_ticks = 0
             yearly_eb_gate_pass_ticks = 0
             yearly_energy_sum = 0.0
@@ -552,6 +566,16 @@ def run_calibration_simulation(
     mean_member_jaccard = sum(member_jaccards) / len(member_jaccards) if member_jaccards else 0.0
     mean_pair_jaccard = sum(pair_jaccards) / len(pair_jaccards) if pair_jaccards else 0.0
 
+    # Census summary: ready-female without male-in-cell fraction (overall & Years 5-20)
+    total_ready_fem_ticks = sum(annual_snapshots[y]["ready_fem_ticks"] for y in range(1, total_years + 1))
+    total_unmated_ready_fem_ticks = sum(annual_snapshots[y]["unmated_ready_fem_ticks"] for y in range(1, total_years + 1))
+    unmated_ready_frac_pct = (total_unmated_ready_fem_ticks / total_ready_fem_ticks * 100.0) if total_ready_fem_ticks else 0.0
+
+    y5_20_years = [y for y in range(5, min(20, total_years) + 1)]
+    y5_20_ready = sum(annual_snapshots[y]["ready_fem_ticks"] for y in y5_20_years)
+    y5_20_unmated = sum(annual_snapshots[y]["unmated_ready_fem_ticks"] for y in y5_20_years)
+    unmated_ready_y5_20_pct = (y5_20_unmated / y5_20_ready * 100.0) if y5_20_ready else 0.0
+
     # Structured Penalties and Score Calculation
     def calc_penalty(val: float, low: float, high: float) -> float:
         if low <= val <= high:
@@ -631,6 +655,12 @@ def run_calibration_simulation(
             "out_of_bounds_pass": total_out_of_bounds_agent_ticks == 0,
             "max_energy_observed": round(max_energy_observed, 6),
             "energy_cap_pass": max_energy_observed <= 200.0,
+            "total_deaths_by_cause": total_deaths_by_cause,
+            "starvation_deaths_pass": total_deaths_by_cause["starvation"] == 0,
+            "ready_female_ticks_total": total_ready_fem_ticks,
+            "unmated_ready_female_ticks_total": total_unmated_ready_fem_ticks,
+            "unmated_ready_female_fraction_pct": round(unmated_ready_frac_pct, 2),
+            "unmated_ready_female_fraction_y5_20_pct": round(unmated_ready_y5_20_pct, 2),
         },
         "settlement_jaccard_final5y": {
             "cell_jaccard": round(mean_cell_jaccard, 4),
@@ -693,6 +723,8 @@ def run_calibration_simulation(
     print(f"  Peak/Cell:          {results['invariants_and_census']['peak_agents_per_cell']} (Target <= 12) -> {'PASS' if results['invariants_and_census']['peak_agents_per_cell_pass'] else 'FAIL'}")
     print(f"  Census Skips:       {results['invariants_and_census']['total_skipped_agent_ticks']} (Target == 0) -> {'PASS' if results['invariants_and_census']['census_pass'] else 'FAIL'}")
     print(f"  Out-of-Bounds:      {results['invariants_and_census']['total_out_of_bounds_agent_ticks']} (Target == 0) -> {'PASS' if results['invariants_and_census']['out_of_bounds_pass'] else 'FAIL'}")
+    print(f"  Starvation Deaths:  {results['invariants_and_census']['total_deaths_by_cause']['starvation']} (De:{results['invariants_and_census']['total_deaths_by_cause']['dehydration']}, Se:{results['invariants_and_census']['total_deaths_by_cause']['senescence']}) -> {'PASS' if results['invariants_and_census']['starvation_deaths_pass'] else 'FAIL'}")
+    print(f"  Unmated Ready Fem:  {results['invariants_and_census']['unmated_ready_female_fraction_pct']}% overall, {results['invariants_and_census']['unmated_ready_female_fraction_y5_20_pct']}% (Y5-20)")
     print(f"  Max Energy:         {results['invariants_and_census']['max_energy_observed']} (Cap <= 200.0) -> {'PASS' if results['invariants_and_census']['energy_cap_pass'] else 'FAIL'}")
     print(f"  Cell Jaccard:       {results['settlement_jaccard_final5y']['cell_jaccard']} (Target >= 0.90) -> {'PASS' if results['settlement_jaccard_final5y']['cell_jaccard_pass'] else 'FAIL'}")
     print(f"  Member Jaccard:     {results['settlement_jaccard_final5y']['member_jaccard']} (Target >= 0.90) -> {'PASS' if results['settlement_jaccard_final5y']['member_jaccard_pass'] else 'FAIL'}")

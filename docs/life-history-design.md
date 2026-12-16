@@ -493,8 +493,8 @@ $$\text{Total Calibration Score} = \text{Base Score} + P_{\text{pop}} + P_{\text
 ### 8.3 Cross-Platform CI Test Manifest
 - **All Golden-Hash Tests Run on Both Platforms (`ubuntu-latest` and `windows-latest`):**
   - `tests/test_life_history_phase3g.py::test_16_v4_500_tick_golden_hash`:
-    - **State Hash (v4.3):** `55ea7094bcf40ed87a8b1e5f218c16b513556c5a439a73bf79e5cf4af42e2058`
-    - **Journal Hash (v4.3):** `491a5311ac09a5228e5d9ebd28cd3d4bc8ee9ff7b59117ff095a762e46fd5e4f`
+    - **State Hash (v4.3 Pair-Seeded):** `9a4e5956a793950197c39fd5648e44d87deca12b2012072e7f06da133f2d6250`
+    - **Journal Hash (v4.3 Pair-Seeded):** `ce30a7d476f2db193ae52febd97db2a4bb092fcf0b9ba40fa63c0361e0975f8a`
   - `tests/test_determinism.py` (active PRNG and cross-platform path invariance golden hashes).
   - `tests/test_agents_phase3.py` (TEST-301 500-tick golden state and journal hashes).
   - `tests/test_ecosystem.py` (TEST-207 365-tick ecosystem golden hashes).
@@ -707,5 +707,17 @@ while `colocated_pair_jaccard_diagnostic` is retained separately as an informati
 3. **Population & Carrying Capacity (`125–190` restated):** Population will equilibrate within **`125–190`** agents (inside `[100, 300]`, bounded below $K = 180$) with `Mean Plant Biomass` remaining healthy (`~14–21`).
 4. **Dynamic Gate Pass Fraction (`< 100%`):** Both physiological gate (`E>=150, B>=45, H<=20`, expected $\sim 55\text{–}68\%$) and energy/biomass gate (`E>=150, B>=45`, expected $\sim 90\text{–}98\%$ due to post-birth `-55` energy drops) remain strictly **$< 100\%$** at equilibrium.
 5. **High ID-Based Member Jaccard (`>= 0.90`):** With low mortality (`~3–6` deaths/year out of `~140–160` agents), ID-based `member_jaccard` will exceed **`0.90`** ($\approx 0.93\text{–}0.96$), alongside `cell_jaccard >= 0.90`, `OOB == 0`, `skips == 0`, `rule_execution_failed == 0`, and `Max Energy <= 200.0`.
+
+### 10.7 Pair-Seeding Alignment & Pre-Registered 20-Year Diagnostic Targets (Stated Prior to `D-13-v4.3`)
+
+- **Bug Fix (`cx, cy` Pair Indexing):** Updated `calibrate_v4_life_history.py` and `test_life_history_phase3g.py` (`test_16`, `test_18`, `test_20`) to match Section 7.2's pre-registered pair placement (`pair_idx = i // 2; cx = pair_idx % 10; cy = (pair_idx // 10) % 5`), seeding `75` balanced male–female pairs across `50` cells (`25` cells with `4` agents `[2F, 2M]` and `25` cells with `2` agents `[1F, 1M]`).
+- **Pre-Registered 20-Year Seed-101 Diagnostic Targets (No Mate-Seeking Rule Added):**
+  - **Births Per Year (After Year 5, Y6–20):** $2$ to $7$ births/year.
+  - **Period TFR:** $2.0$ to $3.5$.
+  - **Population Range:** $135$ to $180$ agents.
+  - **Food Gate Pass Fraction:** $< 100.0\%$ (both physiological gate `E>=150, B>=45, H<=20` and energy/biomass gate).
+  - **Starvation Deaths:** $0$ (`total_starvation_deaths == 0`).
+  - **Out-of-Bounds:** $0$ (`total_out_of_bounds_agent_ticks == 0`).
+  - **Unmated Ready-Female Mixing Threshold:** Ready-female-without-male-in-cell fraction tracked per year; if Years 5–20 aggregate exceeds `50.0%`, a minimal mixing rule will be proposed for approval before implementation.
 
 

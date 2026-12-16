@@ -650,8 +650,9 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
         founders = p["founder_schedule"]["founders"]
 
         for i, f in enumerate(founders):
-            cx = i % grid_w
-            cy = (i // grid_w) % grid_h
+            pair_idx = i // 2
+            cx = pair_idx % grid_w
+            cy = (pair_idx // grid_w) % grid_h
             age = f["age_ticks"]
             sex = f["sex"]
             cd = f["initial_reproduction_cooldown"]
@@ -676,8 +677,8 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
         computed_state_hash = w.compute_state_hash()
         computed_journal_hash = w.event_journal.last_hash
 
-        expected_state_hash = "55ea7094bcf40ed87a8b1e5f218c16b513556c5a439a73bf79e5cf4af42e2058"
-        expected_journal_hash = "491a5311ac09a5228e5d9ebd28cd3d4bc8ee9ff7b59117ff095a762e46fd5e4f"
+        expected_state_hash = "9a4e5956a793950197c39fd5648e44d87deca12b2012072e7f06da133f2d6250"
+        expected_journal_hash = "ce30a7d476f2db193ae52febd97db2a4bb092fcf0b9ba40fa63c0361e0975f8a"
 
         self.assertEqual(computed_state_hash, expected_state_hash, "v4 500-tick state hash drifted")
         self.assertEqual(computed_journal_hash, expected_journal_hash, "v4 500-tick journal hash drifted")
@@ -736,8 +737,9 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
 
         p = load_agents_params("v4", verify_hash=True)
         for i, f in enumerate(p["founder_schedule"]["founders"]):
-            cx = i % grid_w
-            cy = (i // grid_w) % grid_h
+            pair_idx = i // 2
+            cx = pair_idx % grid_w
+            cy = (pair_idx // grid_w) % grid_h
             age = f["age_ticks"]
             sex = f["sex"]
             cd = f["initial_reproduction_cooldown"]
@@ -875,6 +877,60 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
         exp = trials * p
         se = math.sqrt(trials * p * (1.0 - p))
         self.assertLessEqual(abs(births - exp), 3.0 * se, f"Births={births} outside 3 SE of {exp:.2f} +/- {3*se:.2f}")
+
+    def test_20_founder_pair_seeding_balanced_tick_0(self) -> None:
+        """Verify tick-0 pair seeding places 75 male-female pairs across 50 cells, balanced sexes, <=4 per cell."""
+        w = WorldState(seed=101)
+        load_ecosystem_resources(w.resources)
+        load_agents(w, version="v4")
+        grid_w, grid_h = 10, 5
+
+        p = load_agents_params("v4", verify_hash=True)
+        founders = p["founder_schedule"]["founders"]
+        self.assertEqual(len(founders), 150)
+
+        for i, f in enumerate(founders):
+            pair_idx = i // 2
+            cx = pair_idx % grid_w
+            cy = (pair_idx // grid_w) % grid_h
+            age = f["age_ticks"]
+            sex = f["sex"]
+            cd = f["initial_reproduction_cooldown"]
+            ppm = 5 if age < 5475 else 50 if age < 16425 else 250 if age < 25550 else 1000 if age < 36500 else 1000000
+            create_v4_test_agent(
+                w,
+                cell_x=cx,
+                cell_y=cy,
+                sex=sex,
+                age_ticks=age,
+                biomass=50.0,
+                energy=100.0,
+                hunger=float(f.get("initial_hunger", 0.0)),
+                thirst=float(f.get("initial_thirst", 0.0)),
+                reproduction_drive=float(f.get("initial_reproduction_drive", 0.0)),
+                reproduction_cooldown=cd,
+                hazard_ppm=ppm,
+            )
+
+        cell_sexes: dict[tuple[int, int], list[int]] = {}
+        for ent in w.entities.all_entities():
+            if ent.entity_type == "agent" and ent.is_active:
+                cx = int(ent.get_property("cell_x"))
+                cy = int(ent.get_property("cell_y"))
+                self.assertGreaterEqual(cx, 0)
+                self.assertLess(cx, grid_w)
+                self.assertGreaterEqual(cy, 0)
+                self.assertLess(cy, grid_h)
+                cell_sexes.setdefault((cx, cy), []).append(int(ent.get_property("sex")))
+
+        self.assertEqual(len(cell_sexes), 50, "Expected all 50 cells to be occupied at tick 0")
+        max_per_cell = max(len(v) for v in cell_sexes.values())
+        self.assertLessEqual(max_per_cell, 4, f"Expected <=4 agents per cell, got {max_per_cell}")
+        for pos, sexes in cell_sexes.items():
+            n_f = sum(1 for s in sexes if s == 0)
+            n_m = sum(1 for s in sexes if s == 1)
+            self.assertEqual(n_f, n_m, f"Sex imbalance in cell {pos}: {n_f}F vs {n_m}M")
+            self.assertGreaterEqual(n_f, 1, f"Cell {pos} has zero females")
 
     @staticmethod
     def _run_cell_census(world: WorldState, cap: int = 12) -> tuple[int, dict[tuple[int, int], int]]:

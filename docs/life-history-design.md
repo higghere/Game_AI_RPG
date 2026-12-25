@@ -781,6 +781,15 @@ while `colocated_pair_jaccard_diagnostic` is retained separately as an informati
   - **Tier 3 (`C45-03`, `fec=1200`, `E_min=150`, `fert_end=14600`):** Because `GenTime > 30.0y` triggered Tier 3, female `fertility_window_end_ticks` was calibrated to `14600` ticks (`40.0` years, within pre-registered `[14600, 18250]`), keeping Band 2 mortality hazard at `16425`. **`C45-03` passed `5 / 5` tuning seeds (`101–105`) with `total_score = 0.0` on every seed** (`MeanDeathAge = 39.74–41.39y`, `GenTime = 28.78–29.41y`, `TFR = 2.57–2.98`, `Under-15 = 32.77–34.43%`, `60+ = 2.06–3.39%`, `Pop = [114, 153]`, `MaxYrStarvation = 1.43–2.10%`, `Cell Jaccard = 0.9168–0.9717`, `Member Jaccard = 0.9463–0.9634`, `0` quota/skip/OOB failures).
 - **Published Artifact:** [`genesis/agents/data/agents_params_v4_1.json`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/genesis/agents/data/agents_params_v4_1.json) (`SHA-256 = 97051de7e0ce0a5a85b630b9051568a33535d5ac35575a7b3e1c536e6f7c10ee`). Hold-out seeds `201–205` remain sealed pending review.
 
+### 10.12 `v4.1` Native Loader Parameterization & Mother/Father Fertility Asymmetry
+
+- **Native Loader Binding (Zero Harness Injection):** Calling `load_agents(world, version="v4_1")` (or `"v4.1"`) reads `genesis/agents/data/agents_params_v4_1.json` (hash-verified against `FROZEN_AGENTS_PARAMS_V4_1_HASH`) inside [loader.py](file:///c:/Users/VANSH/Documents/gameworld_ai_model/genesis/agents/loader.py) and structurally populates `AR_01E_FERTILITY`, `AR_01F_TRANSITIONS`, `AR_01H_FERT_WINDOW_ON`, `AR_01H_FERT_WINDOW_OFF`, and `AR_05_REPRODUCE` directly from the parameter file (`v4` rules/params remain bit-for-bit frozen).
+- **Hard Maternal Fertility Exit at `14,600` Ticks:** Under `v4_1`, `AR_01H_FERT_WINDOW_OFF` (`priority: 89`, `limit: 12`, `<= 256` ops at `N = 12`) matches `(is_fert_female == 1 OR repro_ready == 1) AND age_ticks >= 14600` and clears **both** `is_fert_female = 0` and `repro_ready = 0` before `AR_05_REPRODUCE` (`priority: 60`) runs, eliminating the `14,600–16,424` lingering `repro_ready = 1` edge case.
+- **Documented Mother / Father Fertility Asymmetry:**
+  - **Females (Mothers):** **`[5475, 14600)` ticks (`[15.0, 40.0)` years)** — calibrated via Tier 3 (`fertility_window_end_ticks = 14600`) to hold combined `Generation Time` safely inside `[20.0, 30.0]` years (`28.78–29.41y` across `101–105`; mean maternal age at birth `27.83–28.46y`).
+  - **Males (Fathers):** **`[5475, 16425)` ticks (`[15.0, 45.0)` years)** — `paternal_fertility_window_end_ticks = 16425` remains unchanged because `AR_01F_TRANSITIONS` couples male exit (`repro_ready_male = 0`) with the Band 2 mortality hazard transition (`50 -> 250 ppm` at age `45.0` years). Mean paternal age at birth sits `~1.9–3.0` years above mean maternal age (`29.74–30.92y` across `101–105`).
+
+
 
 
 

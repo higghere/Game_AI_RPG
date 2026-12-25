@@ -42,15 +42,39 @@ def run_calibration_simulation(
     initial_pop: int = 150,
     cooldown_ticks: int | None = None,
     calibration_mode: bool = False,
+    version: str = "v4",
 ) -> Dict[str, Any]:
-    """Execute a simulation under the human-scale life history architecture (v4/v4.5)."""
-    drive_increment = 80.0 / float(min_ibi_ticks)
-    cooldown = cooldown_ticks if cooldown_ticks is not None else 730
+    """Execute a simulation under the human-scale life history architecture (v4/v4.5/v4.1)."""
+    from genesis.agents.params import load_agents_params
+
+    norm_ver = "v4_1" if version in ("v4_1", "v4.1") else version
+    params_data = load_agents_params(norm_ver, verify_hash=True)
+    repro_cfg = params_data["actions"]["reproduction"]
+    paternal_fert_end_ticks = int(repro_cfg.get("paternal_fertility_window_end_ticks", 16425))
+    if norm_ver == "v4_1":
+        fecundability_ppm = int(repro_cfg["fecundability_ppm"])
+        food_gate_energy = float(repro_cfg["food_gate_energy_min"])
+        food_gate_biomass = float(repro_cfg["food_gate_biomass_min"])
+        food_gate_hunger_max = float(repro_cfg["food_gate_hunger_max"])
+        maturity_age_ticks = int(repro_cfg["maturity_age_ticks"])
+        fertility_window_end_ticks = int(repro_cfg["fertility_window_end_ticks"])
+        drive_increment = float(params_data["actions"]["metabolism"]["reproduction_drive_increment"])
+        cooldown = int(repro_cfg["interbirth_cooldown_ticks"])
+    else:
+        drive_increment = 80.0 / float(min_ibi_ticks)
+        cooldown = cooldown_ticks if cooldown_ticks is not None else 730
 
     print("=" * 80, flush=True)
     mode_label = "CALIBRATION" if (calibration_mode or (not nominal_mode and total_years == 100)) else "DIAGNOSTIC"
-    print(f"GENESIS PHASE 3g {mode_label} RUN: {candidate_id} | Seed {seed}", flush=True)
-    if nominal_mode:
+    print(f"GENESIS PHASE 3g {mode_label} RUN: {candidate_id} | Seed {seed} | Version {norm_ver}", flush=True)
+    if norm_ver == "v4_1":
+        print(
+            f"Parameters: Loaded natively from agents_params_v4_1.json (InitPop={initial_pop}, "
+            f"fec={fecundability_ppm} ppm, inc={drive_increment:.6f}, cd={cooldown}, "
+            f"fert_end_F={fertility_window_end_ticks}, fert_end_M={paternal_fert_end_ticks})",
+            flush=True,
+        )
+    elif nominal_mode:
         print(f"Parameters: Nominal v4.5 rules on disk (InitPop={initial_pop}, fec=1200 ppm, inc=0.080000, cd=730, mate_seek=4%, E_cap=200.0, birth_cost=55.0/parent)", flush=True)
     else:
         print(f"Parameters: InitPop={initial_pop} | Fecundability={fecundability_ppm} ppm | IBI={min_ibi_ticks} ticks ({min_ibi_ticks/365.0:.2f}y) | Increment={drive_increment:.6f} | Cooldown={cooldown}", flush=True)
@@ -66,9 +90,9 @@ def run_calibration_simulation(
     world = WorldState(seed=seed)
     load_ecosystem_schemas(world.schema_registry)
     load_ecosystem_resources(world.resources)
-    load_agents(world, version="v4")
+    load_agents(world, version=norm_ver)
 
-    if not nominal_mode:
+    if norm_ver != "v4_1" and not nominal_mode:
         parser = GRLParser()
 
         # 1. AR_01E_FERTILITY: update drive increment & fertility window end
@@ -117,9 +141,6 @@ def run_calibration_simulation(
     # 4. Founders: co-located male-female pairs from stationary quantile schedule
     if initial_pop % 2 != 0:
         raise ValueError(f"initial_pop must be even for co-located pair seeding, got {initial_pop}")
-    params_file = Path("genesis/agents/data/agents_params_v4.json")
-    with open(params_file, "r", encoding="utf-8") as f:
-        params_data = json.load(f)
     base_founders = params_data["founder_schedule"]["founders"]
     base_pairs = len(base_founders) // 2
     target_pairs = initial_pop // 2
@@ -188,7 +209,7 @@ def run_calibration_simulation(
             repro_ready=0,
         )
         if sex == 1:
-            world.entities.get_entity(eid).set_property("repro_ready_male", 1 if 5475 <= age < 16425 else 0)
+            world.entities.get_entity(eid).set_property("repro_ready_male", 1 if maturity_age_ticks <= age < paternal_fert_end_ticks else 0)
         else:
             world.entities.get_entity(eid).set_property("is_fert_female", 1 if maturity_age_ticks <= age < fertility_window_end_ticks else 0)
 
@@ -985,6 +1006,7 @@ if __name__ == "__main__":
     ap.add_argument("--log-every", type=int, default=10)
     ap.add_argument("--nominal", action="store_true")
     ap.add_argument("--calibration", action="store_true")
+    ap.add_argument("--version", default="v4")
     ap.add_argument("--initial-pop", type=int, default=150)
     args = ap.parse_args()
     run_calibration_simulation(
@@ -1000,4 +1022,5 @@ if __name__ == "__main__":
         initial_pop=args.initial_pop,
         cooldown_ticks=args.cooldown,
         calibration_mode=args.calibration,
+        version=args.version,
     )

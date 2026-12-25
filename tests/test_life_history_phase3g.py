@@ -1209,6 +1209,205 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
                 self.assertLessEqual(abs(cy - 2), 1)
         self.assertGreater(moves, 0)
 
+    def test_24_v4_1_loader_parity_and_no_birth_after_14600(self) -> None:
+        """Verify v4.1 loads natively from agents_params_v4_1.json with rule parity and zero births to mothers >14600 ticks."""
+        from genesis.grl.ast import rule_to_canonical_dict as to_canonical_dict
+        from genesis.grl.parser import GRLParser
+        from tests.test_agents_phase3 import create_test_plant
+
+        params = load_agents_params("v4_1", verify_hash=True)
+        repro = params["actions"]["reproduction"]
+        meta = params["actions"]["metabolism"]
+
+        def _fp_raw(val: object) -> str:
+            return str(FixedPoint.from_decimal_string(str(val)).raw_value)
+
+        # 1. Parity between agents_params_v4_1.json and loaded rules (both 'v4_1' and 'v4.1' aliases)
+        for alias in ("v4_1", "v4.1"):
+            w = WorldState(seed=42)
+            load_ecosystem_resources(w.resources)
+            load_agents(w, version=alias)
+
+            r05 = to_canonical_dict(w.rule_registry.get_rule("AR_05_REPRODUCE"))
+            gate_if = r05["effects"][1]
+            self.assertEqual(gate_if["condition"]["left"]["right"]["value"], _fp_raw(repro["food_gate_energy_min"]))
+            self.assertEqual(gate_if["condition"]["right"]["right"]["value"], _fp_raw(repro["food_gate_biomass_min"]))
+            hunger_if = gate_if["then"][0]["then"][0]
+            self.assertEqual(hunger_if["condition"]["left"]["right"]["value"], _fp_raw(repro["food_gate_hunger_max"]))
+            self.assertEqual(hunger_if["condition"]["right"]["right"]["value"], _fp_raw(repro["paternal_min_energy_for_mating"]))
+            fec_if = hunger_if["then"][0]
+            self.assertEqual(fec_if["condition"]["right"]["value"], str(repro["fecundability_ppm"]))
+            cd_nodes = [e for e in fec_if["then"] if e.get("op") == "SET_PROPERTY" and e.get("property") == "reproduction_cooldown"]
+            self.assertEqual(len(cd_nodes), 1)
+            self.assertEqual(cd_nodes[0]["value"]["value"], str(repro["interbirth_cooldown_ticks"]))
+
+            r01e = to_canonical_dict(w.rule_registry.get_rule("AR_01E_FERTILITY"))
+            self.assertEqual(r01e["effects"][0]["condition"]["left"]["right"]["value"], str(repro["maturity_age_ticks"]))
+            self.assertEqual(r01e["effects"][0]["condition"]["right"]["right"]["value"], str(repro["fertility_window_end_ticks"]))
+            self.assertEqual(r01e["effects"][0]["then"][0]["then"][0]["delta"]["value"], _fp_raw(meta["reproduction_drive_increment"]))
+            self.assertEqual(r01e["effects"][0]["then"][1]["condition"]["left"]["right"]["value"], _fp_raw(repro["reproduction_drive_threshold"]))
+
+            r01h_on = to_canonical_dict(w.rule_registry.get_rule("AR_01H_FERT_WINDOW_ON"))
+            age_on = r01h_on["target_selector"]["filter"]["right"]["right"]
+            self.assertEqual(age_on["left"]["right"]["value"], str(repro["maturity_age_ticks"]))
+            self.assertEqual(age_on["right"]["right"]["value"], str(repro["fertility_window_end_ticks"]))
+
+            r01h_off = to_canonical_dict(w.rule_registry.get_rule("AR_01H_FERT_WINDOW_OFF"))
+            self.assertEqual(r01h_off["target_selector"]["filter"]["right"]["right"]["value"], str(repro["fertility_window_end_ticks"]))
+            cleared_props = {e["property"] for e in r01h_off["effects"] if e.get("op") == "SET_PROPERTY"}
+            self.assertEqual(cleared_props, {"is_fert_female", "repro_ready"})
+
+            r01f = to_canonical_dict(w.rule_registry.get_rule("AR_01F_TRANSITIONS"))
+            self.assertEqual(r01f["effects"][0]["else"][0]["then"][0]["condition"]["right"]["value"], str(repro["paternal_fertility_window_end_ticks"]))
+
+        # Verify frozen v4 was NOT mutated by loading v4_1
+        w_v4 = WorldState(seed=42)
+        load_ecosystem_resources(w_v4.resources)
+        load_agents(w_v4, version="v4")
+        self.assertEqual(to_canonical_dict(w_v4.rule_registry.get_rule("AR_01E_FERTILITY"))["effects"][0]["condition"]["right"]["right"]["value"], "16425")
+        self.assertEqual(to_canonical_dict(w_v4.rule_registry.get_rule("AR_01H_FERT_WINDOW_OFF"))["target_selector"]["filter"]["right"]["right"]["value"], "16425")
+
+        # 2. Operation budget check for v4_1 AR_01H_FERT_WINDOW_OFF at N=12 (all matching and all non-matching)
+        for matching in (True, False):
+            w_op = WorldState(seed=1)
+            w_op.audit_level = "TRACE"
+            load_ecosystem_resources(w_op.resources)
+            load_agents(w_op, version="v4_1")
+            for _ in range(12):
+                eid = create_v4_test_agent(
+                    w_op, cell_x=0, cell_y=0, sex=0,
+                    age_ticks=(14600 if matching else 8000),
+                    repro_ready=(1 if matching else 0),
+                )
+                w_op.entities.get_entity(eid).set_property("is_fert_female", 1 if matching else 0)
+            ok, msg = w_op.rule_registry.interpreter.execute_rule(w_op.rule_registry.get_rule("AR_01H_FERT_WINDOW_OFF"), w_op, cell=(0, 0))
+            self.assertTrue(ok, f"v4_1 AR_01H_FERT_WINDOW_OFF failed (matching={matching}): {msg}")
+            rec = [e for e in w_op.event_journal.records if e.event_type == "rule_executed_success" and "AR_01H_FERT_WINDOW_OFF" in e.payload.get("rule_id", "")][-1]
+            self.assertLessEqual(int(rec.payload["operations_consumed"]), 256)
+
+        # 3. Behavioral boundary checks with forced fec=1000000
+        def _force_fec_1m(world: WorldState) -> None:
+            import copy
+            import json
+            from genesis.agents.loader import DATA_DIR, _apply_params_to_rule_dict
+            with open(DATA_DIR / "rules_v4" / "AR_05_REPRODUCE.json", "r", encoding="utf-8") as f:
+                rdict = json.load(f)
+            p_mod = copy.deepcopy(params)
+            p_mod["actions"]["reproduction"]["fecundability_ppm"] = 1000000
+            rdict = _apply_params_to_rule_dict(rdict, p_mod)
+            world.rule_registry.register_rule(GRLParser().parse_rule(rdict), world=world)
+
+        # (a) Crossing 14599 -> 14600+ with repro_ready=1, is_fert_female=1 -> 0 births at/after 14600
+        w_cross = WorldState(seed=7)
+        load_ecosystem_resources(w_cross.resources)
+        load_agents(w_cross, version="v4_1")
+        _force_fec_1m(w_cross)
+        create_test_plant(w_cross, cell_x=0, cell_y=0, biomass=25.0, energy=50.0)
+        fid = create_v4_test_agent(w_cross, cell_x=0, cell_y=0, sex=0, age_ticks=14599, energy=180.0, biomass=60.0, hunger=0.0, repro_ready=1, hazard_ppm=0)
+        w_cross.entities.get_entity(fid).set_property("is_fert_female", 1)
+        mid = create_v4_test_agent(w_cross, cell_x=0, cell_y=0, sex=1, age_ticks=15500, energy=180.0, biomass=60.0, hunger=0.0, hazard_ppm=0)
+        w_cross.entities.get_entity(mid).set_property("repro_ready_male", 1)
+        for _ in range(5):
+            w_cross.advance_tick()
+        self.assertEqual([e.id for e in w_cross.entities.all_entities() if e.entity_type == "agent" and e.id not in (fid, mid)], [])
+        self.assertEqual(w_cross.entities.get_entity(fid).get_property("is_fert_female"), 0)
+        self.assertEqual(w_cross.entities.get_entity(fid).get_property("repro_ready"), 0)
+
+        # (b) Stale repro_ready=1, is_fert_female=0 at 14601 -> 0 births
+        w_stale = WorldState(seed=8)
+        load_ecosystem_resources(w_stale.resources)
+        load_agents(w_stale, version="v4_1")
+        _force_fec_1m(w_stale)
+        create_test_plant(w_stale, cell_x=0, cell_y=0, biomass=25.0, energy=50.0)
+        fid_s = create_v4_test_agent(w_stale, cell_x=0, cell_y=0, sex=0, age_ticks=14601, energy=180.0, biomass=60.0, hunger=0.0, repro_ready=1, hazard_ppm=0)
+        w_stale.entities.get_entity(fid_s).set_property("is_fert_female", 0)
+        mid_s = create_v4_test_agent(w_stale, cell_x=0, cell_y=0, sex=1, age_ticks=15500, energy=180.0, biomass=60.0, hunger=0.0, hazard_ppm=0)
+        w_stale.entities.get_entity(mid_s).set_property("repro_ready_male", 1)
+        for _ in range(5):
+            w_stale.advance_tick()
+        self.assertEqual([e.id for e in w_stale.entities.all_entities() if e.entity_type == "agent" and e.id not in (fid_s, mid_s)], [])
+
+        # (c) Positive control: female at 14598 -> 14599 with male at 15500 (asymmetric paternal window) -> 1 birth
+        w_pos = WorldState(seed=9)
+        load_ecosystem_resources(w_pos.resources)
+        load_agents(w_pos, version="v4_1")
+        _force_fec_1m(w_pos)
+        create_test_plant(w_pos, cell_x=0, cell_y=0, biomass=25.0, energy=50.0)
+        fid_p = create_v4_test_agent(w_pos, cell_x=0, cell_y=0, sex=0, age_ticks=14598, energy=180.0, biomass=60.0, hunger=0.0, repro_ready=1, hazard_ppm=0)
+        w_pos.entities.get_entity(fid_p).set_property("is_fert_female", 1)
+        mid_p = create_v4_test_agent(w_pos, cell_x=0, cell_y=0, sex=1, age_ticks=15500, energy=180.0, biomass=60.0, hunger=0.0, hazard_ppm=0)
+        w_pos.entities.get_entity(mid_p).set_property("repro_ready_male", 1)
+        w_pos.advance_tick()
+        children = [e.id for e in w_pos.entities.all_entities() if e.entity_type == "agent" and e.id not in (fid_p, mid_p)]
+        self.assertEqual(len(children), 1)
+
+        # (d) End-to-end 10-year simulation with unmodified load_agents(version='v4_1'): 0 births to mother > 14600 ticks
+        from genesis.ecosystem import load_ecosystem_schemas
+
+        w_sim = WorldState(seed=101)
+        load_ecosystem_schemas(w_sim.schema_registry)
+        load_ecosystem_resources(w_sim.resources)
+        load_agents(w_sim, version="v4_1")
+        autos = []
+        for x in range(10):
+            for y in range(5):
+                peid = create_test_plant(w_sim, cell_x=x, cell_y=y, biomass=25.0, energy=50.0)
+                autos.append(w_sim.entities.get_entity(peid))
+        cap_val = FixedPoint.from_decimal_string("25.000000")
+        repl_val = FixedPoint.from_decimal_string("1.050000")
+        founders = params["founder_schedule"]["founders"]
+        seen_agent_ids = set()
+        for i, f in enumerate(founders):
+            pair_idx = i // 2
+            cx, cy = pair_idx % 10, (pair_idx // 10) % 5
+            age = int(f["age_ticks"])
+            sex = int(f["sex"])
+            ppm = 5 if age < 5475 else 50 if age < 16425 else 250 if age < 25550 else 1000 if age < 36500 else 1000000
+            eid = create_v4_test_agent(
+                w_sim, cell_x=cx, cell_y=cy, sex=sex, age_ticks=age,
+                biomass=50.0, energy=100.0,
+                hunger=float(f.get("initial_hunger", 0.0)),
+                thirst=float(f.get("initial_thirst", 0.0)),
+                reproduction_drive=float(f.get("initial_reproduction_drive", 0.0)),
+                reproduction_cooldown=int(f["initial_reproduction_cooldown"]),
+                hazard_ppm=ppm,
+            )
+            ent = w_sim.entities.get_entity(eid)
+            if sex == 1:
+                ent.set_property("repro_ready_male", 1 if 5475 <= age < 16425 else 0)
+            else:
+                ent.set_property("is_fert_female", 1 if 5475 <= age < 14600 else 0)
+            seen_agent_ids.add(eid)
+
+        births_checked = 0
+        max_mother_age = -1
+        for _ in range(10 * 365):
+            for auto in autos:
+                if auto and auto.is_active:
+                    cur_bm = auto.get_property("biomass")
+                    if cur_bm < cap_val:
+                        auto.set_property("biomass", min(cap_val, cur_bm + repl_val))
+            w_sim.advance_tick()
+            current_agents = {e.id for e in w_sim.entities.all_entities() if e.entity_type == "agent"}
+            new_births = current_agents - seen_agent_ids
+            if new_births:
+                seen_agent_ids |= new_births
+                edges = w_sim.relationships.all_edges()
+                for child_id in new_births:
+                    for ed in edges:
+                        if ed.rel_type == "parent_of" and ed.target_id == child_id:
+                            parent = w_sim.entities.get_entity(ed.source_id)
+                            if parent and parent.get_property("sex") == 0:
+                                m_age = int(parent.get_property("age_ticks"))
+                                max_mother_age = max(max_mother_age, m_age)
+                                births_checked += 1
+                                self.assertLessEqual(m_age, 14600, f"Birth occurred to mother older than 14600 ticks: age={m_age}")
+                            elif parent and parent.get_property("sex") == 1:
+                                f_age = int(parent.get_property("age_ticks"))
+                                self.assertLess(f_age, 16425, f"Birth occurred to father >= 16425 ticks: age={f_age}")
+        self.assertGreaterEqual(births_checked, 10, f"Expected >=10 births during 10y v4_1 simulation, got {births_checked}")
+        self.assertLessEqual(max_mother_age, 14600)
+
     @staticmethod
     def _run_cell_census(world: WorldState, cap: int = 12) -> tuple[int, dict[tuple[int, int], int]]:
         """Inspect all cells; return (total_skipped_agent_ticks, cell_densities)."""

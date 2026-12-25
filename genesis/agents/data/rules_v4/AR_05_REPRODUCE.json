@@ -50,49 +50,49 @@
       "condition": {
         "op": "AND",
         "left": {
-          "op": "NOT_EQUALS",
+          "op": "GREATER_THAN_OR_EQUAL",
           "left": {
             "op": "GET_PROPERTY",
-            "entity": "mate",
-            "property": "id"
+            "entity": "target",
+            "property": "energy"
           },
           "right": {
             "op": "LITERAL",
-            "type": "INT64",
-            "value": "0"
+            "type": "FIXED_POINT",
+            "value": "150.000000"
           }
         },
         "right": {
-          "op": "AND",
+          "op": "GREATER_THAN_OR_EQUAL",
           "left": {
-            "op": "GREATER_THAN_OR_EQUAL",
-            "left": {
-              "op": "GET_PROPERTY",
-              "entity": "target",
-              "property": "energy"
-            },
-            "right": {
-              "op": "LITERAL",
-              "type": "FIXED_POINT",
-              "value": "150.000000"
-            }
+            "op": "GET_PROPERTY",
+            "entity": "target",
+            "property": "biomass"
           },
           "right": {
-            "op": "GREATER_THAN_OR_EQUAL",
-            "left": {
-              "op": "GET_PROPERTY",
-              "entity": "target",
-              "property": "biomass"
-            },
-            "right": {
-              "op": "LITERAL",
-              "type": "FIXED_POINT",
-              "value": "45.000000"
-            }
+            "op": "LITERAL",
+            "type": "FIXED_POINT",
+            "value": "45.000000"
           }
         }
       },
       "then": [
+        {
+          "op": "IF",
+          "condition": {
+            "op": "NOT_EQUALS",
+            "left": {
+              "op": "GET_PROPERTY",
+              "entity": "mate",
+              "property": "id"
+            },
+            "right": {
+              "op": "LITERAL",
+              "type": "INT64",
+              "value": "0"
+            }
+          },
+          "then": [
         {
           "op": "IF",
           "condition": {
@@ -137,7 +137,7 @@
                 "right": {
                   "op": "LITERAL",
                   "type": "INT64",
-                  "value": "2200"
+                  "value": "1200"
                 }
               },
               "then": [
@@ -365,6 +365,11 @@
               "value": "0"
             },
             "natal_dispersed": {
+              "op": "LITERAL",
+              "type": "INT64",
+              "value": "0"
+            },
+            "is_fert_female": {
               "op": "LITERAL",
               "type": "INT64",
               "value": "0"
@@ -648,7 +653,10 @@
                 "value": "0"
               }
             }
-          ]
+              ]
+            }
+          ],
+          "else": []
         }
       ],
       "else": [

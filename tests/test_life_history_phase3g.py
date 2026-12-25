@@ -70,6 +70,7 @@ def create_v4_test_agent(
     ent.set_property("mut_scratch", 0)
     ent.set_property("mutated", (1 if age_ticks > 0 else 0) if mutated is None else mutated)
     ent.set_property("natal_dispersed", (1 if age_ticks >= 5475 else 0) if natal_dispersed is None else natal_dispersed)
+    ent.set_property("is_fert_female", 1 if (sex == 0 and 5475 <= age_ticks < 16425) else 0)
     return eid
 
 
@@ -80,7 +81,7 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
         """Verify agents_params_v4.json matches canonical SHA-256 hash."""
         params = load_agents_params(version="v4", verify_hash=True)
         computed = compute_canonical_params_hash(params)
-        expected = "7f458caaa666691bce8c3103071395a481c1ab314e52bf98a9800a22fd852c70"
+        expected = "5e8a041a5b5842c43966ecff6c652655489d0538483024dd9d8a37424518c5c4"
         self.assertEqual(computed, expected)
         self.assertEqual(FROZEN_AGENTS_PARAMS_V4_HASH, expected)
 
@@ -92,7 +93,7 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
         from genesis.grl.parser import GRLParser
 
         with open(DATA_DIR / "rules_v4" / "AR_05_REPRODUCE.json", "r", encoding="utf-8") as f:
-            rule_str = f.read().replace('"value": "2200"', f'"value": "{ppm}"')
+            rule_str = f.read().replace('"value": "1200"', f'"value": "{ppm}"')
         rule = GRLParser().parse_rule(json.loads(rule_str))
         world.rule_registry.register_rule(rule, world=world)
         return rule
@@ -340,6 +341,8 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
             "AR_01G_NATAL_DISPERSAL_A",
             "AR_01G_NATAL_DISPERSAL_B",
             "AR_01G_NATAL_DISPERSAL_C",
+            "AR_01H_FERT_WINDOW_ON",
+            "AR_01H_FERT_WINDOW_OFF",
             "AR_02A_STARVATION_MORTALITY",
             "AR_02B_SENESCENCE_MORTALITY",
             "AR_03_DRINK",
@@ -348,6 +351,8 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
             "AR_05B_NEWBORN_MUTATION",
             "AR_06_REST",
             "AR_07_FORAGE_MOVE",
+            "AR_07B_MATE_SEEK_F",
+            "AR_07B_MATE_SEEK_M",
             "AR_08_CROWDING_AVOIDANCE",
         ]:
             r_path = rules_dir / f"{r_name}.json"
@@ -686,8 +691,8 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
         computed_state_hash = w.compute_state_hash()
         computed_journal_hash = w.event_journal.last_hash
 
-        expected_state_hash = "b28222250b9bedcc3a42a3b551b8084b049fa0e563b1250a8aff89038c8fdcb6"
-        expected_journal_hash = "de88183a605e960302857c77a37f9eb5f72f3bbe9a8708de4428130a5a9949b6"
+        expected_state_hash = "b86327be763651795bb0d2723fe024eaa65bdd90599b29d4ca77fb5ccbf86802"
+        expected_journal_hash = "6a951cbf1f35ded7c0da6a06a2ff1db5ffe6aefbeac4bc82937cbb3e76af4457"
 
         self.assertEqual(computed_state_hash, expected_state_hash, "v4 500-tick state hash drifted")
         self.assertEqual(computed_journal_hash, expected_journal_hash, "v4 500-tick journal hash drifted")
@@ -882,7 +887,7 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
                 w_s.entities.destroy_entity(newest)
                 w_s.spatial_index.remove_entity(newest)
 
-        p = 2200.0 / 1000000.0
+        p = 1200.0 / 1000000.0
         exp = trials * p
         se = math.sqrt(trials * p * (1.0 - p))
         self.assertLessEqual(abs(births - exp), 3.0 * se, f"Births={births} outside 3 SE of {exp:.2f} +/- {3*se:.2f}")
@@ -1091,6 +1096,103 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
             for eid in eids:
                 ent = w.entities.get_entity(eid)
                 self.assertEqual((int(ent.get_property("cell_x")), int(ent.get_property("cell_y"))), pos_after_dispersal[eid])
+
+    def test_23_mate_seek_ops_pairs_stay_put_and_non_zero_clamped_step(self) -> None:
+        """Verify AR_01H/AR_07B fit <=256 ops in N=12 cells, pairs stay put, and unmated steps are non-zero clamped Moore moves."""
+        import json
+        from genesis.agents.loader import DATA_DIR
+        from genesis.grl.parser import GRLParser
+
+        # 1. AR_01H_FERT_WINDOW_ON/OFF with 12 simultaneous age-15 / age-45 crossings
+        for rule_id, age_val, init_flag, expected_flag in (
+            ("AR_01H_FERT_WINDOW_ON", 5475, 0, 1),
+            ("AR_01H_FERT_WINDOW_OFF", 16425, 1, 0),
+        ):
+            w = WorldState(seed=1)
+            w.audit_level = "TRACE"
+            load_ecosystem_resources(w.resources)
+            load_agents(w, version="v4")
+            eids = []
+            for _ in range(12):
+                eid = create_v4_test_agent(w, cell_x=0, cell_y=0, sex=0, age_ticks=age_val)
+                w.entities.get_entity(eid).set_property("is_fert_female", init_flag)
+                eids.append(eid)
+            ok, msg = w.rule_registry.interpreter.execute_rule(w.rule_registry.get_rule(rule_id), w, cell=(0, 0))
+            self.assertTrue(ok, f"{rule_id} failed: {msg}")
+            rec = [e for e in w.event_journal.records if e.event_type == "rule_executed_success" and rule_id in e.payload.get("rule_id", "")][-1]
+            self.assertLessEqual(int(rec.payload["operations_consumed"]), 256)
+            for eid in eids:
+                self.assertEqual(w.entities.get_entity(eid).get_property("is_fert_female"), expected_flag)
+
+        # 2. Forced-move worst case at N=12 for AR_07B_MATE_SEEK_F (corner 0,0) and AR_07B_MATE_SEEK_M (corner 9,4)
+        for fname, cx0, cy0, is_male in (
+            ("AR_07B_MATE_SEEK_F", 0, 0, False),
+            ("AR_07B_MATE_SEEK_M", 9, 4, True),
+        ):
+            w = WorldState(seed=17)
+            w.audit_level = "TRACE"
+            load_ecosystem_resources(w.resources)
+            load_agents(w, version="v4")
+            with open(DATA_DIR / "rules_v4" / f"{fname}.json", "r", encoding="utf-8") as f:
+                forced_str = f.read().replace('"value": "400"', '"value": "10000"')
+            w.rule_registry.register_rule(GRLParser().parse_rule(json.loads(forced_str)), world=w)
+
+            ids = []
+            for _ in range(12):
+                eid = create_v4_test_agent(w, cell_x=cx0, cell_y=cy0, sex=(1 if is_male else 0), age_ticks=7000, repro_ready=(0 if is_male else 1))
+                if is_male:
+                    w.entities.get_entity(eid).set_property("repro_ready_male", 1)
+                w.entities.get_entity(eid).set_property("action_taken", 0)
+                ids.append(eid)
+
+            ok, msg = w.rule_registry.interpreter.execute_rule(w.rule_registry.get_rule(fname), w, cell=(cx0, cy0))
+            self.assertTrue(ok, f"Worst-case {fname} failed: {msg}")
+            fails = [e for e in w.event_journal.records if e.event_type == "rule_execution_failed"]
+            self.assertEqual(fails, [])
+            rec = [e for e in w.event_journal.records if e.event_type == "rule_executed_success" and fname in e.payload.get("rule_id", "")][-1]
+            self.assertLessEqual(int(rec.payload["operations_consumed"]), 256)
+            for eid in ids:
+                ent = w.entities.get_entity(eid)
+                cx, cy = int(ent.get_property("cell_x")), int(ent.get_property("cell_y"))
+                self.assertTrue(0 <= cx <= 9 and 0 <= cy <= 4, f"OOB move to {(cx, cy)}")
+                self.assertLessEqual(abs(cx - cx0), 1)
+                self.assertLessEqual(abs(cy - cy0), 1)
+
+        # 3. Pairs stay put: 6 ready females + 6 ready males in (5,2) -> 0 moves across 50 seeds
+        for seed in range(1, 51):
+            w = WorldState(seed=seed)
+            load_ecosystem_resources(w.resources)
+            load_agents(w, version="v4")
+            ids = []
+            for _ in range(6):
+                feid = create_v4_test_agent(w, cell_x=5, cell_y=2, sex=0, age_ticks=7000, repro_ready=1)
+                w.entities.get_entity(feid).set_property("action_taken", 0)
+                meid = create_v4_test_agent(w, cell_x=5, cell_y=2, sex=1, age_ticks=7000)
+                w.entities.get_entity(meid).set_property("repro_ready_male", 1)
+                w.entities.get_entity(meid).set_property("action_taken", 0)
+                ids.extend([feid, meid])
+            w.rule_registry.interpreter.execute_rule(w.rule_registry.get_rule("AR_07B_MATE_SEEK_F"), w, cell=(5, 2))
+            w.rule_registry.interpreter.execute_rule(w.rule_registry.get_rule("AR_07B_MATE_SEEK_M"), w, cell=(5, 2))
+            for eid in ids:
+                ent = w.entities.get_entity(eid)
+                self.assertEqual((int(ent.get_property("cell_x")), int(ent.get_property("cell_y"))), (5, 2))
+
+        # 4. Isolated unmated female at interior (5,2) takes non-zero Moore steps at nominal 4%
+        moves = 0
+        for seed in range(1, 251):
+            w = WorldState(seed=seed)
+            load_ecosystem_resources(w.resources)
+            load_agents(w, version="v4")
+            eid = create_v4_test_agent(w, cell_x=5, cell_y=2, sex=0, age_ticks=7000, repro_ready=1)
+            w.entities.get_entity(eid).set_property("action_taken", 0)
+            w.rule_registry.interpreter.execute_rule(w.rule_registry.get_rule("AR_07B_MATE_SEEK_F"), w, cell=(5, 2))
+            ent = w.entities.get_entity(eid)
+            cx, cy = int(ent.get_property("cell_x")), int(ent.get_property("cell_y"))
+            if (cx, cy) != (5, 2):
+                moves += 1
+                self.assertLessEqual(abs(cx - 5), 1)
+                self.assertLessEqual(abs(cy - 2), 1)
+        self.assertGreater(moves, 0)
 
     @staticmethod
     def _run_cell_census(world: WorldState, cap: int = 12) -> tuple[int, dict[tuple[int, int], int]]:

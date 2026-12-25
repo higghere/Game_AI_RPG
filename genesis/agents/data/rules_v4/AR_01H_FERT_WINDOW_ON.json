@@ -1,0 +1,86 @@
+{
+  "rule_id": "AR_01H_FERT_WINDOW_ON",
+  "name": "Mark Female Fertility Window Entry (Age 15-44)",
+  "version": "2.0.0",
+  "author": "genesis_phase3g_v4.5",
+  "priority": 89,
+  "spatial_partitioned": true,
+  "target_selector": {
+    "entity_type": "agent",
+    "limit": 12,
+    "filter": {
+      "op": "AND",
+      "left": {
+        "op": "EQUALS",
+        "left": {
+          "op": "GET_PROPERTY",
+          "entity": "target",
+          "property": "is_fert_female"
+        },
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "0"
+        }
+      },
+      "right": {
+        "op": "AND",
+        "left": {
+          "op": "EQUALS",
+          "left": {
+            "op": "GET_PROPERTY",
+            "entity": "target",
+            "property": "sex"
+          },
+          "right": {
+            "op": "LITERAL",
+            "type": "INT64",
+            "value": "0"
+          }
+        },
+        "right": {
+          "op": "AND",
+          "left": {
+            "op": "GREATER_THAN_OR_EQUAL",
+            "left": {
+              "op": "GET_PROPERTY",
+              "entity": "target",
+              "property": "age_ticks"
+            },
+            "right": {
+              "op": "LITERAL",
+              "type": "INT64",
+              "value": "5475"
+            }
+          },
+          "right": {
+            "op": "LESS_THAN",
+            "left": {
+              "op": "GET_PROPERTY",
+              "entity": "target",
+              "property": "age_ticks"
+            },
+            "right": {
+              "op": "LITERAL",
+              "type": "INT64",
+              "value": "16425"
+            }
+          }
+        }
+      }
+    }
+  },
+  "preconditions": [],
+  "effects": [
+    {
+      "op": "SET_PROPERTY",
+      "entity": "target",
+      "property": "is_fert_female",
+      "value": {
+        "op": "LITERAL",
+        "type": "INT64",
+        "value": "1"
+      }
+    }
+  ]
+}

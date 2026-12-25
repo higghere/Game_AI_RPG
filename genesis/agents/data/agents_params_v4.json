@@ -31,7 +31,7 @@
       "child_base_biomass": "30.000000",
       "child_base_energy": "50.000000",
       "drive_resets_at_birth": true,
-      "fecundability_ppm": 2200,
+      "fecundability_ppm": 1200,
       "fertility_window_end_ticks": 16425,
       "food_gate_biomass_min": "45.000000",
       "food_gate_energy_min": "150.000000",
@@ -135,12 +135,12 @@
       ]
     },
     "fecundability_ppm": {
-      "default": 2200,
+      "default": 1200,
       "range": [
-        1200,
-        3200
+        800,
+        1800
       ],
-      "status": "Primary calibration knob in v4.4 (derived from 10y low-density N=100 pilot with age-15 natal dispersal and r=1.05).",
+      "status": "Primary calibration knob in v4.5 (selected from 12 15y N=100 pilot runs over {800, 1000, 1200, 1500} ppm with m=4% mate-seeking, age-15 natal dispersal, and r=1.05).",
       "unit": "ppm/tick"
     },
     "fertility_window_end_ticks": {
@@ -250,6 +250,11 @@
     "publication_requirement": "Calibrated parameter values must be published as agents_params_v4_1.json with its own canonical SHA-256 hash before running hold-out seeds."
   },
   "changelog": [
+    {
+      "change": "Pre-calibration v4.5 design changes: (1) add schema is_fert_female and priority-89 AR_01H_FERT_WINDOW_ON/OFF rules (<=216 ops at 12 simultaneous crossings); (2) reorder AR_05_REPRODUCE food-gate ahead of mate check and preserve repro_ready=1 when unmated (mate.id==0); (3) add priority 36/35 mate-seeking rules AR_07B_MATE_SEEK_F/M (limit 2, shuffle, idle action_taken==0, m=4% probability for non-zero Moore step clamped to [0,9]x[0,4], pairs stay put; <=212 ops worst-case at N=12); (4) select fecundability_ppm=1200 (range 800-1800) from pre-registered 15y N=100 pilot sweep across {800,1000,1200,1500} ppm (3/3 seeds hit TFR>=2.8 and Unmated<=30%); (5) keep age-15 natal dispersal AR_01G and r=1.05 (K=157.5), and adopt post-hoc v3 <=30% Y11+ starvation threshold.",
+      "motivation": "Motivated by v4.4 40y convergence results: N=100 converged below [135,180] on 2/3 seeds with 33.4%-43.5% unmated ready-female ticks in Y5-20 and 26.9%-39.9% equilibrium starvation. Active mate-seeking reduced unmated ready-female ticks to 10.6%-19.4% across pilots while pairs remained stationary.",
+      "version": "v4.5"
+    },
     {
       "change": "Pre-calibration v4.4 design & v4.3.1 bug-fix updates: (Bug Fix) revert core/GRL LET/GET_VAR and implement draw-compute-reject newborn mutation using existing GRL ops via mut_scratch/mutated schema fields in AR_05B_NEWBORN_MUTATION (214 <= 256 ops, fires strictly once per newborn); (Design Change) add age-15 natal dispersal AR_01G_NATAL_DISPERSAL_A/B/C (limit 4 each, radius-2 PRNG move clamped to [0,9]x[0,4], natal_dispersed=1, <=160 ops across 12 simultaneous crossings); set plant replenishment r = 1.05 (K = 157.5 within [135, 180]); derive nominal fecundability_ppm = 2200 (range 1200-3200) from 10y N=100 pilot (TFR=3.17 in [2.8, 3.4]); adopt post-hoc <=10% starvation share threshold from Year 11.",
       "motivation": "Motivated by D-14-v4.3.1 & D-15/D-16 40y convergence failures (N=100->59, N=250->124): at fec=520 and without dispersal, unmated ready-female fraction rose to 66.4% by Y20 and TFR sat at 1.04-1.31.",

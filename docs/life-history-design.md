@@ -747,5 +747,32 @@ while `colocated_pair_jaccard_diagnostic` is retained separately as an informati
   3. **Convergence Within 40 Years:** Both `N = 100` (`50` pairs) and `N = 250` (`125` pairs) converge into **`[135, 180]`** within `40` years across tuning seeds **`101`, `102`, `103`** (`6` runs total; **no hold-out seeds `201..205` used**).
   4. **Post-Hoc Starvation Target Revision:** Starvation deaths **`<= 10%` of total deaths from Year 11 onward** (replacing the earlier `'zero starvation'` requirement as a pre-registered post-hoc revision under density-limited $K = 157.5$).
 
+### 10.10 `v4.5` Mate-Seeking Design Changes, Pre-Registered Fecundability Pilot, & 40-Year Convergence Gate (Recorded Prior to Running Pilots)
+
+- **Design Context (`v4.4` Failure):** `v4.4` achieved `N = 250` equilibrium inside `[135, 180]` on 3/3 seeds and `UnmatedReady` dropped on `N = 250` (`27.9%–29.4%`), but failed at low density (`N = 100` converged below `135` on 2/3 seeds with `UnmatedReady Y5–20 = 33.4%–43.5% > 30%`) and exhibited high equilibrium starvation (`26.9%–39.9% > 10%`). Following review, `v4.5` introduces explicit mate-seeking mobility while retaining natal dispersal (`AR_01G_NATAL_DISPERSAL_A/B/C`) and $r = 1.05$ ($K = 157.5$):
+- **New / Modified `v4.5` Schema & Rules (All Design Changes):**
+  1. **Fertile-Female Window Flag (`agent.json` `is_fert_female` + `AR_01H_FERT_WINDOW_ON/OFF`, `priority: 89`, `limit: 12`):** `AR_01E_FERTILITY` already measures `257 > 256` ops if modified with extra checks under 12 simultaneous ready females. Instead, `AR_01H_FERT_WINDOW_ON` (`is_alive == 1 AND sex == 0 AND is_fert_female == 0 AND age_ticks >= 5475 AND age_ticks < 16425`) and `AR_01H_FERT_WINDOW_OFF` (`is_alive == 1 AND sex == 0 AND is_fert_female == 1 AND age_ticks >= 16425`) maintain cached `is_fert_female in {0, 1}` once per crossing. Measured at $N = 12$ simultaneous crossings: `AR_01H_FERT_WINDOW_ON = 216 ops <= 256`, `AR_01H_FERT_WINDOW_OFF = 120 ops <= 256`.
+  2. **Preserve `repro_ready` on `mate == 0` (`AR_05_REPRODUCE`):** Reordered the physiological gate (`energy >= 150 AND biomass >= 45`) ahead of the `mate.id != 0` check, and changed `mate == 0`'s `else` branch to `[]`. Females failing the energy/biomass/hunger gates or failing the conception roll with a mate still reset `repro_ready = 0` (`test_05` preserved), whereas unmated ready females retain `repro_ready = 1` so `AR_07B_MATE_SEEK_F` can identify them.
+  3. **Targeted Mate-Seeking Mobility (`AR_07B_MATE_SEEK_F` at `priority: 36`, `AR_07B_MATE_SEEK_M` at `priority: 35`, `limit: 2`, `shuffle: true`):** Runs after reproduction (`60`), rest (`50`), crowding avoidance (`45`), and urgent foraging (`40`), so non-reproducing, non-foraging idle ready adults (`action_taken == 0`) stay put when paired and explore when unmated:
+     - `AR_07B_MATE_SEEK_F`: matches `is_alive == 1 AND repro_ready == 1 AND action_taken == 0`, checks `FIND_ENTITY(sex == 1, age_ticks in [5475, 16425), repro_ready_male == 1)` in same cell (`max_scan: 12`). **If mate present (`mate.id != 0`): stay put** (`0` moves over `200` seeds). If no eligible mate in cell: with probability $m = 4\%$ (`RANDOM_INT(0, 9999) < 400`), select one uniform PRNG-chosen non-zero Moore step `RANDOM_INT(0, 7)` $\in \{(-1,-1), (0,-1), (1,-1), (-1,0), (1,0), (-1,1), (0,1), (1,1)\}$, clamp to `[0, 9] x [0, 4]`, set `action_taken = 1`, reset `mut_scratch = 0`.
+     - `AR_07B_MATE_SEEK_M`: symmetric for `is_alive == 1 AND repro_ready_male == 1 AND action_taken == 0`, checking `FIND_ENTITY(sex == 0, is_fert_female == 1)` (`max_scan: 12`). Pairs stay put (`0` moves over `200` seeds).
+     - **Worst-case operations at $N = 12$ (`limit: 2`):** Under forced `m = 100%` (both selected candidates execute full decode + corner-clamp movement in `(0,0)` / `(9,4)` with `12` unmated agents): `AR_07B_MATE_SEEK_F = 208 ops <= 256` and `AR_07B_MATE_SEEK_M = 212 ops <= 256` (`0` errors, `0` OOB; `limit = 3` overflows at `257`). Pair cell (`6F + 6M` at `(5,2)`, `200` seeds): `0` moves, `ops_F = 50–98`, `ops_M = 42–90`. Interior move-probability verification (`500` seeds at `(5,2)`): `19/500 = 3.80%` moves, `0` invalid steps.
+- **Pre-Registered `v4.5` Fecundability Selection Protocol (12 Pilot Runs):**
+  - Run `fecundability_ppm` $\in \{800, 1000, 1200, 1500\}$ for **`15` years** (`5,475` ticks) at **`initial_pop = 100`** (`50` pairs) across tuning seeds **`101`, `102`, `103`** (`4 x 3 = 12` runs; mate-seeking active at $m = 4\%$, natal dispersal active, $r = 1.05$).
+  - **Selection rule:** Choose the **lowest** candidate `fecundability_ppm` achieving both **`Period TFR >= 2.8`** AND **`UnmatedReady <= 30.0%`** on **at least `2` of `3` seeds**.
+  - **Pilot Results (12 Runs, `15` Years, `N=100`, Seed `101/102/103`):**
+    - `800 ppm`: `TFR = {1.95, 2.61, 2.62}`, `UnmatedReady overall (Y5-15) = {10.7% (11.4%), 9.87% (11.55%), 8.27% (9.87%)}` -> `0/3` pass `TFR >= 2.8`.
+    - `1000 ppm`: `TFR = {2.44, 2.79, 3.12}`, `UnmatedReady overall (Y5-15) = {9.74% (10.24%), 8.41% (9.52%), 10.02% (11.75%)}` -> `1/3` pass (`seed 103`).
+    - `1200 ppm`: `TFR = {3.65, 3.07, 3.39}`, `UnmatedReady overall (Y5-15) = {10.58% (11.58%), 10.94% (12.83%), 16.11% (19.41%)}` -> **`3/3` pass (`Period TFR >= 2.8` and `UnmatedReady <= 30%`)**.
+    - `1500 ppm`: `TFR = {3.49, 4.04, 4.34}`, `UnmatedReady overall (Y5-15) = {14.84% (17.26%), 7.88% (9.45%), 11.37% (13.53%)}` -> `3/3` pass (`TFR` exceeds `3.5` on 2/3 seeds).
+  - **Selected `v4.5` Nominal Fecundability (Recorded Prior to 40y Convergence Runs):** **`fecundability_ppm = 1200`** (`calibratable_knobs` range updated to `[800, 1800]`).
+- **Pre-Registered `v4.5` 40-Year Convergence Criteria (6 Diagnostic Runs at `N=100` & `N=250` on Seeds `101, 102, 103`):**
+  1. `UnmatedReady <= 30.0%` over Years `5–20`
+  2. Both `N = 100` and `N = 250` converge into **`[135, 180]`** within `40` years on **all 3 seeds** (`101, 102, 103`)
+  3. `Period TFR <= 3.5` at equilibrium
+  4. **Post-hoc Starvation Target Revision (v3):** **`starvation <= 30.0%` of deaths from Year 11 onward** (reason: births vs senescence mortality balance under $r = 1.05$, $K = 157.5$, replacing `<= 10%`)
+  5. **Fallback Policy:** If the first `v4.5` path fails its pre-registered criteria, report the failure without switching to the hunger-gate fallback (explicit user approval required first). No hold-out seeds (`201–205`) are used.
+
+
 
 

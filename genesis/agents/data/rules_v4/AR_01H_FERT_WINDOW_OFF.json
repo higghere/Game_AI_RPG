@@ -1,0 +1,54 @@
+{
+  "rule_id": "AR_01H_FERT_WINDOW_OFF",
+  "name": "Clear Female Fertility Window Exit (Age 45+)",
+  "version": "2.0.0",
+  "author": "genesis_phase3g_v4.5",
+  "priority": 89,
+  "spatial_partitioned": true,
+  "target_selector": {
+    "entity_type": "agent",
+    "limit": 12,
+    "filter": {
+      "op": "AND",
+      "left": {
+        "op": "EQUALS",
+        "left": {
+          "op": "GET_PROPERTY",
+          "entity": "target",
+          "property": "is_fert_female"
+        },
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "1"
+        }
+      },
+      "right": {
+        "op": "GREATER_THAN_OR_EQUAL",
+        "left": {
+          "op": "GET_PROPERTY",
+          "entity": "target",
+          "property": "age_ticks"
+        },
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "16425"
+        }
+      }
+    }
+  },
+  "preconditions": [],
+  "effects": [
+    {
+      "op": "SET_PROPERTY",
+      "entity": "target",
+      "property": "is_fert_female",
+      "value": {
+        "op": "LITERAL",
+        "type": "INT64",
+        "value": "0"
+      }
+    }
+  ]
+}

@@ -20,6 +20,7 @@ from genesis.substrate.world_state import WorldState
 from genesis.ecosystem.loader import load_ecosystem_resources
 from genesis.agents.loader import load_agents
 from genesis.agents.params import (
+    FROZEN_AGENTS_PARAMS_V4_1_HASH,
     FROZEN_AGENTS_PARAMS_V4_HASH,
     compute_canonical_params_hash,
     load_agents_params,
@@ -84,6 +85,20 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
         expected = "5e8a041a5b5842c43966ecff6c652655489d0538483024dd9d8a37424518c5c4"
         self.assertEqual(computed, expected)
         self.assertEqual(FROZEN_AGENTS_PARAMS_V4_HASH, expected)
+
+    def test_01b_params_v4_1_canonical_hash_and_knob_bounds(self) -> None:
+        """Verify calibrated agents_params_v4_1.json matches SHA-256 hash and stays within pre-registered knob bounds."""
+        expected_v41 = "97051de7e0ce0a5a85b630b9051568a33535d5ac35575a7b3e1c536e6f7c10ee"
+        p = load_agents_params(version="v4_1", verify_hash=True)
+        self.assertEqual(compute_canonical_params_hash(p), expected_v41)
+        self.assertEqual(FROZEN_AGENTS_PARAMS_V4_1_HASH, expected_v41)
+        knobs = p["calibratable_knobs"]
+        fec = int(p["actions"]["reproduction"]["fecundability_ppm"])
+        e_min = float(p["actions"]["reproduction"]["food_gate_energy_min"])
+        f_end = int(p["actions"]["reproduction"]["fertility_window_end_ticks"])
+        self.assertTrue(knobs["fecundability_ppm"]["range"][0] <= fec <= knobs["fecundability_ppm"]["range"][1])
+        self.assertTrue(float(knobs["food_gate_energy_min"]["range"][0]) <= e_min <= float(knobs["food_gate_energy_min"]["range"][1]))
+        self.assertTrue(knobs["fertility_window_end_ticks"]["range"][0] <= f_end <= knobs["fertility_window_end_ticks"]["range"][1])
 
     @staticmethod
     def _set_ar05_fecundability(world: WorldState, ppm: int = 1000000) -> Any:

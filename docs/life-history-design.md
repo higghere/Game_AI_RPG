@@ -773,6 +773,15 @@ while `colocated_pair_jaccard_diagnostic` is retained separately as an informati
   4. **Post-hoc Starvation Target Revision (v3):** **`starvation <= 30.0%` of deaths from Year 11 onward** (reason: births vs senescence mortality balance under $r = 1.05$, $K = 157.5$, replacing `<= 10%`)
   5. **Fallback Policy:** If the first `v4.5` path fails its pre-registered criteria, report the failure without switching to the hunger-gate fallback (explicit user approval required first). No hold-out seeds (`201–205`) are used.
 
+### 10.11 Stage 2 Calibration Summary & `agents_params_v4_1.json` Publication (`11 / 20` Runs)
+
+- **Calibration Outcome:** Under frozen `v4.5` rules (`phase3g-v4.5-pre-calibration-freeze`), pooled Stage-1 targets over Years `31–100` (`150` founders, `100` years, starvation catastrophe guard `<= 10%` of living pop/year):
+  - **Nominal `v4.5` (`C45-01`, `fec=1200`, `E_min=150`, `fert_end=16425`):** Passed Seed `101` (`score=0.0`, `GenTime=29.91y`) and `103` (`score=0.0`), but failed `3/5` confirmation seeds (`102`: `GenTime=30.26y`, `TFR=3.55`; `104`: `60+=1.32%`; `105`: `GenTime=30.35y`).
+  - **Tier 1 (`C45-02`, `fec=1000`, `Seed 101`):** Passed all metrics except `GenTime=30.02y > 30.0y` (`Mother=30.01y, Father=30.03y`).
+  - **Tier 3 (`C45-03`, `fec=1200`, `E_min=150`, `fert_end=14600`):** Because `GenTime > 30.0y` triggered Tier 3, female `fertility_window_end_ticks` was calibrated to `14600` ticks (`40.0` years, within pre-registered `[14600, 18250]`), keeping Band 2 mortality hazard at `16425`. **`C45-03` passed `5 / 5` tuning seeds (`101–105`) with `total_score = 0.0` on every seed** (`MeanDeathAge = 39.74–41.39y`, `GenTime = 28.78–29.41y`, `TFR = 2.57–2.98`, `Under-15 = 32.77–34.43%`, `60+ = 2.06–3.39%`, `Pop = [114, 153]`, `MaxYrStarvation = 1.43–2.10%`, `Cell Jaccard = 0.9168–0.9717`, `Member Jaccard = 0.9463–0.9634`, `0` quota/skip/OOB failures).
+- **Published Artifact:** [`genesis/agents/data/agents_params_v4_1.json`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/genesis/agents/data/agents_params_v4_1.json) (`SHA-256 = 97051de7e0ce0a5a85b630b9051568a33535d5ac35575a7b3e1c536e6f7c10ee`). Hold-out seeds `201–205` remain sealed pending review.
+
+
 
 
 

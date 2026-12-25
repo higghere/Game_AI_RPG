@@ -28,6 +28,10 @@ FROZEN_AGENTS_PARAMS_V4_HASH: str = (
     "5e8a041a5b5842c43966ecff6c652655489d0538483024dd9d8a37424518c5c4"
 )
 
+FROZEN_AGENTS_PARAMS_V4_1_HASH: str = (
+    "97051de7e0ce0a5a85b630b9051568a33535d5ac35575a7b3e1c536e6f7c10ee"
+)
+
 _CACHED_PARAMS: Dict[str, Dict[str, Any]] = {}
 
 
@@ -44,10 +48,11 @@ def load_agents_params(version: str = "v3", verify_hash: bool = True) -> Dict[st
         FileNotFoundError: If parameter file does not exist.
         ValueError: If file content does not match the frozen hash.
     """
-    if version in _CACHED_PARAMS:
-        return _CACHED_PARAMS[version]
+    norm_version = "v4_1" if version in ("v4_1", "v4.1") else version
+    if norm_version in _CACHED_PARAMS:
+        return _CACHED_PARAMS[norm_version]
 
-    file_path = DATA_DIR / f"agents_params_{version}.json"
+    file_path = DATA_DIR / f"agents_params_{norm_version}.json"
     if not file_path.is_file():
         raise FileNotFoundError(f"Agent parameter file not found: {file_path}")
 
@@ -57,10 +62,11 @@ def load_agents_params(version: str = "v3", verify_hash: bool = True) -> Dict[st
     if verify_hash:
         computed_hash = compute_canonical_params_hash(data)
         expected_hash = (
-            FROZEN_AGENTS_PARAMS_V1_HASH if version == "v1"
-            else FROZEN_AGENTS_PARAMS_V2_HASH if version == "v2"
-            else FROZEN_AGENTS_PARAMS_V3_HASH if version == "v3"
-            else FROZEN_AGENTS_PARAMS_V4_HASH if version == "v4"
+            FROZEN_AGENTS_PARAMS_V1_HASH if norm_version == "v1"
+            else FROZEN_AGENTS_PARAMS_V2_HASH if norm_version == "v2"
+            else FROZEN_AGENTS_PARAMS_V3_HASH if norm_version == "v3"
+            else FROZEN_AGENTS_PARAMS_V4_HASH if norm_version == "v4"
+            else FROZEN_AGENTS_PARAMS_V4_1_HASH if norm_version == "v4_1"
             else None
         )
         if expected_hash is not None and computed_hash != expected_hash:
@@ -71,5 +77,5 @@ def load_agents_params(version: str = "v3", verify_hash: bool = True) -> Dict[st
                 f"The frozen specification has been modified without bumping the version."
             )
 
-    _CACHED_PARAMS[version] = data
+    _CACHED_PARAMS[norm_version] = data
     return data

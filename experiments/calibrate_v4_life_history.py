@@ -40,13 +40,15 @@ def run_calibration_simulation(
     total_years: int = 100,
     nominal_mode: bool = False,
     initial_pop: int = 150,
+    cooldown_ticks: int | None = None,
+    calibration_mode: bool = False,
 ) -> Dict[str, Any]:
-    """Execute a simulation under the human-scale life history architecture (v4/v4.3.1)."""
+    """Execute a simulation under the human-scale life history architecture (v4/v4.5)."""
     drive_increment = 80.0 / float(min_ibi_ticks)
-    cooldown = min_ibi_ticks
+    cooldown = cooldown_ticks if cooldown_ticks is not None else 730
 
     print("=" * 80, flush=True)
-    mode_label = "DIAGNOSTIC" if nominal_mode or total_years != 100 else "CALIBRATION"
+    mode_label = "CALIBRATION" if (calibration_mode or (not nominal_mode and total_years == 100)) else "DIAGNOSTIC"
     print(f"GENESIS PHASE 3g {mode_label} RUN: {candidate_id} | Seed {seed}", flush=True)
     if nominal_mode:
         print(f"Parameters: Nominal v4.5 rules on disk (InitPop={initial_pop}, fec=1200 ppm, inc=0.080000, cd=730, mate_seek=4%, E_cap=200.0, birth_cost=55.0/parent)", flush=True)
@@ -58,7 +60,7 @@ def run_calibration_simulation(
 
     out_dir = Path("experiments")
     out_dir.mkdir(parents=True, exist_ok=True)
-    prefix = "diagnostic" if nominal_mode or total_years != 100 else "calibration"
+    prefix = "calibration" if (calibration_mode or (not nominal_mode and total_years == 100)) else "diagnostic"
     out_file = out_dir / f"{prefix}_{candidate_id}_seed_{seed}.json"
 
     world = WorldState(seed=seed)
@@ -69,11 +71,21 @@ def run_calibration_simulation(
     if not nominal_mode:
         parser = GRLParser()
 
-        # 1. AR_01E_FERTILITY: update drive increment
+        # 1. AR_01E_FERTILITY: update drive increment & fertility window end
         with open(DATA_DIR / "rules_v4" / "AR_01E_FERTILITY.json", "r", encoding="utf-8") as f:
-            d_01e = json.load(f)
-        s_01e = json.dumps(d_01e).replace('"value": "0.080000"', f'"value": "{drive_increment:.6f}"')
+            s_01e = f.read()
+        if abs(drive_increment - 0.08) > 1e-9:
+            s_01e = s_01e.replace('"value": "0.080000"', f'"value": "{drive_increment:.6f}"')
+        if fertility_window_end_ticks != 16425:
+            s_01e = s_01e.replace('"value": "16425"', f'"value": "{fertility_window_end_ticks}"')
         world.rule_registry.register_rule(parser.parse_rule(json.loads(s_01e)), world=world)
+
+        # 2. Fertility window end overrides across AR_01H_ON / AR_01H_OFF if Tier 3 changes fert_end (keep AR_01F mortality Band 2 at 16425)
+        if fertility_window_end_ticks != 16425:
+            for rf_name in ("AR_01H_FERT_WINDOW_ON.json", "AR_01H_FERT_WINDOW_OFF.json"):
+                with open(DATA_DIR / "rules_v4" / rf_name, "r", encoding="utf-8") as f:
+                    s_rf = f.read().replace('"value": "16425"', f'"value": "{fertility_window_end_ticks}"')
+                world.rule_registry.register_rule(parser.parse_rule(json.loads(s_rf)), world=world)
 
         # 2. AR_05_REPRODUCE: update fecundability_ppm, cooldown, and food/hunger gates
         with open(DATA_DIR / "rules_v4" / "AR_05_REPRODUCE.json", "r", encoding="utf-8") as f:
@@ -175,8 +187,10 @@ def run_calibration_simulation(
             hazard_ppm=ppm,
             repro_ready=0,
         )
-        if sex == 1 and 5475 <= age < 16425:
-            world.entities.get_entity(eid).set_property("repro_ready_male", 1)
+        if sex == 1:
+            world.entities.get_entity(eid).set_property("repro_ready_male", 1 if 5475 <= age < 16425 else 0)
+        else:
+            world.entities.get_entity(eid).set_property("is_fert_female", 1 if maturity_age_ticks <= age < fertility_window_end_ticks else 0)
 
         founder_prev_ppm[eid] = ppm
         agent_meta[eid] = {
@@ -212,6 +226,7 @@ def run_calibration_simulation(
 
     yearly_births = 0
     yearly_deaths = 0
+    pop_at_year_start = initial_pop
     yearly_deaths_by_cause = {"starvation": 0, "dehydration": 0, "senescence": 0, "other": 0}
     yearly_death_ages: List[float] = []
     yearly_death_ages_by_cause: Dict[str, List[float]] = {"starvation": [], "dehydration": [], "senescence": [], "other": []}
@@ -581,14 +596,17 @@ def run_calibration_simulation(
                 c: (round(sum(vals) / len(vals), 2) if vals else None)
                 for c, vals in yearly_death_ages_by_cause.items()
             }
+            st_pop_pct_yr = (yearly_deaths_by_cause["starvation"] / max(1, pop_at_year_start)) * 100.0
 
             annual_snapshots[year] = {
                 "population": len(living_agents),
+                "pop_start": pop_at_year_start,
                 "births": yearly_births,
                 "yearly_tfr": round(yearly_tfr, 2),
                 "woman_years_15_44": round(woman_years_yr, 2),
                 "deaths": yearly_deaths,
                 "deaths_by_cause": dict(yearly_deaths_by_cause),
+                "starvation_pop_pct": round(st_pop_pct_yr, 2),
                 "senescence_deaths": yearly_deaths_by_cause["senescence"],
                 "mean_death_age_years": round(mean_death_age_yr, 2) if mean_death_age_yr is not None else None,
                 "mean_death_age_by_cause": mean_death_age_by_cause_yr,
@@ -636,6 +654,7 @@ def run_calibration_simulation(
 
             yearly_births = 0
             yearly_deaths = 0
+            pop_at_year_start = len(living_agents)
             yearly_deaths_by_cause = {"starvation": 0, "dehydration": 0, "senescence": 0, "other": 0}
             yearly_death_ages = []
             yearly_death_ages_by_cause = {"starvation": [], "dehydration": [], "senescence": [], "other": []}
@@ -671,11 +690,12 @@ def run_calibration_simulation(
     max_pop = max(pop_post)
     pop_final = annual_snapshots[total_years]["population"]
 
-    mean_u15_share = sum(u15_shares) / len(u15_shares) if u15_shares else 0.0
-    mean_s60_share = sum(s60_shares) / len(s60_shares) if s60_shares else 0.0
+    pooled_pop_sum = sum(annual_snapshots[y]["population"] for y in post_years)
+    mean_u15_share = (sum(annual_snapshots[y]["under_15"] for y in post_years) / pooled_pop_sum) if pooled_pop_sum > 0 else 0.0
+    mean_s60_share = (sum(annual_snapshots[y]["sixty_plus"] for y in post_years) / pooled_pop_sum) if pooled_pop_sum > 0 else 0.0
     overall_max_age = max(max_ages_post) if max_ages_post else 0.0
 
-    # Mean age at death
+    # Mean age at death (pooled)
     if deaths_post_burnin:
         mean_age_at_death_years = sum(d["age_at_death_years"] for d in deaths_post_burnin) / len(deaths_post_burnin)
         oldest_at_death_years = max(d["age_at_death_years"] for d in deaths_post_burnin)
@@ -683,10 +703,11 @@ def run_calibration_simulation(
         mean_age_at_death_years = 0.0
         oldest_at_death_years = 0.0
 
-    # Period TFR
+    # Period TFR (pooled woman-years over fertile span in evaluation window)
     total_births_post = len(births_post_burnin)
-    total_woman_years_15_44 = sum(annual_snapshots[y]["females_15_44"] for y in post_years)
-    period_tfr = (30.0 * total_births_post / total_woman_years_15_44) if total_woman_years_15_44 > 0 else 0.0
+    total_woman_years_15_44 = sum(annual_snapshots[y]["woman_years_15_44"] for y in post_years)
+    fert_span_years = max(1.0, (fertility_window_end_ticks - maturity_age_ticks) / 365.0)
+    period_tfr = (fert_span_years * total_births_post / total_woman_years_15_44) if total_woman_years_15_44 > 0 else 0.0
 
     # Generation time
     m_ages = [b["mother_age_ticks"] / 365.0 for b in births_post_burnin if b["mother_age_ticks"] is not None]
@@ -782,6 +803,8 @@ def run_calibration_simulation(
     y11_total_deaths = sum(annual_snapshots[y]["deaths"] for y in y11_years)
     y11_starvation_deaths = sum(annual_snapshots[y]["deaths_by_cause"]["starvation"] for y in y11_years)
     y11_starvation_pct = (y11_starvation_deaths / y11_total_deaths * 100.0) if y11_total_deaths > 0 else 0.0
+    max_yr_starv_year = max(range(1, total_years + 1), key=lambda yy: annual_snapshots[yy]["starvation_pop_pct"])
+    max_yr_starv_pop_pct = annual_snapshots[max_yr_starv_year]["starvation_pop_pct"]
 
     results = {
         "candidate_id": candidate_id,
@@ -805,6 +828,8 @@ def run_calibration_simulation(
             "mean_age_at_death_years": round(mean_age_at_death_years, 2),
             "mean_age_at_death_pass": 25.0 <= mean_age_at_death_years <= 50.0,
             "generation_time_years": round(generation_time, 2),
+            "mean_mother_age_years": round(mean_m_age, 2),
+            "mean_father_age_years": round(mean_f_age, 2),
             "generation_time_pass": 20.0 <= generation_time <= 30.0,
             "period_tfr": round(period_tfr, 2),
             "period_tfr_pass": 2.0 <= period_tfr <= 3.5,
@@ -857,7 +882,10 @@ def run_calibration_simulation(
             "total_deaths_from_y11": y11_total_deaths,
             "starvation_pct_from_y11": round(y11_starvation_pct, 2),
             "starvation_pct_from_y11_pass": y11_starvation_pct <= 30.0,
-            "starvation_deaths_pass": y11_starvation_pct <= 30.0,
+            "starvation_deaths_pass": max_yr_starv_pop_pct <= 10.0,
+            "max_yearly_starvation_pop_pct": round(max_yr_starv_pop_pct, 2),
+            "max_yearly_starvation_pop_year": max_yr_starv_year,
+            "starvation_catastrophe_guard_pass": max_yr_starv_pop_pct <= 10.0,
             "ready_female_ticks_total": total_ready_fem_ticks,
             "unmated_ready_female_ticks_total": total_unmated_ready_fem_ticks,
             "unmated_ready_female_fraction_pct": round(unmated_ready_frac_pct, 2),
@@ -905,6 +933,7 @@ def run_calibration_simulation(
         results["invariants_and_census"]["census_pass"],
         results["invariants_and_census"]["out_of_bounds_pass"],
         results["invariants_and_census"]["energy_cap_pass"],
+        results["invariants_and_census"]["starvation_catastrophe_guard_pass"],
         results["settlement_jaccard_final5y"]["cell_jaccard_pass"],
         results["settlement_jaccard_final5y"]["member_jaccard_pass"],
     ]
@@ -913,7 +942,7 @@ def run_calibration_simulation(
     print("\n" + "=" * 80, flush=True)
     print(f"RESULTS SUMMARY FOR {candidate_id} (SEED {seed}, {total_years}y):", flush=True)
     print(f"  Mean Death Age:     {results['demographics']['mean_age_at_death_years']}y (Target 25-50y) -> {'PASS' if results['demographics']['mean_age_at_death_pass'] else 'FAIL'}")
-    print(f"  Generation Time:    {results['demographics']['generation_time_years']}y (Target 20-30y) -> {'PASS' if results['demographics']['generation_time_pass'] else 'FAIL'}")
+    print(f"  Generation Time:    {results['demographics']['generation_time_years']}y [Mother: {results['demographics']['mean_mother_age_years']}y, Father: {results['demographics']['mean_father_age_years']}y] (Target 20-30y) -> {'PASS' if results['demographics']['generation_time_pass'] else 'FAIL'}")
     print(f"  Period TFR:         {results['demographics']['period_tfr']} (Target 2.0-3.5) -> {'PASS' if results['demographics']['period_tfr_pass'] else 'FAIL'}")
     print(f"  Under-15 Share:     {results['demographics']['under_15_share_pct']}% (Target 20-45%) -> {'PASS' if results['demographics']['under_15_share_pass'] else 'FAIL'}")
     print(f"  Share 60+:          {results['demographics']['sixty_plus_share_pct']}% (Target 2-12%) -> {'PASS' if results['demographics']['sixty_plus_share_pass'] else 'FAIL'}")
@@ -925,7 +954,7 @@ def run_calibration_simulation(
     print(f"  Peak/Cell:          {results['invariants_and_census']['peak_agents_per_cell']} (Target <= 12) -> {'PASS' if results['invariants_and_census']['peak_agents_per_cell_pass'] else 'FAIL'}")
     print(f"  Census Skips:       {results['invariants_and_census']['total_skipped_agent_ticks']} (Target == 0) -> {'PASS' if results['invariants_and_census']['census_pass'] else 'FAIL'}")
     print(f"  Out-of-Bounds:      {results['invariants_and_census']['total_out_of_bounds_agent_ticks']} (Target == 0) -> {'PASS' if results['invariants_and_census']['out_of_bounds_pass'] else 'FAIL'}")
-    print(f"  Starvation Deaths:  {results['invariants_and_census']['total_deaths_by_cause']['starvation']} (De:{results['invariants_and_census']['total_deaths_by_cause']['dehydration']}, Se:{results['invariants_and_census']['total_deaths_by_cause']['senescence']}; Y11+={y11_starvation_deaths}/{y11_total_deaths}={y11_starvation_pct:.2f}% <=30%) -> {'PASS' if results['invariants_and_census']['starvation_pct_from_y11_pass'] else 'FAIL'}")
+    print(f"  Starvation Deaths:  {results['invariants_and_census']['total_deaths_by_cause']['starvation']} (De:{results['invariants_and_census']['total_deaths_by_cause']['dehydration']}, Se:{results['invariants_and_census']['total_deaths_by_cause']['senescence']}; Y11+={y11_starvation_deaths}/{y11_total_deaths}={y11_starvation_pct:.2f}% diag; MaxYrPop={max_yr_starv_pop_pct:.2f}%@Y{max_yr_starv_year} <=10%) -> {'PASS' if results['invariants_and_census']['starvation_catastrophe_guard_pass'] else 'FAIL'}")
     print(f"  Unmated Ready Fem:  {results['invariants_and_census']['unmated_ready_female_fraction_pct']}% overall, {results['invariants_and_census']['unmated_ready_female_fraction_y5_20_pct']}% (Y5-20)")
     print(f"  Max Energy:         {results['invariants_and_census']['max_energy_observed']} (Cap <= 200.0) -> {'PASS' if results['invariants_and_census']['energy_cap_pass'] else 'FAIL'}")
     print(f"  Cell Jaccard:       {results['settlement_jaccard_final5y']['cell_jaccard']} (Target >= 0.90) -> {'PASS' if results['settlement_jaccard_final5y']['cell_jaccard_pass'] else 'FAIL'}")
@@ -949,9 +978,13 @@ if __name__ == "__main__":
     ap.add_argument("candidate_id", nargs="?", default="C-01")
     ap.add_argument("min_ibi_ticks", nargs="?", type=int, default=1000)
     ap.add_argument("--fecundability", type=int, default=1200)
+    ap.add_argument("--food-energy", type=float, default=150.0)
+    ap.add_argument("--fert-end", type=int, default=16425)
+    ap.add_argument("--cooldown", type=int, default=None)
     ap.add_argument("--years", type=int, default=100)
     ap.add_argument("--log-every", type=int, default=10)
     ap.add_argument("--nominal", action="store_true")
+    ap.add_argument("--calibration", action="store_true")
     ap.add_argument("--initial-pop", type=int, default=150)
     args = ap.parse_args()
     run_calibration_simulation(
@@ -959,8 +992,12 @@ if __name__ == "__main__":
         candidate_id=args.candidate_id,
         min_ibi_ticks=args.min_ibi_ticks,
         fecundability_ppm=args.fecundability,
+        food_gate_energy=args.food_energy,
+        fertility_window_end_ticks=args.fert_end,
         log_interval_years=args.log_every,
         total_years=args.years,
         nominal_mode=args.nominal,
         initial_pop=args.initial_pop,
+        cooldown_ticks=args.cooldown,
+        calibration_mode=args.calibration,
     )

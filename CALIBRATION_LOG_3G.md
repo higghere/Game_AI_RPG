@@ -1,6 +1,6 @@
 # GENESIS Phase 3g Calibration & Diagnostic Log (Human-Scale Life History)
 
-> **Calibration Budget Status:** **11 / 20 runs consumed (`C45-01` ×5, `C45-02` ×1, `C45-03` ×5).** All pre-v4.5 entries (`D-01` through `D-20`, `P-*`, and `P45-*`) are exploratory/diagnostic runs excluded from the 20-run budget. Calibrated **`agents_params_v4_1.json`** (`97051de7...`) passed `5/5` tuning seeds (`101–105`) with `total_score = 0.0` and is paused for review prior to any hold-out run.
+> **Calibration Budget Status:** **16 / 20 runs consumed (`C45-01` ×5, `C45-02` ×1, `C45-03` ×5, `C45-04-v41` ×5).** All pre-v4.5 entries (`D-01` through `D-20`, `P-*`, and `P45-*`) are exploratory/diagnostic runs excluded from the 20-run budget. Calibrated **`agents_params_v4_1.json`** (`97051de7...`) passed `5/5` tuning seeds (`101–105`) with `total_score = 0.0` both in `C45-03` and under native `v4_1` loading (`C45-04-v41`, final pops `118–159`), and is paused pending review and green Ubuntu CI before any hold-out run.
 > **Seed Partition Policy:** Exploratory tuning seeds **`101–110`** are uncapped for design/pilot diagnostics; calibration runs used tuning seeds `101–105`. Hold-out seeds **`201–205`** remain strictly sealed and unused across all runs.
 
 ---
@@ -46,11 +46,11 @@
 
 ---
 
-## 3. Official Stage 2 Calibration Protocol & Ledger (11 / 20 Consumed)
+## 3. Official Stage 2 Calibration Protocol & Ledger (16 / 20 Consumed)
 
 - **Calibration Gate Targets (Years 31–100 Pooled):** Original Stage-1 target list (`Mean Death Age [25, 50]`, `Period TFR [2.0, 3.5]`, `Generation Time [20, 30]`, `Under-15 [20%, 45%]`, `60+ [2%, 12%]`, `Oldest <= 100y`, `Pop [100, 300]`, `Cell/Member Jaccard >= 0.90`, `Quota/Skips/OOB == 0`, `Peak/Cell <= 12`, `Max Energy <= 200.0`) plus **Starvation Catastrophe Guard** (no year above `10%` of the living population dying of starvation; Y11+ starvation share retained as diagnostic).
 - **Knob Order:** Tier 1 `fecundability_ppm` (`800–1500` step `200`); Tier 2 `food_gate_energy_min` (`150–180` step `10`); Tier 3 `fertility_window_end_ticks` (`14600–18250`) only if Generation Time `> 30`.
-- **Total Calibration Budget:** **11 / 20 consumed** (`9` remaining).
+- **Total Calibration Budget:** **16 / 20 consumed** (`4` remaining).
 
 | Budget # | Run ID | Seed | Parameters (`fec`, `E_min`, `fert_end`) | Y31–100 Vital Stats | Invariants & Jaccards | Outcome (`Score`) |
 |:---:|:---:|:---:|:---|:---|:---|:---|
@@ -65,6 +65,11 @@
 | **9** | `C45-03` | 103 | Tier 3 (`1200`, `150`, **`14600`**) | MDA `39.99y`, Gen `28.78y` (`M:27.83, F:29.74`), TFR `2.57`, `<15` `34.43%`, `60+` `2.60%`, Pop `[119,144]` (`126`) | MaxStYr `1.48%@Y36`, StY11+ `6.35%`, PkC `8`, CellJ `0.9358`, MemJ `0.9468` | **PASS** (`0.0`) |
 | **10** | `C45-03` | 104 | Tier 3 (`1200`, `150`, **`14600`**) | MDA `40.90y`, Gen `28.85y` (`M:27.92, F:29.78`), TFR `2.84`, `<15` `32.77%`, `60+` `3.37%`, Pop `[121,144]` (`125`) | MaxStYr `1.96%@Y9`, StY11+ `8.15%`, PkC `9`, CellJ `0.9558`, MemJ `0.9463` | **PASS** (`0.0`) |
 | **11** | `C45-03` | 105 | Tier 3 (`1200`, `150`, **`14600`**) | MDA `39.74y`, Gen `29.32y` (`M:28.43, F:30.22`), TFR `2.94`, `<15` `33.91%`, `60+` `2.06%`, Pop `[114,149]` (`120`) | MaxStYr `2.10%@Y31`, StY11+ `7.85%`, PkC `8`, CellJ `0.9168`, MemJ `0.9518` | **PASS** (`0.0`) |
+| **12** | `C45-04-v41` | 101 | Native `v4_1` (`1200`, `150`, **`14600`**, hard exit) | MDA `41.34y`, Gen `28.77y` (`M:28.01, F:29.54`), TFR `2.42`, `<15` `33.62%`, `60+` `2.81%`, Pop `[123,146]` (`140`) | MaxStYr `1.55%@Y54`, StY11+ `7.87%`, PkC `9`, CellJ `0.9920`, MemJ `0.9586` | **PASS** (`0.0`) |
+| **13** | `C45-04-v41` | 102 | Native `v4_1` (`1200`, `150`, **`14600`**, hard exit) | MDA `36.36y`, Gen `29.28y` (`M:28.19, F:30.38`), TFR `2.83`, `<15` `35.09%`, `60+` `2.93%`, Pop `[134,162]` (`138`) | MaxStYr `1.99%@Y85`, StY11+ `15.07%`, PkC `9`, CellJ `0.9800`, MemJ `0.9558` | **PASS** (`0.0`) |
+| **14** | `C45-04-v41` | 103 | Native `v4_1` (`1200`, `150`, **`14600`**, hard exit) | MDA `39.12y`, Gen `29.08y` (`M:28.32, F:29.84`), TFR `2.73`, `<15` `35.97%`, `60+` `2.62%`, Pop `[121,147]` (`137`) | MaxStYr `2.04%@Y28`, StY11+ `10.40%`, PkC `9`, CellJ `0.9880`, MemJ `0.9616` | **PASS** (`0.0`) |
+| **15** | `C45-04-v41` | 104 | Native `v4_1` (`1200`, `150`, **`14600`**, hard exit) | MDA `40.52y`, Gen `29.53y` (`M:28.47, F:30.59`), TFR `2.99`, `<15` `32.75%`, `60+` `2.64%`, Pop `[117,143]` (`118`) | MaxStYr `1.96%@Y9`, StY11+ `9.48%`, PkC `9`, CellJ `0.9512`, MemJ `0.9460` | **PASS** (`0.0`) |
+| **16** | `C45-04-v41` | 105 | Native `v4_1` (`1200`, `150`, **`14600`**, hard exit) | MDA `37.80y`, Gen `28.54y` (`M:28.36, F:28.72`), TFR `2.77`, `<15` `36.97%`, `60+` `2.38%`, Pop `[127,161]` (`159`) | MaxStYr `1.86%@Y90`, StY11+ `11.44%`, PkC `9`, CellJ `0.9920`, MemJ `0.9575` | **PASS** (`0.0`) |
 
 - **Published Parameter Artifact:** [`genesis/agents/data/agents_params_v4_1.json`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/genesis/agents/data/agents_params_v4_1.json) (`SHA-256`: `97051de7e0ce0a5a85b630b9051568a33535d5ac35575a7b3e1c536e6f7c10ee`).
 - **Pre-Registered Hold-Out Seeds:** `[201, 202, 203, 204, 205]` (Strictly sealed and verified unused across all `D-*`, `P-*`, `P45-*`, and `C45-*` runs until evaluator sign-off to run hold-out validation).

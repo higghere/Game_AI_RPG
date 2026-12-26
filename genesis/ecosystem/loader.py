@@ -23,7 +23,7 @@ DATA_DIR = Path(__file__).resolve().parent / "data"
 def load_ecosystem_schemas(registry: SchemaRegistry) -> None:
     """Load and register organism entity schemas from JSON declarations."""
     schemas_dir = DATA_DIR / "schemas"
-    schema_files = sorted(schemas_dir.glob("*.json"))
+    schema_files = sorted(schemas_dir.glob("*.json"), key=lambda p: p.name)
     for file_path in schema_files:
         with open(file_path, "r", encoding="utf-8") as f:
             data = json.load(f)
@@ -83,7 +83,7 @@ def load_ecosystem_resources(registry: ResourceRegistry) -> None:
 def load_ecosystem_rules(rule_registry: RuleRegistry, world: WorldState) -> None:
     """Parse and prospectively register human bootstrap rules."""
     rules_dir = DATA_DIR / "rules"
-    rule_files = sorted(rules_dir.glob("*.json"))
+    rule_files = sorted(rules_dir.glob("*.json"), key=lambda p: p.name)
     parser = GRLParser()
     for file_path in rule_files:
         with open(file_path, "r", encoding="utf-8") as f:

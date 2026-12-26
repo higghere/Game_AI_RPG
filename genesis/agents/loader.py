@@ -117,7 +117,7 @@ def load_agent_schemas(registry: SchemaRegistry, version: str = "v3") -> None:
     norm_ver = _normalize_version(version)
     schema_dir_name = "schemas" if norm_ver == "v3" else ("schemas_v4" if norm_ver == "v4_1" else f"schemas_{norm_ver}")
     schemas_dir = DATA_DIR / schema_dir_name
-    schema_files = sorted(schemas_dir.glob("*.json"))
+    schema_files = sorted(schemas_dir.glob("*.json"), key=lambda p: p.name)
     for file_path in schema_files:
         with open(file_path, "r", encoding="utf-8") as f:
             data = json.load(f)
@@ -162,7 +162,7 @@ def load_agent_rules(
     rules_dir_name = "rules" if norm_ver == "v3" else ("rules_v4" if norm_ver == "v4_1" else f"rules_{norm_ver}")
     rules_dir = DATA_DIR / rules_dir_name
     params_data = load_agents_params("v4_1", verify_hash=True) if norm_ver == "v4_1" else None
-    rule_files = sorted(rules_dir.glob("*.json"))
+    rule_files = sorted(rules_dir.glob("*.json"), key=lambda p: p.name)
     parser = GRLParser()
     for file_path in rule_files:
         with open(file_path, "r", encoding="utf-8") as f:

@@ -707,8 +707,13 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
         computed_state_hash = w.compute_state_hash()
         computed_journal_hash = w.event_journal.last_hash
 
+        installed_ids = [r.payload["rule_id"] for r in w.event_journal.records if r.event_type == "rule_installed"]
+        self.assertEqual(installed_ids, sorted(installed_ids), "rule_installed order must be OS-independent ASCII sorted")
+        self.assertLess(installed_ids.index("AR_05B_NEWBORN_MUTATION"), installed_ids.index("AR_05_REPRODUCE"))
+        self.assertLess(installed_ids.index("AR_07B_MATE_SEEK_F"), installed_ids.index("AR_07_FORAGE_MOVE"))
+
         expected_state_hash = "b86327be763651795bb0d2723fe024eaa65bdd90599b29d4ca77fb5ccbf86802"
-        expected_journal_hash = "6a951cbf1f35ded7c0da6a06a2ff1db5ffe6aefbeac4bc82937cbb3e76af4457"
+        expected_journal_hash = "bb99a2d13802680edf35394018c9ca5dff661c02519ca4f709e4798ea49fdf5a"
 
         self.assertEqual(computed_state_hash, expected_state_hash, "v4 500-tick state hash drifted")
         self.assertEqual(computed_journal_hash, expected_journal_hash, "v4 500-tick journal hash drifted")

@@ -1,0 +1,91 @@
+name: GENESIS Seed 201 Ubuntu Determinism Check
+
+on:
+  workflow_dispatch:
+    inputs:
+      baseline_path:
+        description: "Baseline JSON containing final_state_hash and final_journal_hash (default: committed determinism baseline; original untracked experiments/holdout_H41_seed_201.json predated hash capture)"
+        required: false
+        default: "experiments/determinism_baseline_H41_seed_201.json"
+
+jobs:
+  determinism-seed201:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python 3.12
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Run seed 201 (100y, v4_1) and verify final state and journal hashes
+      shell: bash
+      env:
+        BASELINE_PATH: ${{ inputs.baseline_path }}
+      run: |
+        python - <<'PY'
+        import json, os, sys
+        from pathlib import Path
+
+        baseline_path = Path(os.environ["BASELINE_PATH"])
+        if not baseline_path.is_file():
+            print(f"::error title=Missing baseline::{baseline_path} not found", flush=True)
+            sys.exit(1)
+
+        baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
+        expected_state = baseline.get("final_state_hash")
+        expected_journal = baseline.get("final_journal_hash")
+        if not expected_state or not expected_journal:
+            print(
+                f"::error title=Missing hashes::{baseline_path} lacks final_state_hash/final_journal_hash",
+                flush=True,
+            )
+            sys.exit(1)
+
+        sys.path.insert(0, os.path.abspath("."))
+        from experiments.calibrate_v4_life_history import run_calibration_simulation
+
+        out_path = "scratch/ubuntu_determinism_seed_201.json"
+        res = run_calibration_simulation(
+            seed=201,
+            candidate_id="H41_DET",
+            total_years=100,
+            log_interval_years=10,
+            version="v4_1",
+            holdout_mode=True,
+            run_emergence_v2=False,
+            output_path=out_path,
+        )
+
+        actual_state = res["final_state_hash"]
+        actual_journal = res["final_journal_hash"]
+        state_ok = actual_state == expected_state
+        journal_ok = actual_journal == expected_journal
+
+        summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+        lines = [
+            "### Ubuntu Determinism Check — Seed 201 (100y, v4_1)",
+            f"- Baseline: `{baseline_path}`",
+            f"- Expected state hash: `{expected_state}`",
+            f"- Actual state hash:   `{actual_state}` ({'MATCH' if state_ok else 'MISMATCH'})",
+            f"- Expected journal hash: `{expected_journal}`",
+            f"- Actual journal hash:   `{actual_journal}` ({'MATCH' if journal_ok else 'MISMATCH'})",
+            f"- Final population: `{res['demographics']['population_final']}`",
+            f"- Total score (6 dec): `{res['score_breakdown']['total_score']:.6f}`",
+        ]
+        if summary_path:
+            with open(summary_path, "a", encoding="utf-8") as sf:
+                sf.write("\n".join(lines) + "\n")
+
+        if not (state_ok and journal_ok):
+            print(
+                f"::error title=Hash mismatch::state_ok={state_ok} journal_ok={journal_ok} "
+                f"expected=({expected_state}, {expected_journal}) actual=({actual_state}, {actual_journal})",
+                flush=True,
+            )
+            sys.exit(1)
+
+        print("DETERMINISM CHECK PASSED: state and journal hashes match bit-for-bit.", flush=True)
+        PY

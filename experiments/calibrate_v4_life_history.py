@@ -47,6 +47,7 @@ def run_calibration_simulation(
     version: str = "v4",
     holdout_mode: bool = False,
     run_emergence_v2: bool = False,
+    output_path: str | None = None,
 ) -> Dict[str, Any]:
     """Execute a simulation under the human-scale life history architecture (v4/v4.5/v4.1)."""
     from genesis.agents.params import compute_canonical_params_hash, load_agents_params
@@ -107,7 +108,8 @@ def run_calibration_simulation(
     out_dir = Path("experiments")
     out_dir.mkdir(parents=True, exist_ok=True)
     prefix = "holdout" if holdout_mode else ("calibration" if (calibration_mode or (not nominal_mode and total_years == 100)) else "diagnostic")
-    out_file = out_dir / f"{prefix}_{candidate_id}_seed_{seed}.json"
+    out_file = Path(output_path) if output_path else (out_dir / f"{prefix}_{candidate_id}_seed_{seed}.json")
+    out_file.parent.mkdir(parents=True, exist_ok=True)
 
     world = WorldState(seed=seed)
     load_ecosystem_schemas(world.schema_registry)
@@ -879,13 +881,17 @@ def run_calibration_simulation(
             "tfr": round(d_tfr, 2),
         })
 
+    final_state_hash = world.compute_state_hash()
+    final_journal_hash = world.event_journal.last_hash
+
     emergence_v2_result: Dict[str, Any] | None = None
     if run_emergence_v2:
         from genesis.agents.binding import AGENT_NOT_APPLICABLE_EMERGENCE_MEASURES, get_agent_analysis_binding
         from genesis.analysis.metrics import measure_cultural_spread, measure_group, measure_settlement
         from genesis.analysis.params import load_emergence_params
 
-        pre_hash = world.compute_state_hash()
+        pre_hash = final_state_hash
+        pre_jhash = final_journal_hash
         em_extent = (0, 0, grid_w - 1, grid_h - 1)
         em_cell_size = FixedPoint.from_int(1)
         binding = get_agent_analysis_binding(world_extent=em_extent, cell_size=em_cell_size)
@@ -896,13 +902,14 @@ def run_calibration_simulation(
         group_v1 = measure_group(world, window_start_tick=win_start, window_end_tick=total_ticks, binding=binding)
         culture_v1 = measure_cultural_spread(world, eval_tick=total_ticks, window_start_tick=win_start, binding=binding)
         post_hash = world.compute_state_hash()
+        post_jhash = world.event_journal.last_hash
         emergence_v2_result = {
             "binding": {
                 "world_extent": list(em_extent),
                 "cell_size": str(em_cell_size),
             },
             "sample_years": [s["year"] for s in final_5_samples],
-            "state_hash_unchanged": (pre_hash == post_hash),
+            "state_hash_unchanged": (pre_hash == post_hash and pre_jhash == post_jhash),
             "settlement_v2": settlement_v2,
             "group_status": "NOT_APPLICABLE",
             "group_verdict": group_v1,
@@ -916,6 +923,8 @@ def run_calibration_simulation(
         "seed": seed,
         "status": "completed",
         "provenance": provenance,
+        "final_state_hash": final_state_hash,
+        "final_journal_hash": final_journal_hash,
         "initial_population": initial_pop,
         "parameters": {
             "fecundability_ppm": fecundability_ppm,
@@ -1004,15 +1013,15 @@ def run_calibration_simulation(
             "member_jaccard_pass": mean_member_jaccard >= 0.90,
         },
         "score_breakdown": {
-            "penalty_death_age": round(p_death_age, 4),
-            "penalty_tfr": round(p_tfr, 4),
-            "penalty_gen_time": round(p_gen_time, 4),
-            "penalty_under_15": round(p_u15, 4),
-            "penalty_sixty_plus": round(p_s60, 4),
-            "base_score": round(base_score, 4),
-            "population_penalty": round(pop_penalty, 4),
-            "oldest_penalty": round(oldest_penalty, 4),
-            "total_score": round(total_score, 4),
+            "penalty_death_age": round(p_death_age, 6),
+            "penalty_tfr": round(p_tfr, 6),
+            "penalty_gen_time": round(p_gen_time, 6),
+            "penalty_under_15": round(p_u15, 6),
+            "penalty_sixty_plus": round(p_s60, 6),
+            "base_score": round(base_score, 6),
+            "population_penalty": round(pop_penalty, 6),
+            "oldest_penalty": round(oldest_penalty, 6),
+            "total_score": round(total_score, 6),
         },
         "diagnostics": {
             "observed_mean_ibi_years": round(observed_mean_ibi_years, 2),
@@ -1067,7 +1076,9 @@ def run_calibration_simulation(
     print(f"  Max Energy:         {results['invariants_and_census']['max_energy_observed']} (Cap <= 200.0) -> {'PASS' if results['invariants_and_census']['energy_cap_pass'] else 'FAIL'}")
     print(f"  Cell Jaccard:       {results['settlement_jaccard_final5y']['cell_jaccard']} (Target >= 0.90) -> {'PASS' if results['settlement_jaccard_final5y']['cell_jaccard_pass'] else 'FAIL'}")
     print(f"  Member Jaccard:     {results['settlement_jaccard_final5y']['member_jaccard']} (Target >= 0.90) -> {'PASS' if results['settlement_jaccard_final5y']['member_jaccard_pass'] else 'FAIL'}")
-    print(f"  STRUCTURED SCORE:   Total = {results['score_breakdown']['total_score']} (Base: {results['score_breakdown']['base_score']}, PopPen: {results['score_breakdown']['population_penalty']}, OldestPen: {results['score_breakdown']['oldest_penalty']})")
+    print(f"  Final State Hash:   {final_state_hash}")
+    print(f"  Final Journal Hash: {final_journal_hash}")
+    print(f"  STRUCTURED SCORE:   Total = {results['score_breakdown']['total_score']:.6f} (Base: {results['score_breakdown']['base_score']:.6f}, PopPen: {results['score_breakdown']['population_penalty']:.6f}, OldestPen: {results['score_breakdown']['oldest_penalty']:.6f})")
     print(f"  OVERALL VERDICT:    {'ALL TARGETS PASSED' if results['all_targets_pass'] else 'TARGETS FAILED'}")
     print("=" * 80, flush=True)
 
@@ -1097,6 +1108,7 @@ if __name__ == "__main__":
     ap.add_argument("--emergence-v2", action="store_true")
     ap.add_argument("--version", default="v4")
     ap.add_argument("--initial-pop", type=int, default=150)
+    ap.add_argument("--output", default=None)
     args = ap.parse_args()
     run_calibration_simulation(
         seed=args.seed,
@@ -1114,4 +1126,5 @@ if __name__ == "__main__":
         version=args.version,
         holdout_mode=args.holdout,
         run_emergence_v2=args.emergence_v2,
+        output_path=args.output,
     )

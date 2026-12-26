@@ -1,0 +1,191 @@
+{
+  "author": "genesis_phase3g_v4.4",
+  "effects": [
+    {
+      "delta": {
+        "max": 2,
+        "min": -2,
+        "op": "RANDOM_INT"
+      },
+      "entity": "target",
+      "op": "ADJUST_PROPERTY",
+      "property": "cell_x"
+    },
+    {
+      "condition": {
+        "left": {
+          "entity": "target",
+          "op": "GET_PROPERTY",
+          "property": "cell_x"
+        },
+        "op": "LESS_THAN",
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "0"
+        }
+      },
+      "else": [],
+      "op": "IF",
+      "then": [
+        {
+          "entity": "target",
+          "op": "SET_PROPERTY",
+          "property": "cell_x",
+          "value": {
+            "op": "LITERAL",
+            "type": "INT64",
+            "value": "0"
+          }
+        }
+      ]
+    },
+    {
+      "condition": {
+        "left": {
+          "entity": "target",
+          "op": "GET_PROPERTY",
+          "property": "cell_x"
+        },
+        "op": "GREATER_THAN",
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "9"
+        }
+      },
+      "else": [],
+      "op": "IF",
+      "then": [
+        {
+          "entity": "target",
+          "op": "SET_PROPERTY",
+          "property": "cell_x",
+          "value": {
+            "op": "LITERAL",
+            "type": "INT64",
+            "value": "9"
+          }
+        }
+      ]
+    },
+    {
+      "delta": {
+        "max": 2,
+        "min": -2,
+        "op": "RANDOM_INT"
+      },
+      "entity": "target",
+      "op": "ADJUST_PROPERTY",
+      "property": "cell_y"
+    },
+    {
+      "condition": {
+        "left": {
+          "entity": "target",
+          "op": "GET_PROPERTY",
+          "property": "cell_y"
+        },
+        "op": "LESS_THAN",
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "0"
+        }
+      },
+      "else": [],
+      "op": "IF",
+      "then": [
+        {
+          "entity": "target",
+          "op": "SET_PROPERTY",
+          "property": "cell_y",
+          "value": {
+            "op": "LITERAL",
+            "type": "INT64",
+            "value": "0"
+          }
+        }
+      ]
+    },
+    {
+      "condition": {
+        "left": {
+          "entity": "target",
+          "op": "GET_PROPERTY",
+          "property": "cell_y"
+        },
+        "op": "GREATER_THAN",
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "4"
+        }
+      },
+      "else": [],
+      "op": "IF",
+      "then": [
+        {
+          "entity": "target",
+          "op": "SET_PROPERTY",
+          "property": "cell_y",
+          "value": {
+            "op": "LITERAL",
+            "type": "INT64",
+            "value": "4"
+          }
+        }
+      ]
+    },
+    {
+      "entity": "target",
+      "op": "SET_PROPERTY",
+      "property": "natal_dispersed",
+      "value": {
+        "op": "LITERAL",
+        "type": "INT64",
+        "value": "1"
+      }
+    }
+  ],
+  "name": "Age-15 Natal Dispersal (Radius-2 Bounded PRNG Move, Batch B)",
+  "preconditions": [],
+  "priority": 88,
+  "rule_id": "AR_01G_NATAL_DISPERSAL_B",
+  "spatial_partitioned": true,
+  "target_selector": {
+    "entity_type": "agent",
+    "filter": {
+      "left": {
+        "left": {
+          "entity": "target",
+          "op": "GET_PROPERTY",
+          "property": "age_ticks"
+        },
+        "op": "GREATER_THAN_OR_EQUAL",
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "5475"
+        }
+      },
+      "op": "AND",
+      "right": {
+        "left": {
+          "entity": "target",
+          "op": "GET_PROPERTY",
+          "property": "natal_dispersed"
+        },
+        "op": "EQUALS",
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "0"
+        }
+      }
+    },
+    "limit": 4,
+    "shuffle": true
+  },
+  "version": "2.0.0"
+}

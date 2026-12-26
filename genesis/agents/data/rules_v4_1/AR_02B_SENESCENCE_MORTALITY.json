@@ -1,0 +1,60 @@
+{
+  "author": "genesis_phase3g",
+  "effects": [
+    {
+      "condition": {
+        "left": {
+          "max": 999999,
+          "min": 0,
+          "op": "RANDOM_INT"
+        },
+        "op": "LESS_THAN",
+        "right": {
+          "entity": "target",
+          "op": "GET_PROPERTY",
+          "property": "hazard_ppm"
+        }
+      },
+      "else": [],
+      "op": "IF",
+      "then": [
+        {
+          "amount": {
+            "entity": "target",
+            "op": "GET_PROPERTY",
+            "property": "biomass"
+          },
+          "op": "PRODUCE_RESOURCE",
+          "pool": "detritus"
+        },
+        {
+          "entity": "target",
+          "op": "DESTROY_ENTITY"
+        }
+      ]
+    }
+  ],
+  "name": "Agent Actuarial Senescence Hazard Mortality",
+  "preconditions": [],
+  "priority": 85,
+  "rule_id": "AR_02B_SENESCENCE_MORTALITY",
+  "spatial_partitioned": true,
+  "target_selector": {
+    "entity_type": "agent",
+    "filter": {
+      "left": {
+        "entity": "target",
+        "op": "GET_PROPERTY",
+        "property": "is_alive"
+      },
+      "op": "EQUALS",
+      "right": {
+        "op": "LITERAL",
+        "type": "INT64",
+        "value": "1"
+      }
+    },
+    "limit": 12
+  },
+  "version": "2.0.0"
+}

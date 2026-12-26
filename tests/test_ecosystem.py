@@ -828,7 +828,7 @@ class TestEcosystemAcceptance(unittest.TestCase):
 
         world = WorldState(seed=208, journal_dir=self.journal_dir / "coupled")
         load_ecosystem(world)
-        load_agents(world)
+        load_agents(world, version="v3")
 
         # Create a herbivore (is_agent=0) in cell (0, 0)
         h_id = world.entities._next_id

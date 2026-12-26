@@ -28,7 +28,7 @@ def run_test_306_multiseed():
             w = WorldState(seed=seed, journal_dir=Path(td))
             load_ecosystem_schemas(w.schema_registry)
             load_ecosystem_resources(w.resources)
-            load_agents(w)
+            load_agents(w, version="v3")
 
             # Food plant with binding biomass (30.0 biomass, cap 30.0)
             plant_id = create_test_plant(w, cell_x=0, cell_y=0, biomass=30.0, energy=50.0)

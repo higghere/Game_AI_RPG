@@ -33,7 +33,7 @@ def run_emergence_eval():
         w100 = WorldState(seed=42, journal_dir=Path(td))
         load_ecosystem_schemas(w100.schema_registry)
         load_ecosystem_resources(w100.resources)
-        load_agents(w100)
+        load_agents(w100, version="v3")
 
         grid_w, grid_h = 10, 5
         plants = []
@@ -82,7 +82,7 @@ def run_emergence_eval():
         w300 = WorldState(seed=303, journal_dir=Path(td))
         load_ecosystem_schemas(w300.schema_registry)
         load_ecosystem_resources(w300.resources)
-        load_agents(w300)
+        load_agents(w300, version="v3")
 
         grid_w, grid_h = 15, 10
         plants = []

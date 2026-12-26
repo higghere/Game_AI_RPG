@@ -1,0 +1,291 @@
+{
+  "author": "human_bootstrap",
+  "effects": [
+    {
+      "condition": {
+        "left": {
+          "left": {
+            "entity": "target",
+            "op": "GET_PROPERTY",
+            "property": "hunger"
+          },
+          "op": "GREATER_THAN_OR_EQUAL",
+          "right": {
+            "op": "LITERAL",
+            "type": "FIXED_POINT",
+            "value": "30.000000"
+          }
+        },
+        "op": "OR",
+        "right": {
+          "left": {
+            "entity": "target",
+            "op": "GET_PROPERTY",
+            "property": "thirst"
+          },
+          "op": "GREATER_THAN_OR_EQUAL",
+          "right": {
+            "op": "LITERAL",
+            "type": "FIXED_POINT",
+            "value": "30.000000"
+          }
+        }
+      },
+      "else": [],
+      "op": "IF",
+      "then": [
+        {
+          "collection_source": "cell_entities",
+          "entity_type": "autotroph",
+          "filter": {
+            "left": {
+              "left": {
+                "entity": "candidate",
+                "op": "GET_PROPERTY",
+                "property": "is_alive"
+              },
+              "op": "EQUALS",
+              "right": {
+                "op": "LITERAL",
+                "type": "INT64",
+                "value": "1"
+              }
+            },
+            "op": "AND",
+            "right": {
+              "left": {
+                "entity": "candidate",
+                "op": "GET_PROPERTY",
+                "property": "biomass"
+              },
+              "op": "GREATER_THAN_OR_EQUAL",
+              "right": {
+                "op": "LITERAL",
+                "type": "FIXED_POINT",
+                "value": "10.000000"
+              }
+            }
+          },
+          "limit": 1,
+          "max_scan": 4,
+          "op": "FIND_ENTITY",
+          "result_var": "local_food"
+        },
+        {
+          "condition": {
+            "left": {
+              "entity": "local_food",
+              "op": "GET_PROPERTY",
+              "property": "id"
+            },
+            "op": "EQUALS",
+            "right": {
+              "op": "LITERAL",
+              "type": "INT64",
+              "value": "0"
+            }
+          },
+          "else": [],
+          "op": "IF",
+          "then": [
+            {
+              "delta": {
+                "max": 1,
+                "min": -1,
+                "op": "RANDOM_INT"
+              },
+              "entity": "target",
+              "op": "ADJUST_PROPERTY",
+              "property": "cell_x"
+            },
+            {
+              "delta": {
+                "max": 1,
+                "min": -1,
+                "op": "RANDOM_INT"
+              },
+              "entity": "target",
+              "op": "ADJUST_PROPERTY",
+              "property": "cell_y"
+            },
+            {
+              "condition": {
+                "left": {
+                  "entity": "target",
+                  "op": "GET_PROPERTY",
+                  "property": "cell_x"
+                },
+                "op": "LESS_THAN",
+                "right": {
+                  "op": "LITERAL",
+                  "type": "INT64",
+                  "value": "0"
+                }
+              },
+              "else": [],
+              "op": "IF",
+              "then": [
+                {
+                  "entity": "target",
+                  "op": "SET_PROPERTY",
+                  "property": "cell_x",
+                  "value": {
+                    "op": "LITERAL",
+                    "type": "INT64",
+                    "value": "0"
+                  }
+                }
+              ]
+            },
+            {
+              "condition": {
+                "left": {
+                  "entity": "target",
+                  "op": "GET_PROPERTY",
+                  "property": "cell_x"
+                },
+                "op": "GREATER_THAN",
+                "right": {
+                  "op": "LITERAL",
+                  "type": "INT64",
+                  "value": "9"
+                }
+              },
+              "else": [],
+              "op": "IF",
+              "then": [
+                {
+                  "entity": "target",
+                  "op": "SET_PROPERTY",
+                  "property": "cell_x",
+                  "value": {
+                    "op": "LITERAL",
+                    "type": "INT64",
+                    "value": "9"
+                  }
+                }
+              ]
+            },
+            {
+              "condition": {
+                "left": {
+                  "entity": "target",
+                  "op": "GET_PROPERTY",
+                  "property": "cell_y"
+                },
+                "op": "LESS_THAN",
+                "right": {
+                  "op": "LITERAL",
+                  "type": "INT64",
+                  "value": "0"
+                }
+              },
+              "else": [],
+              "op": "IF",
+              "then": [
+                {
+                  "entity": "target",
+                  "op": "SET_PROPERTY",
+                  "property": "cell_y",
+                  "value": {
+                    "op": "LITERAL",
+                    "type": "INT64",
+                    "value": "0"
+                  }
+                }
+              ]
+            },
+            {
+              "condition": {
+                "left": {
+                  "entity": "target",
+                  "op": "GET_PROPERTY",
+                  "property": "cell_y"
+                },
+                "op": "GREATER_THAN",
+                "right": {
+                  "op": "LITERAL",
+                  "type": "INT64",
+                  "value": "4"
+                }
+              },
+              "else": [],
+              "op": "IF",
+              "then": [
+                {
+                  "entity": "target",
+                  "op": "SET_PROPERTY",
+                  "property": "cell_y",
+                  "value": {
+                    "op": "LITERAL",
+                    "type": "INT64",
+                    "value": "4"
+                  }
+                }
+              ]
+            },
+            {
+              "delta": {
+                "op": "LITERAL",
+                "type": "FIXED_POINT",
+                "value": "5.000000"
+              },
+              "entity": "target",
+              "op": "ADJUST_PROPERTY",
+              "property": "fatigue"
+            },
+            {
+              "entity": "target",
+              "op": "SET_PROPERTY",
+              "property": "action_taken",
+              "value": {
+                "op": "LITERAL",
+                "type": "INT64",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "name": "Agent Foraging Locomotion and Spatial Exploration",
+  "preconditions": [],
+  "priority": 40,
+  "rule_id": "AR_07_FORAGE_MOVE",
+  "spatial_partitioned": true,
+  "target_selector": {
+    "entity_type": "agent",
+    "filter": {
+      "left": {
+        "left": {
+          "entity": "target",
+          "op": "GET_PROPERTY",
+          "property": "is_alive"
+        },
+        "op": "EQUALS",
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "1"
+        }
+      },
+      "op": "AND",
+      "right": {
+        "left": {
+          "entity": "target",
+          "op": "GET_PROPERTY",
+          "property": "action_taken"
+        },
+        "op": "EQUALS",
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "0"
+        }
+      }
+    },
+    "limit": 2
+  },
+  "version": "1.0.0"
+}

@@ -17,7 +17,7 @@ def compute_vital_stats():
         world = WorldState(seed=42, journal_dir=Path(td))
         load_ecosystem_schemas(world.schema_registry)
         load_ecosystem_resources(world.resources)
-        load_agents(world)
+        load_agents(world, version="v3")
 
         grid_w, grid_h = 10, 5
         autotroph_eids = []

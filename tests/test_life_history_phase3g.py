@@ -1419,6 +1419,150 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
         self.assertGreaterEqual(births_checked, 10, f"Expected >=10 births during 10y v4_1 simulation, got {births_checked}")
         self.assertLessEqual(max_mother_age, 14600)
 
+    def test_25_rules_v4_1_bit_identical_regeneration(self) -> None:
+        """Committed genesis/agents/data/rules_v4_1/ matches rules_v4/ + agents_params_v4_1.json bit-for-bit."""
+        import hashlib
+        import json
+        from genesis.agents.loader import DATA_DIR, _apply_params_to_rule_dict, load_agent_schemas
+        from genesis.grl.ast import rule_to_canonical_dict
+        from genesis.grl.parser import GRLParser
+        from genesis.grl.registry import RuleRegistry
+
+        params = load_agents_params("v4_1", verify_hash=True)
+        src_dir = DATA_DIR / "rules_v4"
+        dst_dir = DATA_DIR / "rules_v4_1"
+        self.assertTrue(dst_dir.is_dir(), f"Missing generated directory: {dst_dir}")
+
+        src_files = sorted(src_dir.glob("*.json"), key=lambda p: p.name)
+        dst_files = sorted(dst_dir.glob("*.json"), key=lambda p: p.name)
+        self.assertEqual([p.name for p in dst_files], [p.name for p in src_files])
+        self.assertGreater(len(dst_files), 0)
+
+        parser = GRLParser()
+        w_disk = WorldState(seed=42)
+        load_ecosystem_resources(w_disk.resources)
+        load_agents(w_disk, version="v4_1")
+
+        w_regen = WorldState(seed=42)
+        load_ecosystem_resources(w_regen.resources)
+        load_agent_schemas(w_regen.schema_registry, version="v4_1")
+        w_regen.rule_registry = RuleRegistry(w_regen.config)
+
+        for src_p, dst_p in zip(src_files, dst_files):
+            regen_dict = _apply_params_to_rule_dict(json.loads(src_p.read_text(encoding="utf-8")), params)
+            expected_bytes = (json.dumps(regen_dict, indent=2, sort_keys=True).replace("\r\n", "\n") + "\n").encode("utf-8")
+            actual_bytes = dst_p.read_bytes()
+            self.assertEqual(
+                hashlib.sha256(actual_bytes).hexdigest(),
+                hashlib.sha256(expected_bytes).hexdigest(),
+                f"SHA-256 mismatch for regenerated rule {dst_p.name}",
+            )
+            self.assertEqual(actual_bytes, expected_bytes, f"Byte mismatch for regenerated rule {dst_p.name}")
+
+            # Loaded rule canonical dict and registered world hash match regenerated rule bit-for-bit.
+            regen_rule = parser.parse_rule(regen_dict)
+            w_regen.rule_registry.register_rule(regen_rule, world=w_regen)
+            loaded_rule = w_disk.rule_registry.get_rule(regen_rule.rule_id)
+            self.assertEqual(
+                json.dumps(rule_to_canonical_dict(loaded_rule), sort_keys=True),
+                json.dumps(rule_to_canonical_dict(regen_rule), sort_keys=True),
+                f"Loaded rule mismatch for {regen_rule.rule_id}",
+            )
+        self.assertEqual(w_disk.compute_state_hash(), w_regen.compute_state_hash())
+        self.assertEqual(w_disk.event_journal.last_hash, w_regen.event_journal.last_hash)
+
+    def test_26_repo_wide_loader_path_sort_uses_key_name(self) -> None:
+        """Fail if any code under genesis/ sorts Path/glob/iterdir/listdir results without key=*.name."""
+        import ast
+        from pathlib import Path
+
+        path_producing_methods = {"glob", "rglob", "iterdir"}
+
+        def _is_path_listing_expr(node: ast.AST, tainted_names: set[str]) -> bool:
+            if isinstance(node, ast.Call):
+                if isinstance(node.func, ast.Attribute):
+                    if node.func.attr in path_producing_methods:
+                        return True
+                    if node.func.attr == "listdir":
+                        return True
+                if isinstance(node.func, ast.Name) and node.func.id in ("list", "tuple", "set"):
+                    return bool(node.args) and _is_path_listing_expr(node.args[0], tainted_names)
+            if isinstance(node, ast.ListComp) or isinstance(node, ast.GeneratorExp):
+                return any(_is_path_listing_expr(gen.iter, tainted_names) for gen in node.generators)
+            if isinstance(node, ast.Name) and node.id in tainted_names:
+                return True
+            return False
+
+        def _key_uses_name(key_node: ast.AST) -> bool:
+            if isinstance(key_node, ast.Lambda):
+                return any(isinstance(n, ast.Attribute) and n.attr == "name" for n in ast.walk(key_node.body))
+            if isinstance(key_node, ast.Call):
+                if (isinstance(key_node.func, ast.Name) and key_node.func.id == "attrgetter") or (
+                    isinstance(key_node.func, ast.Attribute) and key_node.func.attr == "attrgetter"
+                ):
+                    return any(isinstance(a, ast.Constant) and a.value == "name" for a in key_node.args)
+            return False
+
+        def _find_violations(src: str, label: str) -> list[str]:
+            tree = ast.parse(src, filename=label)
+            tainted: set[str] = set()
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Assign) and _is_path_listing_expr(node.value, tainted):
+                    for tgt in node.targets:
+                        if isinstance(tgt, ast.Name):
+                            tainted.add(tgt.id)
+                elif isinstance(node, ast.AnnAssign) and node.value is not None and _is_path_listing_expr(node.value, tainted):
+                    if isinstance(node.target, ast.Name):
+                        tainted.add(node.target.id)
+            violations: list[str] = []
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "sorted":
+                    if node.args and _is_path_listing_expr(node.args[0], tainted):
+                        key_kw = next((kw for kw in node.keywords if kw.arg == "key"), None)
+                        if key_kw is None or not _key_uses_name(key_kw.value):
+                            violations.append(f"{label}:{node.lineno}")
+            return violations
+
+        # Self-checks proving the scanner catches unsorted Path listings and accepts key=lambda p: p.name.
+        self.assertEqual(len(_find_violations("files = sorted(d.glob('*.json'))", "bad_direct.py")), 1)
+        self.assertEqual(len(_find_violations("raw = list(d.glob('*.json'))\nfiles = sorted(raw)", "bad_indirect.py")), 1)
+        self.assertEqual(_find_violations("files = sorted(d.glob('*.json'), key=lambda p: p.name)", "good.py"), [])
+
+        repo_root = Path(__file__).resolve().parent.parent
+        genesis_dir = repo_root / "genesis"
+        all_violations: list[str] = []
+        for py_file in sorted(genesis_dir.rglob("*.py"), key=lambda p: p.as_posix()):
+            all_violations.extend(_find_violations(py_file.read_text(encoding="utf-8"), py_file.relative_to(repo_root).as_posix()))
+
+        self.assertEqual(
+            all_violations,
+            [],
+            f"Found unsorted or non-ASCII-name-keyed Path listings in genesis/: {all_violations}",
+        )
+
+    def test_27_default_ruleset_is_v4_1_and_v3_preserved(self) -> None:
+        """Default load_agents() and load_agents_params() load v4_1; version='v3' remains intact for regression."""
+        from genesis.agents.params import compute_canonical_params_hash, FROZEN_AGENTS_PARAMS_V3_HASH, FROZEN_AGENTS_PARAMS_V4_1_HASH
+
+        self.assertEqual(compute_canonical_params_hash(load_agents_params()), FROZEN_AGENTS_PARAMS_V4_1_HASH)
+        self.assertEqual(compute_canonical_params_hash(load_agents_params("v3")), FROZEN_AGENTS_PARAMS_V3_HASH)
+
+        w_def = WorldState(seed=42)
+        load_ecosystem_resources(w_def.resources)
+        load_agents(w_def)
+        w_v41 = WorldState(seed=42)
+        load_ecosystem_resources(w_v41.resources)
+        load_agents(w_v41, version="v4_1")
+        self.assertEqual(w_def.compute_state_hash(), w_v41.compute_state_hash())
+        self.assertEqual(w_def.event_journal.last_hash, w_v41.event_journal.last_hash)
+
+        w_v3 = WorldState(seed=42)
+        load_ecosystem_resources(w_v3.resources)
+        load_agents(w_v3, version="v3")
+        self.assertIsNotNone(w_v3.rule_registry.get_rule("AR_01_METABOLISM"))
+        self.assertIsNone(w_v3.rule_registry.get_rule("AR_01A_CHRONO"))
+        self.assertIsNotNone(w_def.rule_registry.get_rule("AR_01A_CHRONO"))
+
     @staticmethod
     def _run_cell_census(world: WorldState, cap: int = 12) -> tuple[int, dict[tuple[int, int], int]]:
         """Inspect all cells; return (total_skipped_agent_ticks, cell_densities)."""

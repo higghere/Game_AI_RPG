@@ -112,7 +112,7 @@ def _apply_params_to_rule_dict(rule_dict: dict, params_data: dict) -> dict:
     return rule_dict
 
 
-def load_agent_schemas(registry: SchemaRegistry, version: str = "v3") -> None:
+def load_agent_schemas(registry: SchemaRegistry, version: str = "v4_1") -> None:
     """Load and register the agent entity schema from JSON declaration."""
     norm_ver = _normalize_version(version)
     schema_dir_name = "schemas" if norm_ver == "v3" else ("schemas_v4" if norm_ver == "v4_1" else f"schemas_{norm_ver}")
@@ -155,20 +155,20 @@ def load_agent_rules(
     rule_registry: RuleRegistry,
     world: WorldState,
     mutation_rate_per_thousand: int = 10,
-    version: str = "v3",
+    version: str = "v4_1",
 ) -> None:
     """Parse and register agent behavior GRL rules."""
     norm_ver = _normalize_version(version)
-    rules_dir_name = "rules" if norm_ver == "v3" else ("rules_v4" if norm_ver == "v4_1" else f"rules_{norm_ver}")
+    rules_dir_name = "rules" if norm_ver == "v3" else f"rules_{norm_ver}"
     rules_dir = DATA_DIR / rules_dir_name
-    params_data = load_agents_params("v4_1", verify_hash=True) if norm_ver == "v4_1" else None
+    if norm_ver == "v4_1":
+        # Verify frozen parameter manifest hash even when loading pre-generated rules_v4_1/.
+        load_agents_params("v4_1", verify_hash=True)
     rule_files = sorted(rules_dir.glob("*.json"), key=lambda p: p.name)
     parser = GRLParser()
     for file_path in rule_files:
         with open(file_path, "r", encoding="utf-8") as f:
             rule_dict = json.load(f)
-        if params_data is not None:
-            rule_dict = _apply_params_to_rule_dict(rule_dict, params_data)
         if rule_dict.get("rule_id") in ("AR_05_REPRODUCE", "AR_05B_NEWBORN_MUTATION") and mutation_rate_per_thousand != 10:
             rule_str = json.dumps(rule_dict)
             rule_str = rule_str.replace('"value": "10"', f'"value": "{mutation_rate_per_thousand}"')
@@ -180,7 +180,7 @@ def load_agent_rules(
 def load_agents(
     world: WorldState,
     mutation_rate_per_thousand: int = 10,
-    version: str = "v3",
+    version: str = "v4_1",
 ) -> None:
     """Initialize world with full agent definitions: schema and behavior rules."""
     load_agent_schemas(world.schema_registry, version=version)

@@ -1,0 +1,77 @@
+{
+  "author": "genesis_phase3g",
+  "effects": [
+    {
+      "delta": {
+        "op": "LITERAL",
+        "type": "INT64",
+        "value": "1"
+      },
+      "entity": "target",
+      "op": "ADJUST_PROPERTY",
+      "property": "age_ticks"
+    },
+    {
+      "condition": {
+        "left": {
+          "entity": "target",
+          "op": "GET_PROPERTY",
+          "property": "reproduction_cooldown"
+        },
+        "op": "GREATER_THAN",
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "0"
+        }
+      },
+      "else": [],
+      "op": "IF",
+      "then": [
+        {
+          "delta": {
+            "op": "LITERAL",
+            "type": "INT64",
+            "value": "-1"
+          },
+          "entity": "target",
+          "op": "ADJUST_PROPERTY",
+          "property": "reproduction_cooldown"
+        }
+      ]
+    },
+    {
+      "entity": "target",
+      "op": "SET_PROPERTY",
+      "property": "action_taken",
+      "value": {
+        "op": "LITERAL",
+        "type": "INT64",
+        "value": "0"
+      }
+    }
+  ],
+  "name": "Agent Chronological Aging and Action Reset",
+  "preconditions": [],
+  "priority": 95,
+  "rule_id": "AR_01A_CHRONO",
+  "spatial_partitioned": true,
+  "target_selector": {
+    "entity_type": "agent",
+    "filter": {
+      "left": {
+        "entity": "target",
+        "op": "GET_PROPERTY",
+        "property": "is_alive"
+      },
+      "op": "EQUALS",
+      "right": {
+        "op": "LITERAL",
+        "type": "INT64",
+        "value": "1"
+      }
+    },
+    "limit": 12
+  },
+  "version": "2.0.0"
+}

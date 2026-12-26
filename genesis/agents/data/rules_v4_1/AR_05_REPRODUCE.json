@@ -1,0 +1,676 @@
+{
+  "author": "genesis_phase3g",
+  "effects": [
+    {
+      "collection_source": "cell_entities",
+      "entity_type": "agent",
+      "filter": {
+        "left": {
+          "entity": "candidate",
+          "op": "GET_PROPERTY",
+          "property": "repro_ready_male"
+        },
+        "op": "EQUALS",
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "1"
+        }
+      },
+      "limit": 1,
+      "max_scan": 12,
+      "op": "FIND_ENTITY",
+      "result_var": "mate"
+    },
+    {
+      "condition": {
+        "left": {
+          "left": {
+            "entity": "target",
+            "op": "GET_PROPERTY",
+            "property": "energy"
+          },
+          "op": "GREATER_THAN_OR_EQUAL",
+          "right": {
+            "op": "LITERAL",
+            "type": "FIXED_POINT",
+            "value": "150.000000"
+          }
+        },
+        "op": "AND",
+        "right": {
+          "left": {
+            "entity": "target",
+            "op": "GET_PROPERTY",
+            "property": "biomass"
+          },
+          "op": "GREATER_THAN_OR_EQUAL",
+          "right": {
+            "op": "LITERAL",
+            "type": "FIXED_POINT",
+            "value": "45.000000"
+          }
+        }
+      },
+      "else": [
+        {
+          "entity": "target",
+          "op": "SET_PROPERTY",
+          "property": "repro_ready",
+          "value": {
+            "op": "LITERAL",
+            "type": "INT64",
+            "value": "0"
+          }
+        }
+      ],
+      "op": "IF",
+      "then": [
+        {
+          "condition": {
+            "left": {
+              "entity": "mate",
+              "op": "GET_PROPERTY",
+              "property": "id"
+            },
+            "op": "NOT_EQUALS",
+            "right": {
+              "op": "LITERAL",
+              "type": "INT64",
+              "value": "0"
+            }
+          },
+          "else": [],
+          "op": "IF",
+          "then": [
+            {
+              "condition": {
+                "left": {
+                  "left": {
+                    "entity": "target",
+                    "op": "GET_PROPERTY",
+                    "property": "hunger"
+                  },
+                  "op": "LESS_THAN_OR_EQUAL",
+                  "right": {
+                    "op": "LITERAL",
+                    "type": "FIXED_POINT",
+                    "value": "20.000000"
+                  }
+                },
+                "op": "AND",
+                "right": {
+                  "left": {
+                    "entity": "mate",
+                    "op": "GET_PROPERTY",
+                    "property": "energy"
+                  },
+                  "op": "GREATER_THAN_OR_EQUAL",
+                  "right": {
+                    "op": "LITERAL",
+                    "type": "FIXED_POINT",
+                    "value": "60.000000"
+                  }
+                }
+              },
+              "else": [
+                {
+                  "entity": "target",
+                  "op": "SET_PROPERTY",
+                  "property": "repro_ready",
+                  "value": {
+                    "op": "LITERAL",
+                    "type": "INT64",
+                    "value": "0"
+                  }
+                }
+              ],
+              "op": "IF",
+              "then": [
+                {
+                  "condition": {
+                    "left": {
+                      "max": 999999,
+                      "min": 0,
+                      "op": "RANDOM_INT"
+                    },
+                    "op": "LESS_THAN",
+                    "right": {
+                      "op": "LITERAL",
+                      "type": "INT64",
+                      "value": "1200"
+                    }
+                  },
+                  "else": [
+                    {
+                      "entity": "target",
+                      "op": "SET_PROPERTY",
+                      "property": "repro_ready",
+                      "value": {
+                        "op": "LITERAL",
+                        "type": "INT64",
+                        "value": "0"
+                      }
+                    }
+                  ],
+                  "op": "IF",
+                  "then": [
+                    {
+                      "delta": {
+                        "op": "LITERAL",
+                        "type": "FIXED_POINT",
+                        "value": "-15.000000"
+                      },
+                      "entity": "target",
+                      "op": "ADJUST_PROPERTY",
+                      "property": "biomass"
+                    },
+                    {
+                      "delta": {
+                        "op": "LITERAL",
+                        "type": "FIXED_POINT",
+                        "value": "-15.000000"
+                      },
+                      "entity": "mate",
+                      "op": "ADJUST_PROPERTY",
+                      "property": "biomass"
+                    },
+                    {
+                      "delta": {
+                        "op": "LITERAL",
+                        "type": "FIXED_POINT",
+                        "value": "-55.000000"
+                      },
+                      "entity": "target",
+                      "op": "ADJUST_PROPERTY",
+                      "property": "energy"
+                    },
+                    {
+                      "delta": {
+                        "op": "LITERAL",
+                        "type": "FIXED_POINT",
+                        "value": "-55.000000"
+                      },
+                      "entity": "mate",
+                      "op": "ADJUST_PROPERTY",
+                      "property": "energy"
+                    },
+                    {
+                      "entity": "target",
+                      "op": "SET_PROPERTY",
+                      "property": "reproduction_drive",
+                      "value": {
+                        "op": "LITERAL",
+                        "type": "FIXED_POINT",
+                        "value": "0.000000"
+                      }
+                    },
+                    {
+                      "entity": "mate",
+                      "op": "SET_PROPERTY",
+                      "property": "reproduction_drive",
+                      "value": {
+                        "op": "LITERAL",
+                        "type": "FIXED_POINT",
+                        "value": "0.000000"
+                      }
+                    },
+                    {
+                      "entity": "target",
+                      "op": "SET_PROPERTY",
+                      "property": "reproduction_cooldown",
+                      "value": {
+                        "op": "LITERAL",
+                        "type": "INT64",
+                        "value": "730"
+                      }
+                    },
+                    {
+                      "entity": "target",
+                      "op": "SET_PROPERTY",
+                      "property": "repro_ready",
+                      "value": {
+                        "op": "LITERAL",
+                        "type": "INT64",
+                        "value": "0"
+                      }
+                    },
+                    {
+                      "entity_type": "agent",
+                      "initial_properties": {
+                        "action_taken": {
+                          "op": "LITERAL",
+                          "type": "INT64",
+                          "value": "1"
+                        },
+                        "age_ticks": {
+                          "op": "LITERAL",
+                          "type": "INT64",
+                          "value": "0"
+                        },
+                        "biomass": {
+                          "op": "LITERAL",
+                          "type": "FIXED_POINT",
+                          "value": "30.000000"
+                        },
+                        "birth_tick": {
+                          "op": "LITERAL",
+                          "type": "INT64",
+                          "value": "0"
+                        },
+                        "cell_x": {
+                          "entity": "target",
+                          "op": "GET_PROPERTY",
+                          "property": "cell_x"
+                        },
+                        "cell_y": {
+                          "entity": "target",
+                          "op": "GET_PROPERTY",
+                          "property": "cell_y"
+                        },
+                        "energy": {
+                          "op": "LITERAL",
+                          "type": "FIXED_POINT",
+                          "value": "50.000000"
+                        },
+                        "fatigue": {
+                          "op": "LITERAL",
+                          "type": "FIXED_POINT",
+                          "value": "0.000000"
+                        },
+                        "gene_boldness": {
+                          "entity": "target",
+                          "op": "GET_PROPERTY",
+                          "property": "gene_boldness"
+                        },
+                        "gene_fertility": {
+                          "entity": "target",
+                          "op": "GET_PROPERTY",
+                          "property": "gene_fertility"
+                        },
+                        "gene_foraging_range": {
+                          "entity": "target",
+                          "op": "GET_PROPERTY",
+                          "property": "gene_foraging_range"
+                        },
+                        "gene_longevity": {
+                          "entity": "target",
+                          "op": "GET_PROPERTY",
+                          "property": "gene_longevity"
+                        },
+                        "gene_metabolic_rate": {
+                          "entity": "target",
+                          "op": "GET_PROPERTY",
+                          "property": "gene_metabolic_rate"
+                        },
+                        "generation": {
+                          "left": {
+                            "entity": "target",
+                            "op": "GET_PROPERTY",
+                            "property": "generation"
+                          },
+                          "op": "ADD",
+                          "right": {
+                            "op": "LITERAL",
+                            "type": "INT64",
+                            "value": "1"
+                          }
+                        },
+                        "hazard_ppm": {
+                          "op": "LITERAL",
+                          "type": "INT64",
+                          "value": "5"
+                        },
+                        "hunger": {
+                          "op": "LITERAL",
+                          "type": "FIXED_POINT",
+                          "value": "0.000000"
+                        },
+                        "is_agent": {
+                          "op": "LITERAL",
+                          "type": "INT64",
+                          "value": "1"
+                        },
+                        "is_alive": {
+                          "op": "LITERAL",
+                          "type": "INT64",
+                          "value": "1"
+                        },
+                        "is_fert_female": {
+                          "op": "LITERAL",
+                          "type": "INT64",
+                          "value": "0"
+                        },
+                        "mut_scratch": {
+                          "op": "LITERAL",
+                          "type": "INT64",
+                          "value": "0"
+                        },
+                        "mutated": {
+                          "op": "LITERAL",
+                          "type": "INT64",
+                          "value": "0"
+                        },
+                        "natal_dispersed": {
+                          "op": "LITERAL",
+                          "type": "INT64",
+                          "value": "0"
+                        },
+                        "repro_ready": {
+                          "op": "LITERAL",
+                          "type": "INT64",
+                          "value": "0"
+                        },
+                        "repro_ready_male": {
+                          "op": "LITERAL",
+                          "type": "INT64",
+                          "value": "0"
+                        },
+                        "reproduction_cooldown": {
+                          "op": "LITERAL",
+                          "type": "INT64",
+                          "value": "0"
+                        },
+                        "reproduction_drive": {
+                          "op": "LITERAL",
+                          "type": "FIXED_POINT",
+                          "value": "0.000000"
+                        },
+                        "sex": {
+                          "max": 1,
+                          "min": 0,
+                          "op": "RANDOM_INT"
+                        },
+                        "thirst": {
+                          "op": "LITERAL",
+                          "type": "FIXED_POINT",
+                          "value": "0.000000"
+                        }
+                      },
+                      "op": "CREATE_ENTITY",
+                      "result_var": "child"
+                    },
+                    {
+                      "condition": {
+                        "left": {
+                          "max": 1,
+                          "min": 0,
+                          "op": "RANDOM_INT"
+                        },
+                        "op": "EQUALS",
+                        "right": {
+                          "op": "LITERAL",
+                          "type": "INT64",
+                          "value": "1"
+                        }
+                      },
+                      "else": [],
+                      "op": "IF",
+                      "then": [
+                        {
+                          "entity": "child",
+                          "op": "SET_PROPERTY",
+                          "property": "gene_metabolic_rate",
+                          "value": {
+                            "entity": "mate",
+                            "op": "GET_PROPERTY",
+                            "property": "gene_metabolic_rate"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "condition": {
+                        "left": {
+                          "max": 1,
+                          "min": 0,
+                          "op": "RANDOM_INT"
+                        },
+                        "op": "EQUALS",
+                        "right": {
+                          "op": "LITERAL",
+                          "type": "INT64",
+                          "value": "1"
+                        }
+                      },
+                      "else": [],
+                      "op": "IF",
+                      "then": [
+                        {
+                          "entity": "child",
+                          "op": "SET_PROPERTY",
+                          "property": "gene_foraging_range",
+                          "value": {
+                            "entity": "mate",
+                            "op": "GET_PROPERTY",
+                            "property": "gene_foraging_range"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "condition": {
+                        "left": {
+                          "max": 1,
+                          "min": 0,
+                          "op": "RANDOM_INT"
+                        },
+                        "op": "EQUALS",
+                        "right": {
+                          "op": "LITERAL",
+                          "type": "INT64",
+                          "value": "1"
+                        }
+                      },
+                      "else": [],
+                      "op": "IF",
+                      "then": [
+                        {
+                          "entity": "child",
+                          "op": "SET_PROPERTY",
+                          "property": "gene_fertility",
+                          "value": {
+                            "entity": "mate",
+                            "op": "GET_PROPERTY",
+                            "property": "gene_fertility"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "condition": {
+                        "left": {
+                          "max": 1,
+                          "min": 0,
+                          "op": "RANDOM_INT"
+                        },
+                        "op": "EQUALS",
+                        "right": {
+                          "op": "LITERAL",
+                          "type": "INT64",
+                          "value": "1"
+                        }
+                      },
+                      "else": [],
+                      "op": "IF",
+                      "then": [
+                        {
+                          "entity": "child",
+                          "op": "SET_PROPERTY",
+                          "property": "gene_longevity",
+                          "value": {
+                            "entity": "mate",
+                            "op": "GET_PROPERTY",
+                            "property": "gene_longevity"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "condition": {
+                        "left": {
+                          "max": 1,
+                          "min": 0,
+                          "op": "RANDOM_INT"
+                        },
+                        "op": "EQUALS",
+                        "right": {
+                          "op": "LITERAL",
+                          "type": "INT64",
+                          "value": "1"
+                        }
+                      },
+                      "else": [],
+                      "op": "IF",
+                      "then": [
+                        {
+                          "entity": "child",
+                          "op": "SET_PROPERTY",
+                          "property": "gene_boldness",
+                          "value": {
+                            "entity": "mate",
+                            "op": "GET_PROPERTY",
+                            "property": "gene_boldness"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "entity": "child",
+                      "op": "SET_PROPERTY",
+                      "property": "metabolic_rate",
+                      "value": {
+                        "left": {
+                          "op": "LITERAL",
+                          "type": "FIXED_POINT",
+                          "value": "0.010000"
+                        },
+                        "op": "MULTIPLY",
+                        "right": {
+                          "entity": "child",
+                          "op": "GET_PROPERTY",
+                          "property": "gene_metabolic_rate"
+                        }
+                      }
+                    },
+                    {
+                      "entity": "child",
+                      "op": "SET_PROPERTY",
+                      "property": "foraging_range",
+                      "value": {
+                        "entity": "child",
+                        "op": "GET_PROPERTY",
+                        "property": "gene_foraging_range"
+                      }
+                    },
+                    {
+                      "entity": "child",
+                      "op": "SET_PROPERTY",
+                      "property": "fertility",
+                      "value": {
+                        "left": {
+                          "op": "LITERAL",
+                          "type": "FIXED_POINT",
+                          "value": "0.010000"
+                        },
+                        "op": "MULTIPLY",
+                        "right": {
+                          "entity": "child",
+                          "op": "GET_PROPERTY",
+                          "property": "gene_fertility"
+                        }
+                      }
+                    },
+                    {
+                      "entity": "child",
+                      "op": "SET_PROPERTY",
+                      "property": "longevity",
+                      "value": {
+                        "entity": "child",
+                        "op": "GET_PROPERTY",
+                        "property": "gene_longevity"
+                      }
+                    },
+                    {
+                      "entity": "child",
+                      "op": "SET_PROPERTY",
+                      "property": "boldness",
+                      "value": {
+                        "left": {
+                          "op": "LITERAL",
+                          "type": "FIXED_POINT",
+                          "value": "0.010000"
+                        },
+                        "op": "MULTIPLY",
+                        "right": {
+                          "entity": "child",
+                          "op": "GET_PROPERTY",
+                          "property": "gene_boldness"
+                        }
+                      }
+                    },
+                    {
+                      "op": "ADD_RELATIONSHIP",
+                      "rel_type": "parent_of",
+                      "source": "target",
+                      "target": "child",
+                      "weight": {
+                        "op": "LITERAL",
+                        "type": "FIXED_POINT",
+                        "value": "1.000000"
+                      }
+                    },
+                    {
+                      "op": "ADD_RELATIONSHIP",
+                      "rel_type": "parent_of",
+                      "source": "mate",
+                      "target": "child",
+                      "weight": {
+                        "op": "LITERAL",
+                        "type": "FIXED_POINT",
+                        "value": "1.000000"
+                      }
+                    },
+                    {
+                      "entity": "target",
+                      "op": "SET_PROPERTY",
+                      "property": "action_taken",
+                      "value": {
+                        "op": "LITERAL",
+                        "type": "INT64",
+                        "value": "1"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "name": "Agent Sexual Reproduction and Mendelian Inheritance",
+  "preconditions": [],
+  "priority": 60,
+  "rule_id": "AR_05_REPRODUCE",
+  "spatial_partitioned": true,
+  "target_selector": {
+    "entity_type": "agent",
+    "filter": {
+      "left": {
+        "entity": "target",
+        "op": "GET_PROPERTY",
+        "property": "repro_ready"
+      },
+      "op": "EQUALS",
+      "right": {
+        "op": "LITERAL",
+        "type": "INT64",
+        "value": "1"
+      }
+    },
+    "limit": 1
+  },
+  "version": "2.0.0"
+}

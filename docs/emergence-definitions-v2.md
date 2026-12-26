@@ -223,3 +223,43 @@ The test suite evaluates the following synthetic control worlds:
    - The scan statistic evaluates $(2R+1) \times (2R+1)$ square windows ($5 \times 5$ cells for $R=2$). A dense, highly nucleated settlement configured as an elongated strip (e.g. $2 \times 12$ cells along a riverbank, road, or canyon) achieves statistical significance ($W_{\max} = 10 > P_{99} = 7$, $p \le 0.01$), but the square window captures only a fraction of its total population ($\le 10$ agents out of 24).
    - Consequently, the observed enrichment ratio is $1.974333\times$, narrowly failing the isotropic $2.000000\times$ effect-size floor.
    - This is documented as a known false negative of isotropic square scan windows; non-isotropic / directional kernels are left for future parameter sets to preserve the low computational complexity ($O(W \cdot H)$ integer prefix sums) and strict family-wise error rate control of v2.
+
+3. **Scan-Window Enrichment Ceiling on Small Grids (Analysis Note — Phase 3g Closeout):**
+   - With `scan_window_radius_cells = 2`, each scan window covers $(2R+1)^2 = 25$ cells ($5 \times 5$).
+   - On the Phase 3g calibration grid ($10 \times 5 = 50$ cells), a single $5 \times 5$ window covers **50.00%** of the entire world. Even before accounting for the extreme-value inflation of taking the maximum over all candidate window positions, the expected uniform count inside a window is $0.5 N$, so no window can exceed $2.0\times$ the spatial average ($N / 0.5 N = 2.0$). Because the v2 effect-size denominator uses the **mean maximum window count** across $K=200$ uniform permutations ($\bar{W}_{\max}^{\text{null}} > 0.5 N$), passing `min_enrichment_ratio = 2.000000` is **mathematically impossible** on $10 \times 5$ at any population size.
+   - Maximum possible enrichment (`FixedPoint.from_raw((N * K * 1_000_000) // sum(W_max_uniform))`) assuming all $N$ agents occupy a single $5 \times 5$ window, evaluated directly with `_build_summed_area_table`, `_scan_all_windows`, and `derive_analysis_stream(1337, "settlement_v2_uniform_s4", k)` (`K=200`, `scan_r=2`):
+
+   **$N = 100$ agents:**
+   | Grid | Cells | `5×5 / Area` | `E[W_unif]` | `Mean W_max` | `P99 W_max` | Max Possible Enrichment | `W_max` Needed for `≥ 2.0×` | `W_needed / E[W_unif]` | `2.0×` Feasible? |
+   | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+   | `10×5` | 50 | 50.00% | 50.000 | 55.755 | 66 | `1.793561` | 112 | 2.24× | **NO (impossible)** |
+   | `10×10` | 100 | 25.00% | 25.000 | 33.330 | 40 | `3.000300` | 67 | 2.68× | Yes |
+   | `15×10` | 150 | 16.67% | 16.667 | 24.625 | 30 | `4.060913` | 50 | 3.00× | Yes |
+   | `20×10` | 200 | 12.50% | 12.500 | 20.380 | 26 | `4.906771` | 41 | 3.28× | Yes |
+   | `20×20` | 400 | 6.25% | 6.250 | 13.060 | 17 | `7.656967` | 27 | 4.32× | Yes |
+   | `30×30` | 900 | 2.78% | 2.778 | 8.380 | 11 | `11.933174` | 17 | 6.12× | Yes |
+   | `40×40` | 1600 | 1.56% | 1.562 | 6.510 | 9 | `15.360983` | 14 | 8.96× | Yes |
+
+   **$N = 150$ agents (Phase 3g nominal population):**
+   | Grid | Cells | `5×5 / Area` | `E[W_unif]` | `Mean W_max` | `P99 W_max` | Max Possible Enrichment | `W_max` Needed for `≥ 2.0×` | `W_needed / E[W_unif]` | `2.0×` Feasible? |
+   | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+   | `10×5` | 50 | 50.00% | 75.000 | 82.075 | 92 | `1.827596` | 165 | 2.20× | **NO (impossible)** |
+   | `10×10` | 100 | 25.00% | 37.500 | 47.440 | 56 | `3.161888` | 95 | 2.53× | Yes |
+   | `15×10` | 150 | 16.67% | 25.000 | 34.580 | 42 | `4.337767` | 70 | 2.80× | Yes |
+   | `20×10` | 200 | 12.50% | 18.750 | 28.165 | 34 | `5.325758` | 57 | 3.04× | Yes |
+   | `20×20` | 400 | 6.25% | 9.375 | 17.625 | 23 | `8.510638` | 36 | 3.84× | Yes |
+   | `30×30` | 900 | 2.78% | 4.167 | 10.910 | 14 | `13.748854` | 22 | 5.28× | Yes |
+   | `40×40` | 1600 | 1.56% | 2.344 | 8.205 | 11 | `18.281535` | 17 | 7.25× | Yes |
+
+   **$N = 300$ agents:**
+   | Grid | Cells | `5×5 / Area` | `E[W_unif]` | `Mean W_max` | `P99 W_max` | Max Possible Enrichment | `W_max` Needed for `≥ 2.0×` | `W_needed / E[W_unif]` | `2.0×` Feasible? |
+   | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+   | `10×5` | 50 | 50.00% | 150.000 | 159.890 | 174 | `1.876289` | 320 | 2.13× | **NO (impossible)** |
+   | `10×10` | 100 | 25.00% | 75.000 | 89.190 | 101 | `3.363605` | 179 | 2.39× | Yes |
+   | `15×10` | 150 | 16.67% | 50.000 | 63.590 | 75 | `4.717722` | 128 | 2.56× | Yes |
+   | `20×10` | 200 | 12.50% | 37.500 | 50.735 | 59 | `5.913077` | 102 | 2.72× | Yes |
+   | `20×20` | 400 | 6.25% | 18.750 | 29.955 | 36 | `10.015022` | 60 | 3.20× | Yes |
+   | `30×30` | 900 | 2.78% | 8.333 | 17.635 | 22 | `17.011624` | 36 | 4.32× | Yes |
+   | `40×40` | 1600 | 1.56% | 4.688 | 12.455 | 17 | `24.086712` | 25 | 5.33× | Yes |
+
+   *Practical implication for Phase 4:* Grids of `20×20` or larger provide comfortable headroom (`MaxEnr ≥ 7.6×` at `N=100` and `≥ 8.5×` at `N=150`), whereas `10×5` is structurally incapable of passing v2 settlement enrichment under any spatial distribution. Note also that under a non-uniform resource-weighted null, `MaxNullMean` can exceed `Mean W_max` above, lowering the achievable ceiling further.

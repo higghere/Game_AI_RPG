@@ -28,7 +28,7 @@ for N in [8, 16, 24, 32]:
     # AR_01 v3
     w = WorldState(seed=42)
     load_ecosystem_resources(w.resources)
-    load_agents(w)
+    load_agents(w, version="v3")
     for i in range(N):
         create_test_agent(w, cell_x=0, cell_y=0, sex=i % 2)
     ops1, s1, _ = measure_ops(w.rule_registry.get_rule("AR_01_METABOLISM"), w)
@@ -36,7 +36,7 @@ for N in [8, 16, 24, 32]:
     # AR_02 v3 naive all-agent evaluation (limit 64)
     w = WorldState(seed=42)
     load_ecosystem_resources(w.resources)
-    load_agents(w)
+    load_agents(w, version="v3")
     for i in range(N):
         create_test_agent(w, cell_x=0, cell_y=0, sex=i % 2)
     r2 = w.rule_registry.get_rule("AR_02_MORTALITY")
@@ -46,7 +46,7 @@ for N in [8, 16, 24, 32]:
     # AR_05 v3 worst-case candidate scan
     w = WorldState(seed=42)
     load_ecosystem_resources(w.resources)
-    load_agents(w)
+    load_agents(w, version="v3")
     for i in range(N - 1):
         create_test_agent(w, cell_x=0, cell_y=0, sex=1, biomass=10.0, energy=20.0, reproduction_drive=0.0)
     create_test_agent(w, cell_x=0, cell_y=0, sex=1, biomass=50.0, energy=160.0, reproduction_drive=85.0, age=6000)
@@ -138,7 +138,7 @@ for N in [8, 16, 24, 32]:
     # AR_01 with limit 4 (applied to every living agent up to cell action cap)
     w = WorldState(seed=42)
     load_ecosystem_resources(w.resources)
-    load_agents(w)
+    load_agents(w, version="v3")
     for i in range(N):
         create_test_agent(w, cell_x=0, cell_y=0, sex=i % 2)
     ops1, s1, _ = measure_ops(w.rule_registry.get_rule("AR_01_METABOLISM"), w)
@@ -147,7 +147,7 @@ for N in [8, 16, 24, 32]:
     # At N=8: evaluates all 8 agents. At N >= 16: evaluates 12 agents.
     w = WorldState(seed=42)
     load_ecosystem_resources(w.resources)
-    load_agents(w)
+    load_agents(w, version="v3")
     w.schema_registry.get_schema("agent").add_property(
         PropertyDefinition(name="hazard_ppm", prop_type=PropertyType.INT64, default_value=5)
     )
@@ -159,7 +159,7 @@ for N in [8, 16, 24, 32]:
     # AR_05 v4 with repro_ready flag
     w = WorldState(seed=42)
     load_ecosystem_resources(w.resources)
-    load_agents(w)
+    load_agents(w, version="v3")
     w.schema_registry.get_schema("agent").add_property(
         PropertyDefinition(name="repro_ready", prop_type=PropertyType.INT64, default_value=0)
     )

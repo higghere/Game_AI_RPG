@@ -382,5 +382,27 @@ A full 36,500-tick audit of the pre-registered 100-year founder run under `agent
 - **Peak Agents in a Single Cell:** **13 agents** (9 agents above the limit-4 evaluation window).
 Whenever local density exceeded 4 agents in a cell, any agents beyond the 4th were silently skipped by aging, needs growth, basal respiration, and mortality. This structural limitation motivated the Phase 3g clock decomposition architecture (`AR_01A`–`AR_01E` and `AR_02`) with a guaranteed cell capacity of at least 12 agents.
 
+---
+
+## 14. What This Model Demonstrates / Does Not Demonstrate
+
+Following acceptance of Phase 3g (`v4_1`, `agents_params_v4_1.json`, SHA-256 `97051de7e0ce0a5a85b630b9051568a33535d5ac35575a7b3e1c536e6f7c10ee`, hold-out validated `4/5` on sealed seeds `201–205`), this section records the exact scientific scope of the Phase 3 / 3g agent model.
+
+### 14.1 What Is Demonstrated
+- **Data-only autonomous agents on a frozen substrate:** All physiology, mortality, reproduction, inheritance, dispersal, and mate-seeking execute through declarative JSON schemas and GRL rules (`rules_v4_1/`) with zero agent-specific Python classes and zero substrate bypasses.
+- **Deterministic cross-platform execution:** Identical seeds produce bit-identical state and event-journal hashes across `windows-latest` and `ubuntu-latest` CI after ASCII-filename sorting (`key=lambda p: p.name`).
+- **Exact closed-system mass conservation:** Every feeding, metabolism, mortality, overflow, and reproduction transition balances matter to `0.000000` FixedPoint tolerance.
+- **Human-scale demographic equilibrium under bounded capacity:** On the calibrated `10×5` world, the `v4_1` ruleset sustains ~121–159 living agents across 100 years with zero quota failures, zero skipped agent-ticks, peak cell density ≤ 9 (cap 12), zero out-of-bounds agents, mean age at death ~35–38 years, generation time ~28.7–29.7 years, period TFR ~2.6–2.9, under-15 share ~34–36%, and 60+ share ~2.0–2.8% (hold-out: `4/5` passed all Stage-1 targets; seed `205` missed `60+` by `0.05` percentage points at `1.95%`, penalty `0.000025` rounded / `0.000027` exact).
+- **Verified negative controls for emergence:** Under `v4_1`, Emergence v2 settlement fails scan-statistic significance and the `2.000000×` enrichment floor while passing cluster size, persistence, and generational anchoring; Group and Culture remain explicitly `NOT_APPLICABLE`.
+
+### 14.2 What Is Not Demonstrated
+1. **No heritable selection:** Neither Phase 3 nor Phase 3g demonstrates multi-generational adaptive evolution or shifts in allele frequencies driven by reproductive fitness. TEST-306 measures only acute starvation survival of pre-seeded extreme phenotypes, and the `v4_1` mortality schedule uses exogenous age-band `hazard_ppm` rather than the vestigial `longevity` gene.
+2. **No cost to `metabolic_rate`:** Lower `metabolic_rate` confers strictly lower basal energy burn and slower hunger accumulation with no realized fecundity, foraging, or somatic penalty in the calibrated ruleset; there is no active evolutionary trade-off balancing high vs. low metabolism.
+3. **No social behavior:** Agents possess no memory, kinship avoidance, food sharing, alliance/trade relationships, signaling, conflict resolution, or institutional norms. Co-location in `AR_05_REPRODUCE` and `AR_07B_MATE_SEEK_*` is purely reflexive demographic mixing; Group and Culture emergence metrics are `NOT_APPLICABLE`.
+4. **Uniform food landscape:** The Phase 3g calibration world seeds exactly 1 identical autotroph per cell across all 50 cells (`biomass` cap `25.000000`, replenishment `1.050000`/tick). There are no resource gradients, oases, seasonality, or patch depletion dynamics testing spatial foraging or oasis congregation.
+5. **`10×5` world geometry:** Calibration and hold-out runs operate on a small bounded `10×5` grid (50 cells, clamped edges, 12-agent/cell cap). On this grid, the Emergence v2 `5×5` scan window covers **50.00%** of the entire world, capping maximum possible enrichment below `2.000000` (`1.793561`–`1.876289` for `N = 100–300`; see [emergence-definitions-v2.md](file:///c:/Users/VANSH/Documents/gameworld_ai_model/docs/emergence-definitions-v2.md) §6.3). Thus, **Phase 3g cannot certify nucleated settlement emergence**; larger grids and multi-cell/higher-density mechanics belong to Phase 4.
+6. **Juveniles forage alone:** Offspring (`age_ticks = 0`) enter the world with the same independent foraging, drinking, and movement rules as adults. There is no parental provisioning, nursing, dependency window, or kin-directed care.
+
+
 
 

@@ -339,7 +339,7 @@ class TestAgentsPhase3Acceptance(unittest.TestCase):
             w = WorldState(seed=seed, journal_dir=j_dir)
             load_ecosystem_schemas(w.schema_registry)
             load_ecosystem_resources(w.resources)
-            load_agents(w)
+            load_agents(w, version="v3")
             create_test_plant(w, cell_x=0, cell_y=0, biomass=100.0)
             create_test_agent(w, cell_x=0, cell_y=0, sex=0, biomass=50.0, energy=100.0)
             create_test_agent(w, cell_x=0, cell_y=0, sex=1, biomass=50.0, energy=100.0)
@@ -391,7 +391,7 @@ class TestAgentsPhase3Acceptance(unittest.TestCase):
         world = WorldState(seed=42, journal_dir=self.journal_dir)
         load_ecosystem_schemas(world.schema_registry)
         load_ecosystem_resources(world.resources)
-        load_agents(world)
+        load_agents(world, version="v3")
 
         # Autotrophs in 3x3 grid
         for i in range(9):
@@ -430,7 +430,7 @@ class TestAgentsPhase3Acceptance(unittest.TestCase):
                 world = WorldState(seed=101 + pop_size, journal_dir=self.journal_dir / f"scale_{pop_size}")
                 load_ecosystem_schemas(world.schema_registry)
                 load_ecosystem_resources(world.resources)
-                load_agents(world)
+                load_agents(world, version="v3")
 
                 for i in range(pop_size):
                     cx, cy = (i % 10) - 5, (i // 10) - 5
@@ -461,7 +461,7 @@ class TestAgentsPhase3Acceptance(unittest.TestCase):
         w1 = WorldState(seed=42, journal_dir=self.journal_dir / "m_std")
         load_ecosystem_schemas(w1.schema_registry)
         load_ecosystem_resources(w1.resources)
-        load_agents(w1)
+        load_agents(w1, version="v3")
         w1.resources.get_pool("soil_water").set_balance(FixedPoint.from_int(0))
         eid1 = create_test_agent(w1, metabolic_rate=1.0, gene_metabolic_rate=100)
 
@@ -482,7 +482,7 @@ class TestAgentsPhase3Acceptance(unittest.TestCase):
         w2 = WorldState(seed=42, journal_dir=self.journal_dir / "m_fast")
         load_ecosystem_schemas(w2.schema_registry)
         load_ecosystem_resources(w2.resources)
-        load_agents(w2)
+        load_agents(w2, version="v3")
         w2.resources.get_pool("soil_water").set_balance(FixedPoint.from_int(0))
         eid2 = create_test_agent(w2, metabolic_rate=2.0, gene_metabolic_rate=200)
 
@@ -503,7 +503,7 @@ class TestAgentsPhase3Acceptance(unittest.TestCase):
         w3 = WorldState(seed=42, journal_dir=self.journal_dir / "m_nourished")
         load_ecosystem_schemas(w3.schema_registry)
         load_ecosystem_resources(w3.resources)
-        load_agents(w3)
+        load_agents(w3, version="v3")
         plant_id = create_test_plant(w3, cell_x=0, cell_y=0, biomass=200.0)
         eid3 = create_test_agent(w3, cell_x=0, cell_y=0, metabolic_rate=1.0)
         plant_ent = w3.entities.get_entity(plant_id)
@@ -551,7 +551,7 @@ class TestAgentsPhase3Acceptance(unittest.TestCase):
             w = WorldState(seed=seed + 1, journal_dir=self.journal_dir / f"mende_{seed}")
             load_ecosystem_schemas(w.schema_registry)
             load_ecosystem_resources(w.resources)
-            load_agents(w, mutation_rate_per_thousand=0)
+            load_agents(w, mutation_rate_per_thousand=0, version="v3")
 
             eid_a = create_test_agent(
                 w, sex=0, biomass=100.0, energy=200.0, reproduction_drive=80.0,
@@ -608,7 +608,7 @@ class TestAgentsPhase3Acceptance(unittest.TestCase):
                 w = WorldState(seed=seed, journal_dir=self.journal_dir / f"select_{seed}")
                 load_ecosystem_schemas(w.schema_registry)
                 load_ecosystem_resources(w.resources)
-                load_agents(w)
+                load_agents(w, version="v3")
 
                 create_test_plant(w, cell_x=0, cell_y=0, biomass=30.0)
 
@@ -655,7 +655,7 @@ class TestAgentsPhase3Acceptance(unittest.TestCase):
         w = WorldState(seed=42, journal_dir=self.journal_dir / "carrying_cap")
         load_ecosystem_schemas(w.schema_registry)
         load_ecosystem_resources(w.resources)
-        load_agents(w)
+        load_agents(w, version="v3")
 
         # 3x3 plant grid with resource-bound carrying capacity cap
         plant_cap = 15.0
@@ -708,7 +708,7 @@ class TestAgentsPhase3Acceptance(unittest.TestCase):
         """Executing emergence measurement tools leaves state hash, journal, and RNG bit-identical."""
         w = WorldState(seed=42, journal_dir=self.journal_dir / "emergence_inv")
         load_ecosystem(w)
-        load_agents(w)
+        load_agents(w, version="v3")
 
         for _ in range(50):
             w.advance_tick()
@@ -738,7 +738,7 @@ class TestAgentsPhase3Acceptance(unittest.TestCase):
         w = WorldState(seed=42, journal_dir=self.journal_dir / "founder_ctrl")
         load_ecosystem_schemas(w.schema_registry)
         load_ecosystem_resources(w.resources)
-        load_agents(w, mutation_rate_per_thousand=0)
+        load_agents(w, mutation_rate_per_thousand=0, version="v3")
 
         founder_alleles: Dict[str, Set[int]] = {
             "gene_metabolic_rate": set(),

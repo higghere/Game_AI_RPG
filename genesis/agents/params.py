@@ -41,7 +41,7 @@ def compute_canonical_params_hash(params_dict: Dict[str, Any]) -> str:
     return hashlib.sha256(canonical_str.encode("utf-8")).hexdigest()
 
 
-def load_agents_params(version: str = "v3", verify_hash: bool = True) -> Dict[str, Any]:
+def load_agents_params(version: str = "v4_1", verify_hash: bool = True) -> Dict[str, Any]:
     """Load, validate, and return the agent parameters dictionary.
 
     Raises:

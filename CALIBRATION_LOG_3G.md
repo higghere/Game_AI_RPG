@@ -74,5 +74,24 @@
 - **Published Parameter Artifact:** [`genesis/agents/data/agents_params_v4_1.json`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/genesis/agents/data/agents_params_v4_1.json) (`SHA-256`: `97051de7e0ce0a5a85b630b9051568a33535d5ac35575a7b3e1c536e6f7c10ee`).
 - **Pre-Registered Hold-Out Seeds:** `[201, 202, 203, 204, 205]` — approved for one-shot validation under tag `phase3g-v4.1-holdout-freeze` (no reruns, no edits, no tuning; `>= 4/5` seeds must pass all Stage-1 targets). Pre-registered expected Emergence v2 outcomes (`world_extent=(0,0,9,4)`, `cell_size=1`, final 5 years): Settlement fails enrichment while persistence passes; Group and Cultural Spread are `NOT_APPLICABLE`. Post-hold-out refactor queued: commit generated `rules_v4_1/` with a bit-identical-hash regeneration test.
 
+---
+
+## 4. Hold-Out Validation & Phase 3g Closeout (Six-Decimal Scores)
+
+- **Tag:** `phase3g-v4.1-holdout-freeze` (`135de68`, CI green on `ubuntu-latest` and `windows-latest`).
+- **Overall Hold-Out Outcome:** **PASS (`4 / 5` seeds passed all Stage-1 targets; threshold `>= 4 / 5`).** Phase 3g accepted.
+- **Score Precision Policy:** All scores are reported to **6 decimal places** going forward (`experiments/calibrate_v4_life_history.py` updated from 4 to 6 decimals). Previously 4-decimal rounding masked small boundary misses: `C45-02` (`Gen = 30.02y > 30.0y`) had `0.000004` (from rounded `Gen`), and `H41` seed `205` (`60+ = 1.95% < 2.0%`) had `0.000025` (from rounded `1.95%`) / `0.000027` (exact from pooled `1.947644%`).
+
+| Run ID | Seed | Y31–100 Vital Stats | Invariants & Jaccards | Emergence v2 (`Y96–Y100`) | Outcome (`Score`, 6 dec) |
+|:---:|:---:|:---|:---|:---|:---|
+| `H41` | 201 | MDA `38.20y`, Gen `28.91y` (`M:27.54, F:30.27`), TFR `2.93`, `<15` `35.62%`, `60+` `2.12%`, Pop `[129,151]` (`139`) | MaxStYr `1.94%@Y27`, PkC `8`, CellJ `0.9800`, MemJ `0.9540` | Settlement fails scan & enrichment; persistence passes; Group/Culture `N/A` | **PASS** (`0.000000`) |
+| `H41` | 202 | MDA `37.92y`, Gen `29.71y` (`M:28.99, F:30.42`), TFR `2.58`, `<15` `34.87%`, `60+` `2.17%`, Pop `[133,159]` (`133`) | MaxStYr `2.10%@Y27`, PkC `9`, CellJ `0.9920`, MemJ `0.9507` | Settlement fails scan & enrichment; persistence passes; Group/Culture `N/A` | **PASS** (`0.000000`) |
+| `H41` | 203 | MDA `38.14y`, Gen `29.35y` (`M:28.39, F:30.31`), TFR `2.84`, `<15` `35.19%`, `60+` `2.81%`, Pop `[135,155]` (`148`) | MaxStYr `2.03%@Y66`, PkC `9`, CellJ `0.9960`, MemJ `0.9657` | Settlement fails scan & enrichment; persistence passes; Group/Culture `N/A` | **PASS** (`0.000000`) |
+| `H41` | 204 | MDA `35.56y`, Gen `28.68y` (`M:27.89, F:29.47`), TFR `2.89`, `<15` `35.56%`, `60+` `2.10%`, Pop `[140,158]` (`149`) | MaxStYr `2.07%@Y6`, PkC `9`, CellJ `0.9840`, MemJ `0.9461` | Settlement fails scan & enrichment; persistence passes; Group/Culture `N/A` | **PASS** (`0.000000`) |
+| `H41` | 205 | MDA `37.52y`, Gen `29.04y` (`M:28.47, F:29.61`), TFR `2.95`, `<15` `34.20%`, `60+` **`1.95%`** (`1.947644%` exact), Pop `[121,149]` (`136`) | MaxStYr `2.74%@Y13`, PkC `8`, CellJ `0.9800`, MemJ `0.9564` | Settlement fails scan & enrichment; persistence passes; Group/Culture `N/A` | **FAIL** (`0.000025` rounded / `0.000027` exact: `60+ < 2%`) |
+
+- **Closeout Documentation:** Model scope & limitations in [`docs/agents-design.md`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/docs/agents-design.md) §14; Emergence v2 `5×5` scan-window enrichment ceilings across candidate grids in [`docs/emergence-definitions-v2.md`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/docs/emergence-definitions-v2.md) §6.3.
+
+
 
 

@@ -32,7 +32,7 @@ def run_300agent_final5y():
         world = WorldState(seed=303, journal_dir=Path(td))
         load_ecosystem_schemas(world.schema_registry)
         load_ecosystem_resources(world.resources)
-        load_agents(world)
+        load_agents(world, version="v3")
 
         grid_w, grid_h = 15, 10
         plants = []

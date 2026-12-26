@@ -72,7 +72,7 @@
 | **16** | `C45-04-v41` | 105 | Native `v4_1` (`1200`, `150`, **`14600`**, hard exit) | MDA `37.80y`, Gen `28.54y` (`M:28.36, F:28.72`), TFR `2.77`, `<15` `36.97%`, `60+` `2.38%`, Pop `[127,161]` (`159`) | MaxStYr `1.86%@Y90`, StY11+ `11.44%`, PkC `9`, CellJ `0.9920`, MemJ `0.9575` | **PASS** (`0.0`) |
 
 - **Published Parameter Artifact:** [`genesis/agents/data/agents_params_v4_1.json`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/genesis/agents/data/agents_params_v4_1.json) (`SHA-256`: `97051de7e0ce0a5a85b630b9051568a33535d5ac35575a7b3e1c536e6f7c10ee`).
-- **Pre-Registered Hold-Out Seeds:** `[201, 202, 203, 204, 205]` (Strictly sealed and verified unused across all `D-*`, `P-*`, `P45-*`, and `C45-*` runs until evaluator sign-off to run hold-out validation).
+- **Pre-Registered Hold-Out Seeds:** `[201, 202, 203, 204, 205]` — approved for one-shot validation under tag `phase3g-v4.1-holdout-freeze` (no reruns, no edits, no tuning; `>= 4/5` seeds must pass all Stage-1 targets). Pre-registered expected Emergence v2 outcomes (`world_extent=(0,0,9,4)`, `cell_size=1`, final 5 years): Settlement fails enrichment while persistence passes; Group and Cultural Spread are `NOT_APPLICABLE`. Post-hold-out refactor queued: commit generated `rules_v4_1/` with a bit-identical-hash regeneration test.
 
 
 

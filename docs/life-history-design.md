@@ -789,6 +789,18 @@ while `colocated_pair_jaccard_diagnostic` is retained separately as an informati
   - **Females (Mothers):** **`[5475, 14600)` ticks (`[15.0, 40.0)` years)** — calibrated via Tier 3 (`fertility_window_end_ticks = 14600`) to hold combined `Generation Time` safely inside `[20.0, 30.0]` years (`28.78–29.41y` across `101–105`; mean maternal age at birth `27.83–28.46y`).
   - **Males (Fathers):** **`[5475, 16425)` ticks (`[15.0, 45.0)` years)** — `paternal_fertility_window_end_ticks = 16425` remains unchanged because `AR_01F_TRANSITIONS` couples male exit (`repro_ready_male = 0`) with the Band 2 mortality hazard transition (`50 -> 250 ppm` at age `45.0` years). Mean paternal age at birth sits `~1.9–3.0` years above mean maternal age (`29.74–30.92y` across `101–105`).
 
+### 10.13 Pre-Registered Hold-Out Validation Protocol & Expected Emergence v2 Outcomes (Written Prior to Running Seeds `201–205`)
+
+- **Freeze Tag:** `phase3g-v4.1-holdout-freeze` (includes ASCII sort-order fix `2e7613e`; `agents_params_v4_1.json` SHA-256 = `97051de7e0ce0a5a85b630b9051568a33535d5ac35575a7b3e1c536e6f7c10ee`; `loader.py` and `rules_v4/` untouched prior to hold-out).
+- **Pre-Registered Hold-Out Pass Rule:** Execute **one run per sealed hold-out seed (`201, 202, 203, 204, 205`)** for `100` years (`36,500` ticks, `150` founders, `10x5` grid, `--version v4_1`) with **no reruns, no edits, and no tuning**. A seed passes only if **all Stage-1 targets** hold over Years `31–100` pooled (plus starvation catastrophe guard `<= 10%/yr` of living population and substrate invariants); **at least `4` of `5` seeds must pass**.
+- **Pre-Registered Expected Emergence v2 Outcomes (Final 5 Years, `world_extent=(0,0,9,4)`, `cell_size=1`):**
+  - **Settlement (`v2`):** Expected to **fail the enrichment criterion** (uniform resource supply across `10x5` produces diffuse occupancy without a `>= 2.0x` enriched cluster), while **temporal persistence passes** (high consecutive-year member Jaccard `>= 0.90` and low centroid drift).
+  - **Group Emergence:** **`NOT_APPLICABLE`** (Phase 3/4 life-history agents emit zero trade/tribute/cooperation edges or events).
+  - **Cultural Spread:** **`NOT_APPLICABLE`** (Phase 3/4 life-history agents emit zero practice/adoption events).
+  - Any deviation from these expected outcomes will be reported explicitly as a finding.
+- **Queued Post-Hold-Out Refactor:** Generate and commit explicit `genesis/agents/data/rules_v4_1/` JSON files with a bit-identical-hash regeneration test **after** the hold-out completes and is reviewed (not performed beforehand).
+
+
 
 
 

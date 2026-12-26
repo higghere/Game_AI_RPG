@@ -8,6 +8,8 @@ cell and member Jaccard stability metrics, and the structured score function.
 from __future__ import annotations
 import json
 import os
+import platform
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -43,12 +45,31 @@ def run_calibration_simulation(
     cooldown_ticks: int | None = None,
     calibration_mode: bool = False,
     version: str = "v4",
+    holdout_mode: bool = False,
+    run_emergence_v2: bool = False,
 ) -> Dict[str, Any]:
     """Execute a simulation under the human-scale life history architecture (v4/v4.5/v4.1)."""
-    from genesis.agents.params import load_agents_params
+    from genesis.agents.params import compute_canonical_params_hash, load_agents_params
 
     norm_ver = "v4_1" if version in ("v4_1", "v4.1") else version
     params_data = load_agents_params(norm_ver, verify_hash=True)
+    params_hash = compute_canonical_params_hash(params_data)
+    try:
+        git_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    except Exception:
+        git_commit = "unknown"
+    try:
+        git_tag = subprocess.check_output(["git", "describe", "--tags", "--exact-match"], text=True, stderr=subprocess.DEVNULL).strip()
+    except Exception:
+        git_tag = None
+    provenance = {
+        "git_commit": git_commit,
+        "git_tag": git_tag,
+        "params_hash": params_hash,
+        "python_version": sys.version,
+        "os_platform": platform.platform(),
+        "loader_version": norm_ver,
+    }
     repro_cfg = params_data["actions"]["reproduction"]
     paternal_fert_end_ticks = int(repro_cfg.get("paternal_fertility_window_end_ticks", 16425))
     if norm_ver == "v4_1":
@@ -65,8 +86,9 @@ def run_calibration_simulation(
         cooldown = cooldown_ticks if cooldown_ticks is not None else 730
 
     print("=" * 80, flush=True)
-    mode_label = "CALIBRATION" if (calibration_mode or (not nominal_mode and total_years == 100)) else "DIAGNOSTIC"
+    mode_label = "HOLDOUT" if holdout_mode else ("CALIBRATION" if (calibration_mode or (not nominal_mode and total_years == 100)) else "DIAGNOSTIC")
     print(f"GENESIS PHASE 3g {mode_label} RUN: {candidate_id} | Seed {seed} | Version {norm_ver}", flush=True)
+    print(f"Provenance: commit={git_commit[:12]} tag={git_tag} params_hash={params_hash} loader={norm_ver} os={provenance['os_platform']}", flush=True)
     if norm_ver == "v4_1":
         print(
             f"Parameters: Loaded natively from agents_params_v4_1.json (InitPop={initial_pop}, "
@@ -84,7 +106,7 @@ def run_calibration_simulation(
 
     out_dir = Path("experiments")
     out_dir.mkdir(parents=True, exist_ok=True)
-    prefix = "calibration" if (calibration_mode or (not nominal_mode and total_years == 100)) else "diagnostic"
+    prefix = "holdout" if holdout_mode else ("calibration" if (calibration_mode or (not nominal_mode and total_years == 100)) else "diagnostic")
     out_file = out_dir / f"{prefix}_{candidate_id}_seed_{seed}.json"
 
     world = WorldState(seed=seed)
@@ -244,6 +266,7 @@ def run_calibration_simulation(
     annual_living_sets: Dict[int, Set[int]] = {}
     annual_cell_occupancies: Dict[int, Set[Tuple[int, int]]] = {}
     annual_colocated_pairs: Dict[int, Set[Tuple[int, int]]] = {}
+    emergence_samples: List[Dict[str, Any]] = []
 
     yearly_births = 0
     yearly_deaths = 0
@@ -280,6 +303,7 @@ def run_calibration_simulation(
             "candidate_id": candidate_id,
             "seed": seed,
             "status": status,
+            "provenance": provenance,
             "last_tick": last_tick,
             "last_completed_year": last_completed_year,
             "aborted_tick": last_tick if status == "aborted" else None,
@@ -577,6 +601,17 @@ def run_calibration_simulation(
             year = tick // ticks_per_year
             annual_living_sets[year] = set(living_agents)
             annual_cell_occupancies[year] = set(cell_density.keys())
+            if run_emergence_v2 and year >= max(1, total_years - 5):
+                snap_agents = []
+                for eid in sorted(living_agents):
+                    ent = world.entities.get_entity(eid)
+                    if ent and ent.is_active and ent.get_property("is_alive") == 1:
+                        snap_agents.append({
+                            "id": eid,
+                            "x": int(ent.get_property("cell_x")),
+                            "y": int(ent.get_property("cell_y")),
+                        })
+                emergence_samples.append({"tick": tick, "year": year, "agents": snap_agents})
 
             # Track co-located pairs as spatial mixing diagnostic
             colocated_pairs: Set[Tuple[int, int]] = set()
@@ -827,10 +862,60 @@ def run_calibration_simulation(
     max_yr_starv_year = max(range(1, total_years + 1), key=lambda yy: annual_snapshots[yy]["starvation_pop_pct"])
     max_yr_starv_pop_pct = annual_snapshots[max_yr_starv_year]["starvation_pop_pct"]
 
+    decade_summary: List[Dict[str, Any]] = []
+    fert_span_yr = max(1.0, (fertility_window_end_ticks - maturity_age_ticks) / 365.0)
+    for d_idx in range(total_years // 10):
+        lo, hi = d_idx * 10 + 1, (d_idx + 1) * 10
+        d_births = sum(annual_snapshots[y]["births"] for y in range(lo, hi + 1))
+        d_deaths = sum(annual_snapshots[y]["deaths"] for y in range(lo, hi + 1))
+        d_wy = sum(annual_snapshots[y]["woman_years_15_44"] for y in range(lo, hi + 1))
+        d_tfr = (fert_span_yr * d_births / d_wy) if d_wy > 0 else 0.0
+        decade_summary.append({
+            "decade": f"Y{lo}-{hi}",
+            "population_end": annual_snapshots[hi]["population"],
+            "births": d_births,
+            "deaths": d_deaths,
+            "woman_years": round(d_wy, 2),
+            "tfr": round(d_tfr, 2),
+        })
+
+    emergence_v2_result: Dict[str, Any] | None = None
+    if run_emergence_v2:
+        from genesis.agents.binding import AGENT_NOT_APPLICABLE_EMERGENCE_MEASURES, get_agent_analysis_binding
+        from genesis.analysis.metrics import measure_cultural_spread, measure_group, measure_settlement
+        from genesis.analysis.params import load_emergence_params
+
+        pre_hash = world.compute_state_hash()
+        em_extent = (0, 0, grid_w - 1, grid_h - 1)
+        em_cell_size = FixedPoint.from_int(1)
+        binding = get_agent_analysis_binding(world_extent=em_extent, cell_size=em_cell_size)
+        em_params_v2 = load_emergence_params("v2")
+        final_5_samples = emergence_samples[-5:]
+        win_start = max(0, total_ticks - 5 * ticks_per_year)
+        settlement_v2 = measure_settlement(world, binding=binding, sample_history=final_5_samples, params=em_params_v2)
+        group_v1 = measure_group(world, window_start_tick=win_start, window_end_tick=total_ticks, binding=binding)
+        culture_v1 = measure_cultural_spread(world, eval_tick=total_ticks, window_start_tick=win_start, binding=binding)
+        post_hash = world.compute_state_hash()
+        emergence_v2_result = {
+            "binding": {
+                "world_extent": list(em_extent),
+                "cell_size": str(em_cell_size),
+            },
+            "sample_years": [s["year"] for s in final_5_samples],
+            "state_hash_unchanged": (pre_hash == post_hash),
+            "settlement_v2": settlement_v2,
+            "group_status": "NOT_APPLICABLE",
+            "group_verdict": group_v1,
+            "culture_status": "NOT_APPLICABLE",
+            "culture_verdict": culture_v1,
+            "not_applicable_reasons": dict(AGENT_NOT_APPLICABLE_EMERGENCE_MEASURES),
+        }
+
     results = {
         "candidate_id": candidate_id,
         "seed": seed,
         "status": "completed",
+        "provenance": provenance,
         "initial_population": initial_pop,
         "parameters": {
             "fecundability_ppm": fecundability_ppm,
@@ -936,8 +1021,10 @@ def run_calibration_simulation(
             "total_births_post_burnin": total_births_post,
             "total_deaths_post_burnin": len(deaths_post_burnin),
             "wall_clock_seconds": round(time.time() - t0, 1),
+            "decade_summary": decade_summary,
             "annual_snapshots": annual_snapshots,
         },
+        "emergence_v2": emergence_v2_result,
     }
 
     all_targets = [
@@ -1006,6 +1093,8 @@ if __name__ == "__main__":
     ap.add_argument("--log-every", type=int, default=10)
     ap.add_argument("--nominal", action="store_true")
     ap.add_argument("--calibration", action="store_true")
+    ap.add_argument("--holdout", action="store_true")
+    ap.add_argument("--emergence-v2", action="store_true")
     ap.add_argument("--version", default="v4")
     ap.add_argument("--initial-pop", type=int, default=150)
     args = ap.parse_args()
@@ -1023,4 +1112,6 @@ if __name__ == "__main__":
         cooldown_ticks=args.cooldown,
         calibration_mode=args.calibration,
         version=args.version,
+        holdout_mode=args.holdout,
+        run_emergence_v2=args.emergence_v2,
     )

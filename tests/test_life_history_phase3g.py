@@ -1563,6 +1563,133 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
         self.assertIsNone(w_v3.rule_registry.get_rule("AR_01A_CHRONO"))
         self.assertIsNotNone(w_def.rule_registry.get_rule("AR_01A_CHRONO"))
 
+    def test_28_rules_v4_2_bit_identical_regeneration(self) -> None:
+        """Committed rules_v4_2/ matches rules_v4_1/ + agents_params_v4_2.json bit-for-bit; default stays v4_1."""
+        import hashlib
+        import json
+        from genesis.agents.loader import DATA_DIR, _apply_params_to_v4_2_rule_dict, load_agent_schemas
+        from genesis.agents.params import FROZEN_AGENTS_PARAMS_V4_1_HASH, FROZEN_AGENTS_PARAMS_V4_2_HASH, compute_canonical_params_hash
+        from genesis.grl.ast import rule_to_canonical_dict
+        from genesis.grl.parser import GRLParser
+        from genesis.grl.registry import RuleRegistry
+
+        self.assertEqual(compute_canonical_params_hash(load_agents_params()), FROZEN_AGENTS_PARAMS_V4_1_HASH)
+        params = load_agents_params("v4_2", verify_hash=True)
+        self.assertEqual(compute_canonical_params_hash(params), FROZEN_AGENTS_PARAMS_V4_2_HASH)
+
+        src_dir = DATA_DIR / "rules_v4_1"
+        dst_dir = DATA_DIR / "rules_v4_2"
+        src_files = sorted(src_dir.glob("*.json"), key=lambda p: p.name)
+        dst_files = sorted(dst_dir.glob("*.json"), key=lambda p: p.name)
+        self.assertEqual([p.name for p in dst_files], [p.name for p in src_files])
+
+        parser = GRLParser()
+        w_disk = WorldState(seed=42)
+        load_ecosystem_resources(w_disk.resources)
+        load_agents(w_disk, version="v4_2")
+
+        w_regen = WorldState(seed=42)
+        load_ecosystem_resources(w_regen.resources)
+        load_agent_schemas(w_regen.schema_registry, version="v4_2")
+        w_regen.rule_registry = RuleRegistry(w_regen.config)
+
+        for src_p, dst_p in zip(src_files, dst_files):
+            regen_dict = _apply_params_to_v4_2_rule_dict(json.loads(src_p.read_text(encoding="utf-8")), params)
+            expected_bytes = (json.dumps(regen_dict, indent=2, sort_keys=True).replace("\r\n", "\n") + "\n").encode("utf-8")
+            actual_bytes = dst_p.read_bytes()
+            self.assertEqual(hashlib.sha256(actual_bytes).hexdigest(), hashlib.sha256(expected_bytes).hexdigest(), dst_p.name)
+            self.assertEqual(actual_bytes, expected_bytes, dst_p.name)
+
+            regen_rule = parser.parse_rule(regen_dict)
+            w_regen.rule_registry.register_rule(regen_rule, world=w_regen)
+            loaded_rule = w_disk.rule_registry.get_rule(regen_rule.rule_id)
+            self.assertEqual(
+                json.dumps(rule_to_canonical_dict(loaded_rule), sort_keys=True),
+                json.dumps(rule_to_canonical_dict(regen_rule), sort_keys=True),
+                regen_rule.rule_id,
+            )
+        self.assertEqual(w_disk.compute_state_hash(), w_regen.compute_state_hash())
+        self.assertEqual(w_disk.event_journal.last_hash, w_regen.event_journal.last_hash)
+
+    def test_29_v4_2_ar08_symmetric_boundary_and_bounds(self) -> None:
+        """AR_08 in v4_2 uses symmetric bounce (<0->1, >19->18) on both axes; movement rules clamp to [0,19]x[0,19]."""
+        import json
+        from genesis.agents.loader import DATA_DIR
+
+        r_dir = DATA_DIR / "rules_v4_2"
+        # 1. Verify AR_08 AST uses symmetric bounce on both cell_x and cell_y
+        ar08 = json.loads((r_dir / "AR_08_CROWDING_AVOIDANCE.json").read_text(encoding="utf-8"))
+        axis_rules: dict[tuple[str, str], tuple[str, str]] = {}
+        for eff in ar08["effects"]:
+            if eff.get("op") == "IF" and eff["condition"].get("op") in ("LESS_THAN", "GREATER_THAN"):
+                prop = eff["condition"]["left"].get("property")
+                if prop in ("cell_x", "cell_y"):
+                    axis_rules[(prop, eff["condition"]["op"])] = (
+                        str(eff["condition"]["right"]["value"]),
+                        str(eff["then"][0]["value"]["value"]),
+                    )
+        self.assertEqual(axis_rules[("cell_x", "LESS_THAN")], ("0", "1"))
+        self.assertEqual(axis_rules[("cell_x", "GREATER_THAN")], ("19", "18"))
+        self.assertEqual(axis_rules[("cell_y", "LESS_THAN")], ("0", "1"))
+        self.assertEqual(axis_rules[("cell_y", "GREATER_THAN")], ("19", "18"))
+
+        # 2. Verify clamp rules and mate_seek_prob literals match v4_2 params via AST nodes
+        def _collect_bound_ifs(node: object, out: dict[tuple[str, str], tuple[str, str]]) -> None:
+            if isinstance(node, list):
+                for item in node:
+                    _collect_bound_ifs(item, out)
+            elif isinstance(node, dict):
+                if node.get("op") == "IF":
+                    cond = node.get("condition", {})
+                    left = cond.get("left", {})
+                    prop = left.get("property") if isinstance(left, dict) and left.get("op") == "GET_PROPERTY" else None
+                    cmp_op = cond.get("op")
+                    if prop in ("cell_x", "cell_y") and cmp_op in ("LESS_THAN", "GREATER_THAN"):
+                        out[(prop, cmp_op)] = (
+                            str(cond["right"]["value"]),
+                            str(node["then"][0]["value"]["value"]),
+                        )
+                for val in node.values():
+                    if isinstance(val, (dict, list)):
+                        _collect_bound_ifs(val, out)
+
+        for name in (
+            "AR_01G_NATAL_DISPERSAL_A.json",
+            "AR_01G_NATAL_DISPERSAL_B.json",
+            "AR_01G_NATAL_DISPERSAL_C.json",
+            "AR_07_FORAGE_MOVE.json",
+            "AR_07B_MATE_SEEK_F.json",
+            "AR_07B_MATE_SEEK_M.json",
+        ):
+            r = json.loads((r_dir / name).read_text(encoding="utf-8"))
+            b_ifs: dict[tuple[str, str], tuple[str, str]] = {}
+            _collect_bound_ifs(r["effects"], b_ifs)
+            self.assertEqual(b_ifs[("cell_x", "LESS_THAN")], ("0", "0"), name)
+            self.assertEqual(b_ifs[("cell_x", "GREATER_THAN")], ("19", "19"), name)
+            self.assertEqual(b_ifs[("cell_y", "LESS_THAN")], ("0", "0"), name)
+            self.assertEqual(b_ifs[("cell_y", "GREATER_THAN")], ("19", "19"), name)
+            if name.startswith("AR_07B_"):
+                self.assertEqual(r["effects"][1]["condition"]["right"]["right"]["value"], "400")
+
+        # 3. Execute AR_08 on all 4 corners and all 4 walls with 8 agents: in-bounds and nonzero displacement
+        edge_cells = [(0, 0), (19, 0), (0, 19), (19, 19), (0, 10), (19, 10), (10, 0), (10, 19)]
+        for cx, cy in edge_cells:
+            w = WorldState(seed=100 + cx * 31 + cy)
+            load_ecosystem_resources(w.resources)
+            load_agents(w, version="v4_2")
+            eids = [create_v4_test_agent(w, cell_x=cx, cell_y=cy, sex=(i % 2), age_ticks=8000, hazard_ppm=0) for i in range(8)]
+            ok, msg = w.rule_registry.interpreter.execute_rule(w.rule_registry.get_rule("AR_08_CROWDING_AVOIDANCE"), w, cell=(cx, cy))
+            self.assertTrue(ok, f"AR_08 failed at ({cx},{cy}): {msg}")
+            moved = 0
+            for eid in eids:
+                ent = w.entities.get_entity(eid)
+                nx, ny = int(ent.get_property("cell_x")), int(ent.get_property("cell_y"))
+                self.assertTrue(0 <= nx <= 19 and 0 <= ny <= 19, f"OOB move ({nx},{ny}) from ({cx},{cy})")
+                if ent.get_property("action_taken") == 1:
+                    moved += 1
+                    self.assertNotEqual((nx, ny), (cx, cy), f"Zero-displacement move stuck at ({cx},{cy})")
+            self.assertEqual(moved, 2, f"Expected 2 movers at ({cx},{cy}), got {moved}")
+
     @staticmethod
     def _run_cell_census(world: WorldState, cap: int = 12) -> tuple[int, dict[tuple[int, int], int]]:
         """Inspect all cells; return (total_skipped_agent_ticks, cell_densities)."""

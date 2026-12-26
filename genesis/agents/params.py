@@ -32,6 +32,10 @@ FROZEN_AGENTS_PARAMS_V4_1_HASH: str = (
     "97051de7e0ce0a5a85b630b9051568a33535d5ac35575a7b3e1c536e6f7c10ee"
 )
 
+FROZEN_AGENTS_PARAMS_V4_2_HASH: str = (
+    "841f0d1de20ccc2311d2238184c6fb532f1db26dba697fe4e40d7ca97cc6f466"
+)
+
 _CACHED_PARAMS: Dict[str, Dict[str, Any]] = {}
 
 
@@ -48,7 +52,11 @@ def load_agents_params(version: str = "v4_1", verify_hash: bool = True) -> Dict[
         FileNotFoundError: If parameter file does not exist.
         ValueError: If file content does not match the frozen hash.
     """
-    norm_version = "v4_1" if version in ("v4_1", "v4.1") else version
+    norm_version = (
+        "v4_1" if version in ("v4_1", "v4.1")
+        else "v4_2" if version in ("v4_2", "v4.2")
+        else version
+    )
     if norm_version in _CACHED_PARAMS:
         return _CACHED_PARAMS[norm_version]
 
@@ -67,6 +75,7 @@ def load_agents_params(version: str = "v4_1", verify_hash: bool = True) -> Dict[
             else FROZEN_AGENTS_PARAMS_V3_HASH if norm_version == "v3"
             else FROZEN_AGENTS_PARAMS_V4_HASH if norm_version == "v4"
             else FROZEN_AGENTS_PARAMS_V4_1_HASH if norm_version == "v4_1"
+            else FROZEN_AGENTS_PARAMS_V4_2_HASH if norm_version == "v4_2"
             else None
         )
         if expected_hash is not None and computed_hash != expected_hash:

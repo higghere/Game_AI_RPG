@@ -1,0 +1,71 @@
+{
+  "author": "genesis_phase3g",
+  "effects": [
+    {
+      "condition": {
+        "left": {
+          "entity": "target",
+          "op": "GET_PROPERTY",
+          "property": "energy"
+        },
+        "op": "GREATER_THAN_OR_EQUAL",
+        "right": {
+          "entity": "target",
+          "op": "GET_PROPERTY",
+          "property": "metabolic_rate"
+        }
+      },
+      "else": [
+        {
+          "entity": "target",
+          "op": "SET_PROPERTY",
+          "property": "energy",
+          "value": {
+            "op": "LITERAL",
+            "type": "FIXED_POINT",
+            "value": "0.000000"
+          }
+        }
+      ],
+      "op": "IF",
+      "then": [
+        {
+          "delta": {
+            "op": "NEG",
+            "operand": {
+              "entity": "target",
+              "op": "GET_PROPERTY",
+              "property": "metabolic_rate"
+            }
+          },
+          "entity": "target",
+          "op": "ADJUST_PROPERTY",
+          "property": "energy"
+        }
+      ]
+    }
+  ],
+  "name": "Agent Basal Energy Expenditure",
+  "preconditions": [],
+  "priority": 94,
+  "rule_id": "AR_01B_ENERGY",
+  "spatial_partitioned": true,
+  "target_selector": {
+    "entity_type": "agent",
+    "filter": {
+      "left": {
+        "entity": "target",
+        "op": "GET_PROPERTY",
+        "property": "is_alive"
+      },
+      "op": "EQUALS",
+      "right": {
+        "op": "LITERAL",
+        "type": "INT64",
+        "value": "1"
+      }
+    },
+    "limit": 12
+  },
+  "version": "2.0.0"
+}

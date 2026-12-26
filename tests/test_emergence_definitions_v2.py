@@ -891,6 +891,116 @@ class TestEmergenceDefinitionsV2(unittest.TestCase):
         self.assertEqual(len(generated), 3)
         self.assertIsInstance(generated[0], int)
 
+    def test_settlement_v2_20x20_positive_control_cluster_40(self) -> None:
+        """On the real v4_2 schema and 20x20 agent binding (N=150), a stable cluster of 40 agents passes v2 settlement."""
+        from genesis.agents.binding import get_agent_analysis_binding
+        from genesis.agents.loader import load_agents
+        from genesis.ecosystem import load_ecosystem_resources
+        from genesis.substrate.events import EventRecord
+
+        world = WorldState(seed=42, journal_dir=self.journal_dir)
+        load_ecosystem_resources(world.resources)
+        load_agents(world, version="v4_2")
+        binding = get_agent_analysis_binding(world_extent=(0, 0, 19, 19), cell_size=FixedPoint.from_int(1))
+        all_agents = []
+        # 40 agents inside a 5x4 block within one 5x5 window (2 agents/cell, well below cap 12).
+        for i in range(40):
+            cx = 7 + (i % 5)
+            cy = 8 + ((i // 5) % 4)
+            ent = world.entities.create_entity(
+                "agent", 0,
+                {"cell_x": cx, "cell_y": cy, "is_alive": 1},
+                world.schema_registry,
+            )
+            world.spatial_index.place_entity(ent.id, cx, cy)
+            world.event_journal.append(EventRecord(
+                tick=0,
+                phase=0,
+                priority=0,
+                sequence_id=i,
+                event_type="entity_spawned",
+                payload={"entity_id": str(ent.id), "cell_x": str(cx), "cell_y": str(cy)},
+            ))
+            all_agents.append({"id": ent.id, "x": cx, "y": cy})
+        # 110 background agents spread outside the [5..13]x[6..13] neighborhood (1 per cell).
+        bg_cells = [
+            (x, y)
+            for y in range(20)
+            for x in range(20)
+            if not (5 <= x <= 13 and 6 <= y <= 13)
+        ]
+        for i in range(110):
+            bx, by = bg_cells[(i * len(bg_cells)) // 110]
+            ent = world.entities.create_entity(
+                "agent", 0,
+                {"cell_x": bx, "cell_y": by, "is_alive": 1},
+                world.schema_registry,
+            )
+            world.spatial_index.place_entity(ent.id, bx, by)
+            world.event_journal.append(EventRecord(
+                tick=0,
+                phase=0,
+                priority=0,
+                sequence_id=40 + i,
+                event_type="entity_spawned",
+                payload={"entity_id": str(ent.id), "cell_x": str(bx), "cell_y": str(by)},
+            ))
+            all_agents.append({"id": ent.id, "x": bx, "y": by})
+
+        sample_history = [
+            {"tick": yr * 365, "agents": [{"id": a["id"], "x": a["x"], "y": a["y"]} for a in all_agents]}
+            for yr in range(5)
+        ]
+        world.clock._tick = 1825
+        verdict = evaluate_settlement(world, binding, sample_history, params=self.params_v2)
+        self.assertTrue(verdict["passed"], f"20x20 40-agent positive control failed: {verdict.get('failure_reasons')}")
+        self.assertEqual(verdict["sub_criteria"]["scan_statistic_significance"]["observed_max_window_count"], 40)
+        self.assertEqual(verdict["sub_criteria"]["effect_size_floor"]["observed_enrichment_ratio"], "2.269503")
+        self.assertTrue(verdict["sub_criteria"]["effect_size_floor"]["passed"])
+        self.assertTrue(verdict["sub_criteria"]["temporal_persistence"]["passed"])
+        self.assertTrue(verdict["sub_criteria"]["generational_anchoring"]["passed"])
+
+    def test_settlement_v2_20x20_negative_control_saturated_uniform(self) -> None:
+        """On the real v4_2 schema and 20x20 agent binding (N=150), a persistent uniform world fails v2 settlement."""
+        from genesis.agents.binding import get_agent_analysis_binding
+        from genesis.agents.loader import load_agents
+        from genesis.ecosystem import load_ecosystem_resources
+        from genesis.substrate.events import EventRecord
+
+        world = WorldState(seed=42, journal_dir=self.journal_dir)
+        load_ecosystem_resources(world.resources)
+        load_agents(world, version="v4_2")
+        binding = get_agent_analysis_binding(world_extent=(0, 0, 19, 19), cell_size=FixedPoint.from_int(1))
+        all_agents = []
+        for i in range(150):
+            idx = (i * 400) // 150
+            cx, cy = idx % 20, idx // 20
+            ent = world.entities.create_entity(
+                "agent", 0,
+                {"cell_x": cx, "cell_y": cy, "is_alive": 1},
+                world.schema_registry,
+            )
+            world.spatial_index.place_entity(ent.id, cx, cy)
+            world.event_journal.append(EventRecord(
+                tick=0,
+                phase=0,
+                priority=0,
+                sequence_id=i,
+                event_type="entity_spawned",
+                payload={"entity_id": str(ent.id), "cell_x": str(cx), "cell_y": str(cy)},
+            ))
+            all_agents.append({"id": ent.id, "x": cx, "y": cy})
+
+        sample_history = [
+            {"tick": yr * 365, "agents": [{"id": a["id"], "x": a["x"], "y": a["y"]} for a in all_agents]}
+            for yr in range(5)
+        ]
+        world.clock._tick = 1825
+        verdict = evaluate_settlement(world, binding, sample_history, params=self.params_v2)
+        self.assertFalse(verdict["passed"], "20x20 uniform world must fail v2 settlement")
+        self.assertFalse(verdict["sub_criteria"]["scan_statistic_significance"]["passed"])
+        self.assertFalse(verdict["sub_criteria"]["effect_size_floor"]["passed"])
+
 
 if __name__ == "__main__":
     unittest.main()

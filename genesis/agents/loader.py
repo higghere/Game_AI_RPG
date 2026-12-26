@@ -19,7 +19,69 @@ DATA_DIR = Path(__file__).resolve().parent / "data"
 
 
 def _normalize_version(version: str) -> str:
-    return "v4_1" if version in ("v4_1", "v4.1") else version
+    if version in ("v4_1", "v4.1"):
+        return "v4_1"
+    if version in ("v4_2", "v4.2"):
+        return "v4_2"
+    return version
+
+
+def _rewrite_axis_bounds(node: object, max_x: int, max_y: int, bounce_both_axes: bool = False) -> None:
+    """Recursively update cell_x/cell_y GREATER_THAN/LESS_THAN boundary guards in a rule AST dict."""
+    if isinstance(node, list):
+        for item in node:
+            _rewrite_axis_bounds(item, max_x, max_y, bounce_both_axes=bounce_both_axes)
+        return
+    if not isinstance(node, dict):
+        return
+    if node.get("op") == "IF":
+        cond = node.get("condition", {})
+        left = cond.get("left", {})
+        prop = left.get("property") if isinstance(left, dict) and left.get("op") == "GET_PROPERTY" else None
+        cmp_op = cond.get("op")
+        right = cond.get("right", {})
+        then_ops = node.get("then", [])
+        if prop in ("cell_x", "cell_y") and isinstance(right, dict) and right.get("op") == "LITERAL":
+            max_val = max_x if prop == "cell_x" else max_y
+            low_target = "1" if bounce_both_axes else "0"
+            high_target = str(max_val - 1) if bounce_both_axes else str(max_val)
+            if cmp_op == "LESS_THAN" and str(right.get("value")) == "0":
+                for eff in then_ops:
+                    if isinstance(eff, dict) and eff.get("op") == "SET_PROPERTY" and eff.get("property") == prop:
+                        eff["value"]["value"] = low_target
+            elif cmp_op == "GREATER_THAN":
+                right["value"] = str(max_val)
+                for eff in then_ops:
+                    if isinstance(eff, dict) and eff.get("op") == "SET_PROPERTY" and eff.get("property") == prop:
+                        eff["value"]["value"] = high_target
+    for val in node.values():
+        if isinstance(val, (dict, list)):
+            _rewrite_axis_bounds(val, max_x, max_y, bounce_both_axes=bounce_both_axes)
+
+
+def _apply_params_to_v4_2_rule_dict(rule_dict: dict, params_data: dict) -> dict:
+    """Derive a v4_2 rule dict from a v4_1 rule dict using only world/calibration parameters."""
+    rule_id = rule_dict.get("rule_id")
+    world_cfg = params_data["world"]
+    min_x, min_y, max_x, max_y = (int(v) for v in world_cfg["world_extent"])
+    if min_x != 0 or min_y != 0:
+        raise ValueError(f"Expected zero-origin world_extent, got {world_cfg['world_extent']}")
+    mate_seek_prob = int(params_data["actions"]["mate_seek"]["prob_per_10000"])
+    fec_ppm = int(params_data["actions"]["reproduction"]["fecundability_ppm"])
+
+    if rule_id in ("AR_01G_NATAL_DISPERSAL_A", "AR_01G_NATAL_DISPERSAL_B", "AR_01G_NATAL_DISPERSAL_C", "AR_07_FORAGE_MOVE"):
+        _rewrite_axis_bounds(rule_dict.get("effects", []), max_x, max_y, bounce_both_axes=False)
+    elif rule_id in ("AR_07B_MATE_SEEK_F", "AR_07B_MATE_SEEK_M"):
+        _rewrite_axis_bounds(rule_dict.get("effects", []), max_x, max_y, bounce_both_axes=False)
+        rule_dict["effects"][1]["condition"]["right"]["right"]["value"] = str(mate_seek_prob)
+    elif rule_id == "AR_08_CROWDING_AVOIDANCE":
+        bounce = world_cfg.get("ar08_boundary_mode", "symmetric_bounce") == "symmetric_bounce"
+        _rewrite_axis_bounds(rule_dict.get("effects", []), max_x, max_y, bounce_both_axes=bounce)
+    elif rule_id == "AR_05_REPRODUCE":
+        gate_if = rule_dict["effects"][1]
+        fec_if = gate_if["then"][0]["then"][0]["then"][0]
+        fec_if["condition"]["right"]["value"] = str(fec_ppm)
+    return rule_dict
 
 
 def _apply_params_to_rule_dict(rule_dict: dict, params_data: dict) -> dict:
@@ -115,7 +177,7 @@ def _apply_params_to_rule_dict(rule_dict: dict, params_data: dict) -> dict:
 def load_agent_schemas(registry: SchemaRegistry, version: str = "v4_1") -> None:
     """Load and register the agent entity schema from JSON declaration."""
     norm_ver = _normalize_version(version)
-    schema_dir_name = "schemas" if norm_ver == "v3" else ("schemas_v4" if norm_ver == "v4_1" else f"schemas_{norm_ver}")
+    schema_dir_name = "schemas" if norm_ver == "v3" else ("schemas_v4" if norm_ver in ("v4_1", "v4_2") else f"schemas_{norm_ver}")
     schemas_dir = DATA_DIR / schema_dir_name
     schema_files = sorted(schemas_dir.glob("*.json"), key=lambda p: p.name)
     for file_path in schema_files:
@@ -164,6 +226,8 @@ def load_agent_rules(
     if norm_ver == "v4_1":
         # Verify frozen parameter manifest hash even when loading pre-generated rules_v4_1/.
         load_agents_params("v4_1", verify_hash=True)
+    elif norm_ver == "v4_2":
+        load_agents_params("v4_2", verify_hash=True)
     rule_files = sorted(rules_dir.glob("*.json"), key=lambda p: p.name)
     parser = GRLParser()
     for file_path in rule_files:

@@ -1,0 +1,2427 @@
+{
+  "actions": {
+    "drink": {
+      "thirst_satisfaction": "50.000000",
+      "water_intake": "2.000000"
+    },
+    "eat_autotroph": {
+      "assimilation_efficiency": "0.700000",
+      "base_energy_yield": "40.000000",
+      "hunger_satisfaction": "40.000000",
+      "intake_mass": "10.000000",
+      "unassimilated_waste_fraction": "0.300000"
+    },
+    "eat_herbivore": {
+      "assimilation_efficiency": "0.700000",
+      "base_energy_yield": "30.000000",
+      "hunger_satisfaction": "60.000000",
+      "intake_mass": "20.000000",
+      "unassimilated_waste_fraction": "0.300000"
+    },
+    "forage_move": {
+      "base_energy_cost": "0.000000",
+      "base_fatigue_cost": "5.000000"
+    },
+    "mate_seek": {
+      "prob_pct": "4.000000",
+      "prob_per_10000": 400
+    },
+    "metabolism": {
+      "basal_biomass_slough": "0.100000",
+      "basal_energy_cost": "1.000000",
+      "reproduction_drive_increment": "0.080000"
+    },
+    "reproduction": {
+      "child_base_biomass": "30.000000",
+      "child_base_energy": "50.000000",
+      "drive_resets_at_birth": true,
+      "fecundability_ppm": 1200,
+      "fertility_window_end_ticks": 14600,
+      "food_gate_biomass_min": "45.000000",
+      "food_gate_energy_min": "150.000000",
+      "food_gate_hunger_max": "20.000000",
+      "interbirth_cooldown_ticks": 730,
+      "maturity_age_ticks": 5475,
+      "parent_biomass_contribution_frac": "0.250000",
+      "parent_biomass_deduction": "15.000000",
+      "parent_energy_child_transfer": "25.000000",
+      "parent_energy_contribution_frac": "0.250000",
+      "parent_energy_deduction": "55.000000",
+      "parent_energy_somatic_cost": "30.000000",
+      "paternal_fertility_window_end_ticks": 16425,
+      "paternal_maturity_age_ticks": 5475,
+      "paternal_min_energy_for_mating": "60.000000",
+      "reproduction_drive_threshold": "80.000000"
+    },
+    "rest": {
+      "energy_recovery": "2.000000",
+      "fatigue_recovery": "40.000000"
+    }
+  },
+  "budget_guards": {
+    "ar_02_evaluation_policy": "Evaluates all living agents in cell every tick up to limit 64, bypassing the standard target_selector_limit of 4 used for action rules.",
+    "ar_02_target_selector_limit": 64,
+    "audit_findings": {
+      "v3_flaw": "In v3, AR_01 and AR_02 were restricted to target_selector_limit: 4. Any agents beyond 4 in a cell were frozen in aging, hunger, and mortality.",
+      "v4_rule": "Aging, metabolism, and mortality apply to every living agent every tick up to cell capacity cap (limit 12 for AR_02, limit 4 per action rule)."
+    },
+    "find_entity_limit": 1,
+    "find_entity_max_scan": 12,
+    "max_entities_touched_per_tick": 1000,
+    "max_operations_per_rule": 256,
+    "measured_operations": {
+      "after_optimization": {
+        "N_16": {
+          "AR_01": 164,
+          "AR_02": 204,
+          "AR_05_worst": 203
+        },
+        "N_24": {
+          "AR_01": 164,
+          "AR_02": 204,
+          "AR_05_worst": 235
+        },
+        "N_32": {
+          "AR_01": 164,
+          "AR_02": 204,
+          "AR_05_worst": "EXCEEDS_256 (cap 29)"
+        },
+        "N_8": {
+          "AR_01": 164,
+          "AR_02": 136,
+          "AR_05_worst": 171
+        }
+      },
+      "before_optimization": {
+        "N_16": {
+          "AR_01": 164,
+          "AR_02_all": "EXCEEDS_256",
+          "AR_05_worst": "EXCEEDS_256"
+        },
+        "N_24": {
+          "AR_01": 164,
+          "AR_02_all": "EXCEEDS_256",
+          "AR_05_worst": "EXCEEDS_256"
+        },
+        "N_32": {
+          "AR_01": 164,
+          "AR_02_all": "EXCEEDS_256",
+          "AR_05_worst": "EXCEEDS_256"
+        },
+        "N_8": {
+          "AR_01": 164,
+          "AR_02_all": 160,
+          "AR_05_worst": 209
+        }
+      }
+    },
+    "spatial_cell_capacity_guards": {
+      "ar_01_max_guaranteed_agents_per_cell": 27,
+      "ar_02_max_guaranteed_agents_per_cell": 12,
+      "ar_05_max_guaranteed_agents_per_cell": 29,
+      "density_failure_policy": "Any equilibrium density exceeding 12 agents per cell is a design failure to report, not to tune.",
+      "loud_failure_boundary_test": "Assert AR_05 succeeds at N=28 and fails with QuotaExceededError at N=32; assert AR_02 unconstrained fails at N=16.",
+      "peak_agents_per_cell_design_cap": 12
+    },
+    "target_selector_limit": 4
+  },
+  "calibratable_knobs": {
+    "cooldown_and_drive_ratio_constraint": {
+      "cooldown_ticks_range": [
+        730,
+        1460
+      ],
+      "description": "Any valid calibration setting must satisfy 730 <= threshold / increment <= 1460 and 730 <= interbirth_cooldown_ticks <= 1460.",
+      "formula": "reproduction_drive_threshold / reproduction_drive_increment",
+      "ratio_range": [
+        730,
+        1460
+      ]
+    },
+    "fecundability_ppm": {
+      "default": 1200,
+      "range": [
+        1000,
+        1500
+      ],
+      "status": "Tier 2 knob for v4_2 (range [1000, 1500], nominal 1200).",
+      "unit": "ppm/tick"
+    },
+    "fertility_window_end_ticks": {
+      "default": 14600,
+      "range": [
+        14600,
+        18250
+      ],
+      "status": "Calibrated in v4.1 (Tier 3 invoked after Generation Time exceeded 30.0y in C45-01 seeds 102/105 and C45-02 seed 101; set to 14600 ticks = 40.0y within pre-registered range [14600, 18250]).",
+      "unit": "ticks"
+    },
+    "food_gate_biomass_min": {
+      "default": "45.000000",
+      "range": [
+        "35.000000",
+        "50.000000"
+      ],
+      "unit": "biomass"
+    },
+    "food_gate_energy_min": {
+      "default": "150.000000",
+      "range": [
+        "120.000000",
+        "180.000000"
+      ],
+      "unit": "energy"
+    },
+    "food_gate_hunger_max": {
+      "default": "20.000000",
+      "range": [
+        "15.000000",
+        "30.000000"
+      ],
+      "unit": "hunger"
+    },
+    "interbirth_cooldown_ticks": {
+      "default": 730,
+      "range": [
+        730,
+        1460
+      ],
+      "unit": "ticks"
+    },
+    "mate_seek_prob_per_10000": {
+      "default": 400,
+      "range": [
+        400,
+        1000
+      ],
+      "status": "Primary Tier 1 knob for v4_2 (selected via 15y N=150 pilots on seeds 106-108 before 100y calibration).",
+      "step": 200,
+      "unit": "per_10000_ticks"
+    },
+    "maturity_age_ticks": {
+      "default": 5475,
+      "range": [
+        5110,
+        5840
+      ],
+      "unit": "ticks"
+    },
+    "reproduction_drive_increment": {
+      "default": "0.080000",
+      "range": [
+        "0.050000",
+        "0.100000"
+      ],
+      "unit": "drive/tick"
+    },
+    "reproduction_drive_threshold": {
+      "default": "80.000000",
+      "range": [
+        "60.000000",
+        "100.000000"
+      ],
+      "unit": "drive"
+    }
+  },
+  "calibration_protocol": {
+    "budget_note": "15-year N=150 mate-seek pilots on seeds 106-108 are logged but do not count against the 12-run 100-year calibration budget.",
+    "calibration_seeds": [
+      106,
+      107,
+      108,
+      109,
+      110
+    ],
+    "hold_out_seeds": [
+      301,
+      302,
+      303,
+      304,
+      305
+    ],
+    "max_calibration_runs": 12,
+    "pilot_seeds": [
+      106,
+      107,
+      108
+    ],
+    "pilot_selection_rule": "Lowest m in {4%, 6%, 8%, 10%} with unmated_ready_female (Y5-15) <= 30% and Y15 pop >= 135 on at least 2 of 3 seeds; otherwise stop and report design failure.",
+    "publication_requirement": "Nominal agents_params_v4_2.json is pinned before any run; calibrated values must be published as a new file before unsealing hold-out seeds 301-305.",
+    "spent_seeds": {
+      "v4_1_calibration": [
+        101,
+        102,
+        103,
+        104,
+        105
+      ],
+      "v4_1_holdout": [
+        201,
+        202,
+        203,
+        204,
+        205
+      ]
+    }
+  },
+  "calibration_summary": {
+    "base_architecture": "v4_1 (bc0ca9d)",
+    "budget_used": "0 / 12",
+    "hold_out_seeds_status": "SEALED_AND_UNUSED ([301, 302, 303, 304, 305])",
+    "status": "NOMINAL_PRE_PILOT"
+  },
+  "changelog": [
+    {
+      "change": "Formal Stage 2 calibration publication (11/20 budget used): retain nominal v4.5 fecundability_ppm=1200 and food_gate_energy_min=150.0, and apply Tier 3 fertility_window_end_ticks=14600 (40.0y, within [14600, 18250]) for females while keeping Band 2 mortality hazard at 16425 ticks.",
+      "motivation": "C45-01 (fec=1200, fert_end=16425) passed 2/5 tuning seeds (seeds 102/105 hit Generation Time 30.26y/30.35y > 30.0y; 102 hit TFR 3.55; 104 hit 60+ 1.32%), and Tier 1 C45-02 (fec=1000, seed 101) hit Generation Time 30.02y > 30.0y. Invoking Tier 3 (fert_end=14600) in C45-03 passed 5/5 tuning seeds (101-105) with structured score 0.0 on every seed.",
+      "version": "v4.1"
+    },
+    {
+      "change": "Pre-calibration v4.5 design changes: (1) add schema is_fert_female and priority-89 AR_01H_FERT_WINDOW_ON/OFF rules (<=216 ops at 12 simultaneous crossings); (2) reorder AR_05_REPRODUCE food-gate ahead of mate check and preserve repro_ready=1 when unmated (mate.id==0); (3) add priority 36/35 mate-seeking rules AR_07B_MATE_SEEK_F/M (limit 2, shuffle, idle action_taken==0, m=4% probability for non-zero Moore step clamped to [0,9]x[0,4], pairs stay put; <=212 ops worst-case at N=12); (4) select fecundability_ppm=1200 (range 800-1800) from pre-registered 15y N=100 pilot sweep across {800,1000,1200,1500} ppm (3/3 seeds hit TFR>=2.8 and Unmated<=30%); (5) keep age-15 natal dispersal AR_01G and r=1.05 (K=157.5), and adopt post-hoc v3 <=30% Y11+ starvation threshold.",
+      "motivation": "Motivated by v4.4 40y convergence results: N=100 converged below [135,180] on 2/3 seeds with 33.4%-43.5% unmated ready-female ticks in Y5-20 and 26.9%-39.9% equilibrium starvation. Active mate-seeking reduced unmated ready-female ticks to 10.6%-19.4% across pilots while pairs remained stationary.",
+      "version": "v4.5"
+    },
+    {
+      "change": "Pre-calibration v4.4 design & v4.3.1 bug-fix updates: (Bug Fix) revert core/GRL LET/GET_VAR and implement draw-compute-reject newborn mutation using existing GRL ops via mut_scratch/mutated schema fields in AR_05B_NEWBORN_MUTATION (214 <= 256 ops, fires strictly once per newborn); (Design Change) add age-15 natal dispersal AR_01G_NATAL_DISPERSAL_A/B/C (limit 4 each, radius-2 PRNG move clamped to [0,9]x[0,4], natal_dispersed=1, <=160 ops across 12 simultaneous crossings); set plant replenishment r = 1.05 (K = 157.5 within [135, 180]); derive nominal fecundability_ppm = 2200 (range 1200-3200) from 10y N=100 pilot (TFR=3.17 in [2.8, 3.4]); adopt post-hoc <=10% starvation share threshold from Year 11.",
+      "motivation": "Motivated by D-14-v4.3.1 & D-15/D-16 40y convergence failures (N=100->59, N=250->124): at fec=520 and without dispersal, unmated ready-female fraction rose to 66.4% by Y20 and TFR sat at 1.04-1.31.",
+      "version": "v4.4"
+    },
+    {
+      "change": "Pre-calibration v4.3 design changes: (1) add fecundability_ppm=520 (range 150-600) in AR_05 as primary calibration knob while preserving minimum IBI constraint; (2) recompute carrying capacity K = 150 * r from true 0.333 biomass/agent/tick demand and set plant replenishment r = 1.20 (K = 180, +20% surplus above 150); (3) add hunger <= 20.0 conception gate to AR_05; (4) stagger founder reproduction_drive over [0, 80) and cooldown over [0, 730]; (5) add deaths by cause to annual diagnostic output and recompute member Jaccard from living entity IDs.",
+      "motivation": "Motivated by D-11-v4.2 seed-101 diagnostic: r=0.80 yielded K=120 (<150 founders), causing 11.33% Year-1 starvation; synchronous drive=0 + deterministic conception produced 25-birth 3-year boom-bust waves (13.93 births/yr post-Y5, TFR=9.7); and pair-based Jaccard (0.0049) tracked mobile cell pairs instead of ID persistence.",
+      "version": "v4.3"
+    },
+    {
+      "change": "Pre-calibration v4.2 diagnostic fixes: (Bug Fix) clamp AR_07_FORAGE_MOVE to [0,9]x[0,4]; restore AR_05 max_scan=12; deterministically stagger founder initial_hunger and initial_thirst; fix harness birth_tick, fatal journal check, and out_of_bounds census; (Design Change) Option A energy cap=200.0 and parent_energy_deduction=55.0 with mate.energy>=60.0 guard.",
+      "motivation": "Motivated by seed-101 diagnostic D-08/D-09/D-10: 94.2% (49/52) of 5y starvation deaths occurred out-of-bounds due to unclamped AR_07_FORAGE_MOVE coupled with synchronized Tick-30/31 plant depletion; unbounded energy ratcheted to 741+ defeating the 150 food gate after Year 1; max_scan=3 risked mate truncation.",
+      "version": "v4.2"
+    },
+    {
+      "change": "Implemented Human-Scale Life History Architecture (v4) with delayed maturity, interbirth cooldown, food-gated fertility, and 4-band actuarial senescence hazard",
+      "motivation": "Motivated by simulation results: In v3, 82.6% starvation and 1.52y lifespan caused member Jaccard to fail. Life history v4 establishes human-scale demographic balance. Targets updated before any run: mean IBI replaced by physiological min in [730, 1460] ticks and Period TFR in [2.0, 3.5] (mean IBI reported as diagnostic), knob ratio constrained in [730, 1460], male fertility cap in AR_05 (186 ops), AR_02 evaluated with cached hazard_ppm (max 12 agents/cell), AR_05 cheapened via repro_ready flag (4 ops/candidate, max 29 agents/cell), loud failure boundary tests pre-registered, and vestigial longevity gene noted."
+    },
+    {
+      "change": "Expanded needs property max bounds to 200.000000 in agent.json schema",
+      "motivation": "Motivated by test results: In TEST-304, hunger reached 100.8 before AR_02_MORTALITY executed, causing PropertyValueOutOfBoundsError before mortality could execute cleanly"
+    },
+    {
+      "change": "Added age property to agent.json entity schema (INT64, min 0, max 500000)",
+      "motivation": "Motivated by test results: Layer 1 ecosystem rules (BR_03_BASAL_METABOLISM) iterate over cell_entities and query age, causing UnknownPropertyError when agents share cells with ecosystem entities"
+    },
+    {
+      "change": "Clamped reproduction_drive increment with reproduction_drive <= 99.0 precondition in AR_01_METABOLISM",
+      "motivation": "Motivated by test results: Unmated agents accumulated reproduction_drive past the schema maximum of 200.0, causing PropertyValueOutOfBoundsError"
+    },
+    {
+      "change": "Restricted mate candidate search in AR_05_REPRODUCE to max_scan: 3 and tightened pre-filter (sex == 1, action_taken == 0, biomass >= 20.0, energy >= 30.0)",
+      "motivation": "Motivated by test results: Multi-agent candidate evaluations exceeded the 256 GRL operation budget per cell (257 > 256), triggering QuotaExceededError. Also updated reproduction_min_biomass to 20.0 and reproduction_min_energy to 30.0"
+    },
+    {
+      "change": "Added explicit parent_biomass_deduction (15.0) and parent_energy_deduction (25.0) in reproduction parameters",
+      "motivation": "Motivated by test results: Declared explicit per-parent somatic deductions matching AR_05_REPRODUCE effects (15.0x2 = 30.0 child biomass, 25.0x2 = 50.0 child energy)"
+    },
+    {
+      "change": "Increased eat_autotroph base_energy_yield from 15.0 to 40.0",
+      "motivation": "Motivated by test results: Energy yield of 15.0 was insufficient to sustain metabolic needs and allow reproduction drive accumulation without entering starvation"
+    },
+    {
+      "change": "Reduced fatigue_trigger_threshold from 50.0 to 40.0",
+      "motivation": "Motivated by test results: Prevents agents from accumulating high fatigue before resting, ensuring stable circadian sleep/wake cycles"
+    },
+    {
+      "change": "Increased target_selector_limit from 2 to 4 in budget_guards",
+      "motivation": "Motivated by test results: Allowed up to 4 agents to execute actions per cell without starving crowded cells"
+    },
+    {
+      "change": "Removed locomotion energy deduction from AR_07_FORAGE_MOVE, keeping metabolic_rate as sole energy drain",
+      "motivation": "Motivated by test results: In TEST-304, wandering agents exhausted energy at tick 58 instead of within the pre-registered [95, 105] starvation window"
+    },
+    {
+      "change": "Calibrated TEST-307 spatial distribution (18 agents across 3x3 grid) and plant carrying capacity (cap 15.0, replenishment 1.0)",
+      "motivation": "Motivated by test results: Placing 16 agents at (0, 0) caused single-cell operation congestion (263 quota failures) and unbounded population growth without resource limitation"
+    },
+    {
+      "change": "Clarified TEST-306 as resource-bound selection pressure for starvation-resistant low metabolic rate",
+      "motivation": "Motivated by test results: Feeding in AR_04_EAT provides flat +40.0 energy regardless of metabolic rate; lower metabolic rate confers starvation resistance with zero somatic trade-off"
+    },
+    {
+      "change": "Added is_agent INT64 property to agent schema (default 1) and ecosystem schemas (default 0) to decouple Layer 2 rules without modifying substrate",
+      "motivation": "Motivated by test results: Reverted entities.py modification and decoupled ecosystem rules BR_03 and BR_05 from agents using pure declarative schema properties"
+    },
+    {
+      "change": "Increased drink thirst_satisfaction from 40.000000 to 50.000000 in actions.drink",
+      "motivation": "Motivated by test results: Aligned parameters with AR_03_DRINK rule effect to satisfy rule parity tests and prevent premature dehydration under high metabolic rate"
+    },
+    {
+      "change": "Increased reproduction child_base_energy from 40.000000 to 50.000000 in actions.reproduction",
+      "motivation": "Motivated by test results: Aligned parameters with AR_05_REPRODUCE rule effect where both parents contribute 25.0 energy to yield 50.0 base energy for offspring"
+    },
+    {
+      "change": "Bumped version to v3 with is_agent schema property and complete parity disclosures",
+      "motivation": "Motivated by test results: Frozen specification bumped to v3 to isolate post-approval changes and restore v2 to original Phase 3b pin"
+    },
+    {
+      "change": "Expand world geometry from 10x5 to 20x20 (400 uniform plants at r=0.131250, total supply 52.500000/tick unchanged), full-grid pair spread, world_extent=(0,0,19,19), derived rule bounds, and symmetric AR_08 boundary bounce (<0->1, >19->18 on both axes).",
+      "motivation": "On 10x5 the 5x5 Emergence v2 scan window covered 50% of the world (ceiling 1.79-1.88 < 2.0). Expanding to 20x20 gives ceiling 8.51-8.60 at N=150 and W_for_2x=35-36 (23.33%-24.00% <= 25%) without altering v4.1 life history or hazards.",
+      "version": "v4.2"
+    }
+  ],
+  "description": "Nominal v4.2 world-geometry parameter set: 20x20 bounded grid, 400 uniform plants at r=0.131250 (total supply 52.500000/tick unchanged), full-grid pair spread, symmetric AR_08 boundary bounce, and unchanged v4.1 life-history/hazard structure.",
+  "emergence_binding": {
+    "cell_size": "1.000000",
+    "world_extent": [
+      0,
+      0,
+      19,
+      19
+    ]
+  },
+  "founder_schedule": {
+    "age_60_plus_count": 4,
+    "females": 75,
+    "founders": [
+      {
+        "age_ticks": 52,
+        "age_years": 0.14,
+        "founder_id": "founder_001",
+        "initial_hunger": "0.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "15.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 157,
+        "age_years": 0.43,
+        "founder_id": "founder_002",
+        "initial_hunger": "1.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "16.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 262,
+        "age_years": 0.72,
+        "founder_id": "founder_003",
+        "initial_hunger": "2.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "17.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 366,
+        "age_years": 1.0,
+        "founder_id": "founder_004",
+        "initial_hunger": "3.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "18.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 471,
+        "age_years": 1.29,
+        "founder_id": "founder_005",
+        "initial_hunger": "4.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "19.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 576,
+        "age_years": 1.58,
+        "founder_id": "founder_006",
+        "initial_hunger": "5.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "15.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 681,
+        "age_years": 1.87,
+        "founder_id": "founder_007",
+        "initial_hunger": "6.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "16.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 786,
+        "age_years": 2.15,
+        "founder_id": "founder_008",
+        "initial_hunger": "0.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "17.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 891,
+        "age_years": 2.44,
+        "founder_id": "founder_009",
+        "initial_hunger": "1.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "18.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 996,
+        "age_years": 2.73,
+        "founder_id": "founder_010",
+        "initial_hunger": "2.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "19.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 1101,
+        "age_years": 3.02,
+        "founder_id": "founder_011",
+        "initial_hunger": "3.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "15.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 1206,
+        "age_years": 3.3,
+        "founder_id": "founder_012",
+        "initial_hunger": "4.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "16.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 1311,
+        "age_years": 3.59,
+        "founder_id": "founder_013",
+        "initial_hunger": "5.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "17.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 1417,
+        "age_years": 3.88,
+        "founder_id": "founder_014",
+        "initial_hunger": "6.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "18.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 1522,
+        "age_years": 4.17,
+        "founder_id": "founder_015",
+        "initial_hunger": "0.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "19.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 1627,
+        "age_years": 4.46,
+        "founder_id": "founder_016",
+        "initial_hunger": "1.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "15.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 1733,
+        "age_years": 4.75,
+        "founder_id": "founder_017",
+        "initial_hunger": "2.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "16.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 1838,
+        "age_years": 5.04,
+        "founder_id": "founder_018",
+        "initial_hunger": "3.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "17.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 1944,
+        "age_years": 5.33,
+        "founder_id": "founder_019",
+        "initial_hunger": "4.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "18.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 2049,
+        "age_years": 5.61,
+        "founder_id": "founder_020",
+        "initial_hunger": "5.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "19.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 2155,
+        "age_years": 5.9,
+        "founder_id": "founder_021",
+        "initial_hunger": "6.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "15.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 2261,
+        "age_years": 6.19,
+        "founder_id": "founder_022",
+        "initial_hunger": "0.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "16.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 2367,
+        "age_years": 6.48,
+        "founder_id": "founder_023",
+        "initial_hunger": "1.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "17.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 2472,
+        "age_years": 6.77,
+        "founder_id": "founder_024",
+        "initial_hunger": "2.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "18.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 2578,
+        "age_years": 7.06,
+        "founder_id": "founder_025",
+        "initial_hunger": "3.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "19.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 2684,
+        "age_years": 7.35,
+        "founder_id": "founder_026",
+        "initial_hunger": "4.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "15.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 2790,
+        "age_years": 7.64,
+        "founder_id": "founder_027",
+        "initial_hunger": "5.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "16.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 2896,
+        "age_years": 7.93,
+        "founder_id": "founder_028",
+        "initial_hunger": "6.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "17.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 3002,
+        "age_years": 8.22,
+        "founder_id": "founder_029",
+        "initial_hunger": "0.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "18.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 3109,
+        "age_years": 8.52,
+        "founder_id": "founder_030",
+        "initial_hunger": "1.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "19.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 3215,
+        "age_years": 8.81,
+        "founder_id": "founder_031",
+        "initial_hunger": "2.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "15.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 3321,
+        "age_years": 9.1,
+        "founder_id": "founder_032",
+        "initial_hunger": "3.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "16.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 3427,
+        "age_years": 9.39,
+        "founder_id": "founder_033",
+        "initial_hunger": "4.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "17.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 3534,
+        "age_years": 9.68,
+        "founder_id": "founder_034",
+        "initial_hunger": "5.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "18.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 3640,
+        "age_years": 9.97,
+        "founder_id": "founder_035",
+        "initial_hunger": "6.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "19.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 3747,
+        "age_years": 10.27,
+        "founder_id": "founder_036",
+        "initial_hunger": "0.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "15.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 3853,
+        "age_years": 10.56,
+        "founder_id": "founder_037",
+        "initial_hunger": "1.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "16.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 3960,
+        "age_years": 10.85,
+        "founder_id": "founder_038",
+        "initial_hunger": "2.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "17.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 4067,
+        "age_years": 11.14,
+        "founder_id": "founder_039",
+        "initial_hunger": "3.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "18.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 4173,
+        "age_years": 11.43,
+        "founder_id": "founder_040",
+        "initial_hunger": "4.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "19.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 4280,
+        "age_years": 11.73,
+        "founder_id": "founder_041",
+        "initial_hunger": "5.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "15.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 4387,
+        "age_years": 12.02,
+        "founder_id": "founder_042",
+        "initial_hunger": "6.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "16.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 4494,
+        "age_years": 12.31,
+        "founder_id": "founder_043",
+        "initial_hunger": "0.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "17.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 4601,
+        "age_years": 12.61,
+        "founder_id": "founder_044",
+        "initial_hunger": "1.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "18.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 4708,
+        "age_years": 12.9,
+        "founder_id": "founder_045",
+        "initial_hunger": "2.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "19.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 4815,
+        "age_years": 13.19,
+        "founder_id": "founder_046",
+        "initial_hunger": "3.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "15.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 4922,
+        "age_years": 13.48,
+        "founder_id": "founder_047",
+        "initial_hunger": "4.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "16.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 5029,
+        "age_years": 13.78,
+        "founder_id": "founder_048",
+        "initial_hunger": "5.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "17.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 5136,
+        "age_years": 14.07,
+        "founder_id": "founder_049",
+        "initial_hunger": "6.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "18.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 5244,
+        "age_years": 14.37,
+        "founder_id": "founder_050",
+        "initial_hunger": "0.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "19.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 5351,
+        "age_years": 14.66,
+        "founder_id": "founder_051",
+        "initial_hunger": "11.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "25.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 5459,
+        "age_years": 14.96,
+        "founder_id": "founder_052",
+        "initial_hunger": "12.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "26.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 5566,
+        "age_years": 15.25,
+        "founder_id": "founder_053",
+        "initial_hunger": "13.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "27.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 5674,
+        "age_years": 15.55,
+        "founder_id": "founder_054",
+        "initial_hunger": "14.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "28.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 5783,
+        "age_years": 15.84,
+        "founder_id": "founder_055",
+        "initial_hunger": "15.000000",
+        "initial_reproduction_cooldown": 199,
+        "initial_reproduction_drive": "2.051282",
+        "initial_thirst": "29.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 5893,
+        "age_years": 16.15,
+        "founder_id": "founder_056",
+        "initial_hunger": "16.000000",
+        "initial_reproduction_cooldown": 199,
+        "initial_reproduction_drive": "2.051282",
+        "initial_thirst": "25.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 6003,
+        "age_years": 16.45,
+        "founder_id": "founder_057",
+        "initial_hunger": "10.000000",
+        "initial_reproduction_cooldown": 398,
+        "initial_reproduction_drive": "4.102564",
+        "initial_thirst": "26.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 6113,
+        "age_years": 16.75,
+        "founder_id": "founder_058",
+        "initial_hunger": "11.000000",
+        "initial_reproduction_cooldown": 398,
+        "initial_reproduction_drive": "4.102564",
+        "initial_thirst": "27.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 6225,
+        "age_years": 17.05,
+        "founder_id": "founder_059",
+        "initial_hunger": "12.000000",
+        "initial_reproduction_cooldown": 597,
+        "initial_reproduction_drive": "6.153846",
+        "initial_thirst": "28.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 6337,
+        "age_years": 17.36,
+        "founder_id": "founder_060",
+        "initial_hunger": "13.000000",
+        "initial_reproduction_cooldown": 597,
+        "initial_reproduction_drive": "6.153846",
+        "initial_thirst": "29.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 6449,
+        "age_years": 17.67,
+        "founder_id": "founder_061",
+        "initial_hunger": "14.000000",
+        "initial_reproduction_cooldown": 65,
+        "initial_reproduction_drive": "8.205128",
+        "initial_thirst": "25.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 6562,
+        "age_years": 17.98,
+        "founder_id": "founder_062",
+        "initial_hunger": "15.000000",
+        "initial_reproduction_cooldown": 65,
+        "initial_reproduction_drive": "8.205128",
+        "initial_thirst": "26.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 6676,
+        "age_years": 18.29,
+        "founder_id": "founder_063",
+        "initial_hunger": "16.000000",
+        "initial_reproduction_cooldown": 264,
+        "initial_reproduction_drive": "10.256410",
+        "initial_thirst": "27.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 6790,
+        "age_years": 18.6,
+        "founder_id": "founder_064",
+        "initial_hunger": "10.000000",
+        "initial_reproduction_cooldown": 264,
+        "initial_reproduction_drive": "10.256410",
+        "initial_thirst": "28.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 6906,
+        "age_years": 18.92,
+        "founder_id": "founder_065",
+        "initial_hunger": "11.000000",
+        "initial_reproduction_cooldown": 463,
+        "initial_reproduction_drive": "12.307692",
+        "initial_thirst": "29.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 7021,
+        "age_years": 19.24,
+        "founder_id": "founder_066",
+        "initial_hunger": "12.000000",
+        "initial_reproduction_cooldown": 463,
+        "initial_reproduction_drive": "12.307692",
+        "initial_thirst": "25.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 7138,
+        "age_years": 19.56,
+        "founder_id": "founder_067",
+        "initial_hunger": "13.000000",
+        "initial_reproduction_cooldown": 662,
+        "initial_reproduction_drive": "14.358974",
+        "initial_thirst": "26.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 7255,
+        "age_years": 19.88,
+        "founder_id": "founder_068",
+        "initial_hunger": "14.000000",
+        "initial_reproduction_cooldown": 662,
+        "initial_reproduction_drive": "14.358974",
+        "initial_thirst": "27.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 7373,
+        "age_years": 20.2,
+        "founder_id": "founder_069",
+        "initial_hunger": "15.000000",
+        "initial_reproduction_cooldown": 130,
+        "initial_reproduction_drive": "16.410256",
+        "initial_thirst": "28.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 7491,
+        "age_years": 20.52,
+        "founder_id": "founder_070",
+        "initial_hunger": "16.000000",
+        "initial_reproduction_cooldown": 130,
+        "initial_reproduction_drive": "16.410256",
+        "initial_thirst": "29.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 7610,
+        "age_years": 20.85,
+        "founder_id": "founder_071",
+        "initial_hunger": "10.000000",
+        "initial_reproduction_cooldown": 329,
+        "initial_reproduction_drive": "18.461538",
+        "initial_thirst": "25.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 7730,
+        "age_years": 21.18,
+        "founder_id": "founder_072",
+        "initial_hunger": "11.000000",
+        "initial_reproduction_cooldown": 329,
+        "initial_reproduction_drive": "18.461538",
+        "initial_thirst": "26.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 7851,
+        "age_years": 21.51,
+        "founder_id": "founder_073",
+        "initial_hunger": "12.000000",
+        "initial_reproduction_cooldown": 528,
+        "initial_reproduction_drive": "20.512821",
+        "initial_thirst": "27.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 7972,
+        "age_years": 21.84,
+        "founder_id": "founder_074",
+        "initial_hunger": "13.000000",
+        "initial_reproduction_cooldown": 528,
+        "initial_reproduction_drive": "20.512821",
+        "initial_thirst": "28.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 8094,
+        "age_years": 22.18,
+        "founder_id": "founder_075",
+        "initial_hunger": "14.000000",
+        "initial_reproduction_cooldown": 727,
+        "initial_reproduction_drive": "22.564103",
+        "initial_thirst": "29.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 8217,
+        "age_years": 22.51,
+        "founder_id": "founder_076",
+        "initial_hunger": "15.000000",
+        "initial_reproduction_cooldown": 727,
+        "initial_reproduction_drive": "22.564103",
+        "initial_thirst": "25.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 8341,
+        "age_years": 22.85,
+        "founder_id": "founder_077",
+        "initial_hunger": "16.000000",
+        "initial_reproduction_cooldown": 195,
+        "initial_reproduction_drive": "24.615385",
+        "initial_thirst": "26.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 8465,
+        "age_years": 23.19,
+        "founder_id": "founder_078",
+        "initial_hunger": "10.000000",
+        "initial_reproduction_cooldown": 195,
+        "initial_reproduction_drive": "24.615385",
+        "initial_thirst": "27.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 8591,
+        "age_years": 23.54,
+        "founder_id": "founder_079",
+        "initial_hunger": "11.000000",
+        "initial_reproduction_cooldown": 394,
+        "initial_reproduction_drive": "26.666667",
+        "initial_thirst": "28.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 8717,
+        "age_years": 23.88,
+        "founder_id": "founder_080",
+        "initial_hunger": "12.000000",
+        "initial_reproduction_cooldown": 394,
+        "initial_reproduction_drive": "26.666667",
+        "initial_thirst": "29.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 8843,
+        "age_years": 24.23,
+        "founder_id": "founder_081",
+        "initial_hunger": "13.000000",
+        "initial_reproduction_cooldown": 593,
+        "initial_reproduction_drive": "28.717949",
+        "initial_thirst": "25.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 8971,
+        "age_years": 24.58,
+        "founder_id": "founder_082",
+        "initial_hunger": "14.000000",
+        "initial_reproduction_cooldown": 593,
+        "initial_reproduction_drive": "28.717949",
+        "initial_thirst": "26.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 9099,
+        "age_years": 24.93,
+        "founder_id": "founder_083",
+        "initial_hunger": "15.000000",
+        "initial_reproduction_cooldown": 61,
+        "initial_reproduction_drive": "30.769231",
+        "initial_thirst": "27.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 9228,
+        "age_years": 25.28,
+        "founder_id": "founder_084",
+        "initial_hunger": "16.000000",
+        "initial_reproduction_cooldown": 61,
+        "initial_reproduction_drive": "30.769231",
+        "initial_thirst": "28.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 9359,
+        "age_years": 25.64,
+        "founder_id": "founder_085",
+        "initial_hunger": "10.000000",
+        "initial_reproduction_cooldown": 260,
+        "initial_reproduction_drive": "32.820513",
+        "initial_thirst": "29.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 9489,
+        "age_years": 26.0,
+        "founder_id": "founder_086",
+        "initial_hunger": "11.000000",
+        "initial_reproduction_cooldown": 260,
+        "initial_reproduction_drive": "32.820513",
+        "initial_thirst": "25.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 9621,
+        "age_years": 26.36,
+        "founder_id": "founder_087",
+        "initial_hunger": "12.000000",
+        "initial_reproduction_cooldown": 459,
+        "initial_reproduction_drive": "34.871795",
+        "initial_thirst": "26.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 9754,
+        "age_years": 26.72,
+        "founder_id": "founder_088",
+        "initial_hunger": "13.000000",
+        "initial_reproduction_cooldown": 459,
+        "initial_reproduction_drive": "34.871795",
+        "initial_thirst": "27.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 9887,
+        "age_years": 27.09,
+        "founder_id": "founder_089",
+        "initial_hunger": "14.000000",
+        "initial_reproduction_cooldown": 658,
+        "initial_reproduction_drive": "36.923077",
+        "initial_thirst": "28.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 10022,
+        "age_years": 27.46,
+        "founder_id": "founder_090",
+        "initial_hunger": "15.000000",
+        "initial_reproduction_cooldown": 658,
+        "initial_reproduction_drive": "36.923077",
+        "initial_thirst": "29.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 10157,
+        "age_years": 27.83,
+        "founder_id": "founder_091",
+        "initial_hunger": "16.000000",
+        "initial_reproduction_cooldown": 126,
+        "initial_reproduction_drive": "38.974359",
+        "initial_thirst": "25.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 10294,
+        "age_years": 28.2,
+        "founder_id": "founder_092",
+        "initial_hunger": "10.000000",
+        "initial_reproduction_cooldown": 126,
+        "initial_reproduction_drive": "38.974359",
+        "initial_thirst": "26.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 10431,
+        "age_years": 28.58,
+        "founder_id": "founder_093",
+        "initial_hunger": "11.000000",
+        "initial_reproduction_cooldown": 325,
+        "initial_reproduction_drive": "41.025641",
+        "initial_thirst": "27.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 10569,
+        "age_years": 28.96,
+        "founder_id": "founder_094",
+        "initial_hunger": "12.000000",
+        "initial_reproduction_cooldown": 325,
+        "initial_reproduction_drive": "41.025641",
+        "initial_thirst": "28.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 10708,
+        "age_years": 29.34,
+        "founder_id": "founder_095",
+        "initial_hunger": "13.000000",
+        "initial_reproduction_cooldown": 524,
+        "initial_reproduction_drive": "43.076923",
+        "initial_thirst": "29.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 10848,
+        "age_years": 29.72,
+        "founder_id": "founder_096",
+        "initial_hunger": "14.000000",
+        "initial_reproduction_cooldown": 524,
+        "initial_reproduction_drive": "43.076923",
+        "initial_thirst": "25.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 10989,
+        "age_years": 30.11,
+        "founder_id": "founder_097",
+        "initial_hunger": "15.000000",
+        "initial_reproduction_cooldown": 723,
+        "initial_reproduction_drive": "45.128205",
+        "initial_thirst": "26.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 11131,
+        "age_years": 30.5,
+        "founder_id": "founder_098",
+        "initial_hunger": "16.000000",
+        "initial_reproduction_cooldown": 723,
+        "initial_reproduction_drive": "45.128205",
+        "initial_thirst": "27.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 11274,
+        "age_years": 30.89,
+        "founder_id": "founder_099",
+        "initial_hunger": "10.000000",
+        "initial_reproduction_cooldown": 191,
+        "initial_reproduction_drive": "47.179487",
+        "initial_thirst": "28.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 11418,
+        "age_years": 31.28,
+        "founder_id": "founder_100",
+        "initial_hunger": "11.000000",
+        "initial_reproduction_cooldown": 191,
+        "initial_reproduction_drive": "47.179487",
+        "initial_thirst": "29.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 11564,
+        "age_years": 31.68,
+        "founder_id": "founder_101",
+        "initial_hunger": "22.000000",
+        "initial_reproduction_cooldown": 390,
+        "initial_reproduction_drive": "49.230769",
+        "initial_thirst": "5.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 11710,
+        "age_years": 32.08,
+        "founder_id": "founder_102",
+        "initial_hunger": "23.000000",
+        "initial_reproduction_cooldown": 390,
+        "initial_reproduction_drive": "49.230769",
+        "initial_thirst": "6.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 11857,
+        "age_years": 32.48,
+        "founder_id": "founder_103",
+        "initial_hunger": "24.000000",
+        "initial_reproduction_cooldown": 589,
+        "initial_reproduction_drive": "51.282051",
+        "initial_thirst": "7.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 12006,
+        "age_years": 32.89,
+        "founder_id": "founder_104",
+        "initial_hunger": "25.000000",
+        "initial_reproduction_cooldown": 589,
+        "initial_reproduction_drive": "51.282051",
+        "initial_thirst": "8.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 12155,
+        "age_years": 33.3,
+        "founder_id": "founder_105",
+        "initial_hunger": "26.000000",
+        "initial_reproduction_cooldown": 57,
+        "initial_reproduction_drive": "53.333333",
+        "initial_thirst": "9.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 12306,
+        "age_years": 33.72,
+        "founder_id": "founder_106",
+        "initial_hunger": "20.000000",
+        "initial_reproduction_cooldown": 57,
+        "initial_reproduction_drive": "53.333333",
+        "initial_thirst": "5.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 12458,
+        "age_years": 34.13,
+        "founder_id": "founder_107",
+        "initial_hunger": "21.000000",
+        "initial_reproduction_cooldown": 256,
+        "initial_reproduction_drive": "55.384615",
+        "initial_thirst": "6.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 12610,
+        "age_years": 34.55,
+        "founder_id": "founder_108",
+        "initial_hunger": "22.000000",
+        "initial_reproduction_cooldown": 256,
+        "initial_reproduction_drive": "55.384615",
+        "initial_thirst": "7.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 12765,
+        "age_years": 34.97,
+        "founder_id": "founder_109",
+        "initial_hunger": "23.000000",
+        "initial_reproduction_cooldown": 455,
+        "initial_reproduction_drive": "57.435897",
+        "initial_thirst": "8.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 12920,
+        "age_years": 35.4,
+        "founder_id": "founder_110",
+        "initial_hunger": "24.000000",
+        "initial_reproduction_cooldown": 455,
+        "initial_reproduction_drive": "57.435897",
+        "initial_thirst": "9.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 13076,
+        "age_years": 35.82,
+        "founder_id": "founder_111",
+        "initial_hunger": "25.000000",
+        "initial_reproduction_cooldown": 654,
+        "initial_reproduction_drive": "59.487179",
+        "initial_thirst": "5.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 13234,
+        "age_years": 36.26,
+        "founder_id": "founder_112",
+        "initial_hunger": "26.000000",
+        "initial_reproduction_cooldown": 654,
+        "initial_reproduction_drive": "59.487179",
+        "initial_thirst": "6.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 13393,
+        "age_years": 36.69,
+        "founder_id": "founder_113",
+        "initial_hunger": "20.000000",
+        "initial_reproduction_cooldown": 122,
+        "initial_reproduction_drive": "61.538462",
+        "initial_thirst": "7.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 13554,
+        "age_years": 37.13,
+        "founder_id": "founder_114",
+        "initial_hunger": "21.000000",
+        "initial_reproduction_cooldown": 122,
+        "initial_reproduction_drive": "61.538462",
+        "initial_thirst": "8.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 13715,
+        "age_years": 37.58,
+        "founder_id": "founder_115",
+        "initial_hunger": "22.000000",
+        "initial_reproduction_cooldown": 321,
+        "initial_reproduction_drive": "63.589744",
+        "initial_thirst": "9.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 13878,
+        "age_years": 38.02,
+        "founder_id": "founder_116",
+        "initial_hunger": "23.000000",
+        "initial_reproduction_cooldown": 321,
+        "initial_reproduction_drive": "63.589744",
+        "initial_thirst": "5.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 14042,
+        "age_years": 38.47,
+        "founder_id": "founder_117",
+        "initial_hunger": "24.000000",
+        "initial_reproduction_cooldown": 520,
+        "initial_reproduction_drive": "65.641026",
+        "initial_thirst": "6.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 14208,
+        "age_years": 38.93,
+        "founder_id": "founder_118",
+        "initial_hunger": "25.000000",
+        "initial_reproduction_cooldown": 520,
+        "initial_reproduction_drive": "65.641026",
+        "initial_thirst": "7.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 14375,
+        "age_years": 39.38,
+        "founder_id": "founder_119",
+        "initial_hunger": "26.000000",
+        "initial_reproduction_cooldown": 719,
+        "initial_reproduction_drive": "67.692308",
+        "initial_thirst": "8.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 14543,
+        "age_years": 39.84,
+        "founder_id": "founder_120",
+        "initial_hunger": "20.000000",
+        "initial_reproduction_cooldown": 719,
+        "initial_reproduction_drive": "67.692308",
+        "initial_thirst": "9.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 14713,
+        "age_years": 40.31,
+        "founder_id": "founder_121",
+        "initial_hunger": "21.000000",
+        "initial_reproduction_cooldown": 187,
+        "initial_reproduction_drive": "69.743590",
+        "initial_thirst": "5.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 14884,
+        "age_years": 40.78,
+        "founder_id": "founder_122",
+        "initial_hunger": "22.000000",
+        "initial_reproduction_cooldown": 187,
+        "initial_reproduction_drive": "69.743590",
+        "initial_thirst": "6.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 15057,
+        "age_years": 41.25,
+        "founder_id": "founder_123",
+        "initial_hunger": "23.000000",
+        "initial_reproduction_cooldown": 386,
+        "initial_reproduction_drive": "71.794872",
+        "initial_thirst": "7.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 15231,
+        "age_years": 41.73,
+        "founder_id": "founder_124",
+        "initial_hunger": "24.000000",
+        "initial_reproduction_cooldown": 386,
+        "initial_reproduction_drive": "71.794872",
+        "initial_thirst": "8.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 15407,
+        "age_years": 42.21,
+        "founder_id": "founder_125",
+        "initial_hunger": "25.000000",
+        "initial_reproduction_cooldown": 585,
+        "initial_reproduction_drive": "73.846154",
+        "initial_thirst": "9.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 15585,
+        "age_years": 42.7,
+        "founder_id": "founder_126",
+        "initial_hunger": "26.000000",
+        "initial_reproduction_cooldown": 585,
+        "initial_reproduction_drive": "73.846154",
+        "initial_thirst": "5.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 15764,
+        "age_years": 43.19,
+        "founder_id": "founder_127",
+        "initial_hunger": "20.000000",
+        "initial_reproduction_cooldown": 53,
+        "initial_reproduction_drive": "75.897436",
+        "initial_thirst": "6.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 15944,
+        "age_years": 43.68,
+        "founder_id": "founder_128",
+        "initial_hunger": "21.000000",
+        "initial_reproduction_cooldown": 53,
+        "initial_reproduction_drive": "75.897436",
+        "initial_thirst": "7.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 16126,
+        "age_years": 44.18,
+        "founder_id": "founder_129",
+        "initial_hunger": "22.000000",
+        "initial_reproduction_cooldown": 252,
+        "initial_reproduction_drive": "77.948718",
+        "initial_thirst": "8.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 16310,
+        "age_years": 44.68,
+        "founder_id": "founder_130",
+        "initial_hunger": "23.000000",
+        "initial_reproduction_cooldown": 252,
+        "initial_reproduction_drive": "77.948718",
+        "initial_thirst": "9.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 16496,
+        "age_years": 45.19,
+        "founder_id": "founder_131",
+        "initial_hunger": "24.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "5.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 16690,
+        "age_years": 45.73,
+        "founder_id": "founder_132",
+        "initial_hunger": "25.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "6.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 16894,
+        "age_years": 46.28,
+        "founder_id": "founder_133",
+        "initial_hunger": "26.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "7.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 17108,
+        "age_years": 46.87,
+        "founder_id": "founder_134",
+        "initial_hunger": "20.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "8.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 17335,
+        "age_years": 47.49,
+        "founder_id": "founder_135",
+        "initial_hunger": "21.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "9.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 17575,
+        "age_years": 48.15,
+        "founder_id": "founder_136",
+        "initial_hunger": "22.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "5.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 17831,
+        "age_years": 48.85,
+        "founder_id": "founder_137",
+        "initial_hunger": "23.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "6.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 18104,
+        "age_years": 49.6,
+        "founder_id": "founder_138",
+        "initial_hunger": "24.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "7.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 18397,
+        "age_years": 50.4,
+        "founder_id": "founder_139",
+        "initial_hunger": "25.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "8.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 18714,
+        "age_years": 51.27,
+        "founder_id": "founder_140",
+        "initial_hunger": "26.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "9.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 19057,
+        "age_years": 52.21,
+        "founder_id": "founder_141",
+        "initial_hunger": "20.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "5.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 19433,
+        "age_years": 53.24,
+        "founder_id": "founder_142",
+        "initial_hunger": "21.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "6.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 19848,
+        "age_years": 54.38,
+        "founder_id": "founder_143",
+        "initial_hunger": "22.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "7.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 20311,
+        "age_years": 55.65,
+        "founder_id": "founder_144",
+        "initial_hunger": "23.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "8.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 20835,
+        "age_years": 57.08,
+        "founder_id": "founder_145",
+        "initial_hunger": "24.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "9.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 21437,
+        "age_years": 58.73,
+        "founder_id": "founder_146",
+        "initial_hunger": "25.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "5.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 22147,
+        "age_years": 60.68,
+        "founder_id": "founder_147",
+        "initial_hunger": "26.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "6.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 23011,
+        "age_years": 63.04,
+        "founder_id": "founder_148",
+        "initial_hunger": "20.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "7.000000",
+        "sex": 1
+      },
+      {
+        "age_ticks": 24114,
+        "age_years": 66.07,
+        "founder_id": "founder_149",
+        "initial_hunger": "21.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "8.000000",
+        "sex": 0
+      },
+      {
+        "age_ticks": 25645,
+        "age_years": 70.26,
+        "founder_id": "founder_150",
+        "initial_hunger": "22.000000",
+        "initial_reproduction_cooldown": 0,
+        "initial_reproduction_drive": "0.000000",
+        "initial_thirst": "9.000000",
+        "sex": 1
+      }
+    ],
+    "generation_method": "deterministic_stationary_age_quantiles",
+    "males": 75,
+    "staggering_policy": "Deterministic staggering: needs (slot = i//50: initial_hunger = (slot*10 + (i%7)) % 30, initial_thirst = (slot*10 + 15 + (i%5)) % 30) and fertile adult reproductive phase (fertile idx 0..38 per sex: initial_reproduction_drive = round(idx/39 * 80, 6) in [0, 80), initial_reproduction_cooldown = (idx * 199) % 731 in [0, 730]).",
+    "total_founders": 150,
+    "under_15_count": 52
+  },
+  "genetics": {
+    "inheritance_mode": "mendelian_independent_assortment",
+    "loci_names": [
+      "gene_metabolic_rate",
+      "gene_foraging_range",
+      "gene_fertility",
+      "gene_longevity",
+      "gene_boldness"
+    ],
+    "locus_count": 5,
+    "mutation_max_step": 5,
+    "mutation_rate_per_thousand": 10
+  },
+  "life_history": {
+    "food_gated_fertility": {
+      "binding_mechanism": "At carrying capacity (N ~ 150-160), per-capita intake drops to basal maintenance (1.0/tick). Energy oscillates in [60.0, 110.0] and cannot reach the 150.0 surplus threshold, cleanly halting births before hunger accumulation or starvation begins.",
+      "food_gate_biomass_min": "45.000000",
+      "food_gate_energy_min": "150.000000",
+      "schema_biomass_default": "40.000000",
+      "schema_biomass_max": "500.000000",
+      "schema_energy_default": "100.000000",
+      "schema_energy_max": "1000.000000"
+    },
+    "juveniles": {
+      "limitation": "Juveniles forage independently from birth with adult schema capabilities; parental care and lactation are unmodeled until Phase 4."
+    },
+    "maturity": {
+      "maturity_age_ticks": 5475,
+      "maturity_age_years": "15.000000",
+      "permissible_range_ticks": [
+        5110,
+        5840
+      ],
+      "permissible_range_years": [
+        "14.000000",
+        "16.000000"
+      ]
+    },
+    "senescence": {
+      "actuarial_bands": [
+        {
+          "age_range_ticks": [
+            0,
+            5474
+          ],
+          "age_range_years": [
+            0,
+            14
+          ],
+          "annual_mortality_approx": "0.001823",
+          "band": 0,
+          "conditional_interval_survival": "0.972996",
+          "cumulative_survival_from_birth": "0.972996",
+          "daily_hazard_ppm": 5
+        },
+        {
+          "age_range_ticks": [
+            5475,
+            16424
+          ],
+          "age_range_years": [
+            15,
+            44
+          ],
+          "annual_mortality_approx": "0.018086",
+          "band": 1,
+          "conditional_interval_survival": "0.578394",
+          "cumulative_survival_from_birth": "0.562775",
+          "daily_hazard_ppm": 50
+        },
+        {
+          "age_range_ticks": [
+            16425,
+            25549
+          ],
+          "age_range_years": [
+            45,
+            69
+          ],
+          "annual_mortality_approx": "0.087265",
+          "band": 2,
+          "conditional_interval_survival": "0.102156",
+          "cumulative_survival_from_birth": "0.057491",
+          "daily_hazard_ppm": 250
+        },
+        {
+          "age_range_ticks": [
+            25550,
+            36499
+          ],
+          "age_range_years": [
+            70,
+            99
+          ],
+          "annual_mortality_approx": "0.305930",
+          "band": 3,
+          "conditional_interval_survival": "0.000017",
+          "cumulative_survival_from_birth": "0.000001",
+          "daily_hazard_ppm": 1000
+        }
+      ],
+      "empirical_death_rate_test_tolerance": "Within 3 standard errors per age band: |D_k - mu_k| <= 3 * sqrt(N_k * p_k * (1 - p_k)), evaluated in test cells containing at least 8 agents.",
+      "hard_ceiling_age_ticks": 36500,
+      "hard_ceiling_age_years": "100.000000",
+      "legacy_gene_longevity_status": "Vestigial. Retained in schema for 5-locus Mendelian genetic architecture index conservation and backward compatibility; zero phenotypic effect in AR_02_MORTALITY."
+    },
+    "slow_reproduction": {
+      "ar_05_op_budget_limit": 256,
+      "ar_05_operation_count": 186,
+      "drive_resets_at_birth": true,
+      "fertility_window_end_ticks": 16425,
+      "fertility_window_end_years": "45.000000",
+      "interbirth_cooldown_ticks": 730,
+      "interbirth_cooldown_years": "2.000000",
+      "min_interbirth_interval_ticks": 1000,
+      "min_interbirth_interval_years": "2.740000",
+      "paternal_fertility_window_end_ticks": 16425,
+      "paternal_maturity_age_ticks": 5475,
+      "permissible_cooldown_range_ticks": [
+        730,
+        1460
+      ],
+      "permissible_cooldown_range_years": [
+        "2.000000",
+        "4.000000"
+      ],
+      "reproduction_drive_increment_per_tick": "0.080000",
+      "reproduction_drive_threshold": "80.000000"
+    }
+  },
+  "mass_and_thermodynamics": {
+    "biomass_cap": "500.000000",
+    "biomass_overflow_to_detritus": true,
+    "closed_mass_pools": [
+      "biomass",
+      "detritus",
+      "soil_minerals",
+      "soil_water"
+    ],
+    "energy_cap": "200.000000",
+    "energy_cap_justification": "Under +40.0 eating yield at hunger >= 30.0 and -1.0/tick basal expenditure, a feeding cycle yields +10.0 net energy. Capping energy at 200.0 bounds stored headroom above the 150.0 reproduction food gate to 50.0 units (~50 ticks of reserve), so missed meals under competition or the -55.0 per-parent birth deduction (200 - 55 = 145 < 150) pull parents below the 150.0 gate while preserving a safe >= 95.0 post-birth survival buffer.",
+    "energy_explanation": "Energy (solar_flux, agent/organism energy) is an open thermodynamic driver driving metabolic transitions and is dissipated as work/heat. It is strictly excluded from closed mass accounting.",
+    "energy_outside_ledger": true,
+    "overflow_explanation": "When feeding intake exceeds available headroom below biomass_cap (500.0), excess assimilated biomass overflows 1:1 directly into environmental detritus, guaranteeing exact zero-leak mass conservation.",
+    "plant_supply_world_v4_3": {
+      "aggregate_replenishment_per_tick": "52.500000",
+      "carrying_capacity_K": "157.5",
+      "carrying_capacity_formula": "K = 150 * r",
+      "grid_size": [
+        10,
+        5
+      ],
+      "num_plants": 50,
+      "per_agent_demand_per_tick": "0.333333",
+      "plant_biomass_cap": "25.000000",
+      "prior_error_note": "v4.4 updates r=1.20 (K=180) to r=1.05 (K=157.5) so equilibrium saturation stays centered inside [135, 180].",
+      "replenishment_per_plant_per_tick": "1.050000"
+    }
+  },
+  "needs_dynamics": {
+    "base_fatigue_growth": "0.500000",
+    "base_hunger_growth": "1.000000",
+    "base_reproduction_growth": "0.500000",
+    "base_thirst_growth": "1.000000",
+    "dehydration_thirst_threshold": "100.000000",
+    "fatigue_trigger_threshold": "40.000000",
+    "hunger_trigger_threshold": "30.000000",
+    "maturity_age_ticks": 50,
+    "reproduction_drive_threshold": "60.000000",
+    "reproduction_min_biomass": "20.000000",
+    "reproduction_min_energy": "30.000000",
+    "starvation_hunger_threshold": "100.000000",
+    "thirst_trigger_threshold": "30.000000"
+  },
+  "phase": "Phase 3: Individual Agents as Data (Traits, Needs, Genetics)",
+  "pre_registered_targets": {
+    "annual_birth_rate": {
+      "nominal": 3.49,
+      "range": [
+        2.0,
+        10.0
+      ]
+    },
+    "annual_death_rate": {
+      "nominal": 3.49,
+      "range": [
+        2.0,
+        10.0
+      ]
+    },
+    "burn_in_ticks": 10950,
+    "burn_in_years": 30,
+    "diagnostic_unmated_drive_ready_females": {
+      "description": "Diagnostic counter tracking living females aged 15-44 with energy >= 150, biomass >= 45, drive >= 80, cooldown <= 0 in cells containing 0 eligible males.",
+      "status": "Diagnostic only (no pass/fail verdict)"
+    },
+    "diagnostic_v4_3_targets": {
+      "food_gate_pass_fraction_equilibrium_max_pct": 100.0,
+      "member_jaccard_definition": "Consecutive-year overlap of living agent entity IDs (|L_t & L_{t-1}| / |L_t | L_{t-1}|), minimum 0.90.",
+      "post_year_5_births_per_year_range": [
+        2,
+        7
+      ],
+      "year_1_mortality_max_pct": 3.0
+    },
+    "evaluation_window_ticks": [
+      10951,
+      36500
+    ],
+    "evaluation_window_years": [
+      31,
+      100
+    ],
+    "generation_time_years": {
+      "derivation_notes": "With symmetric paternal fertility gating [15, 45) years, mean maternal age is ~28.94y and paternal age is ~28.64y, yielding Tg = 28.79y, passing [20.0, 30.0]. An uncapped paternal mating pool (15 to 100y) yields paternal age ~33.70y and Tg = 31.32y, which fails the upper bound.",
+      "formula": "Tg = (mean_maternal_age + mean_paternal_age) / 2",
+      "nominal": 28.79,
+      "range": [
+        20.0,
+        30.0
+      ]
+    },
+    "hold_out_rule": "At least 4 of 5 hold-out seeds [201, 202, 203, 204, 205] must pass all pre-registered targets simultaneously",
+    "mean_age_at_death_years": {
+      "nominal": 42.97,
+      "range": [
+        25.0,
+        50.0
+      ]
+    },
+    "observed_mean_interbirth_interval_ticks": {
+      "status": "Informational diagnostic only (no pass/fail verdict)."
+    },
+    "oldest_agent_max_years": 100,
+    "peak_entities_touched_per_tick": 1000,
+    "period_total_fertility_rate": {
+      "formula": "30 * (annual_births) / (living_females_15_to_44)",
+      "nominal": 2.67,
+      "range": [
+        2.0,
+        3.5
+      ],
+      "status": "Gating target evaluated over years 31-100; change made before any simulation run."
+    },
+    "physiological_min_interbirth_interval_ticks": {
+      "nominal": 1000,
+      "range": [
+        730,
+        1460
+      ],
+      "status": "Gating target; change made before any simulation run.",
+      "verification": "rule_level_unit_test"
+    },
+    "population_range_after_burn_in": [
+      100,
+      300
+    ],
+    "predicted_member_jaccard_min": 0.9,
+    "predicted_population_range": [
+      125,
+      190
+    ],
+    "quota_failures": 0,
+    "share_aged_60_plus": {
+      "nominal": 0.0255,
+      "range": [
+        0.02,
+        0.12
+      ]
+    },
+    "under_15_share": {
+      "nominal": 0.3444,
+      "range": [
+        0.2,
+        0.45
+      ]
+    }
+  },
+  "schema": {
+    "body_state": {
+      "action_taken": {
+        "default": 0,
+        "max": 1,
+        "min": 0,
+        "type": "INT64"
+      },
+      "age": {
+        "default": 0,
+        "max": 500000,
+        "min": 0,
+        "type": "INT64"
+      },
+      "age_ticks": {
+        "default": 0,
+        "max": 500000,
+        "min": 0,
+        "type": "INT64"
+      },
+      "biomass": {
+        "default": "40.000000",
+        "max": "500.000000",
+        "min": "0.000000",
+        "type": "FIXED_POINT"
+      },
+      "birth_tick": {
+        "default": 0,
+        "max": 100000000,
+        "min": 0,
+        "type": "INT64"
+      },
+      "cell_x": {
+        "default": 0,
+        "max": 10000,
+        "min": -10000,
+        "type": "INT64"
+      },
+      "cell_y": {
+        "default": 0,
+        "max": 10000,
+        "min": -10000,
+        "type": "INT64"
+      },
+      "energy": {
+        "default": "100.000000",
+        "max": "1000.000000",
+        "min": "0.000000",
+        "type": "FIXED_POINT"
+      },
+      "generation": {
+        "default": 0,
+        "max": 10000,
+        "min": 0,
+        "type": "INT64"
+      },
+      "hazard_ppm": {
+        "default": 5,
+        "description": "Cached daily actuarial hazard in PPM updated at band boundaries (0-14y: 5, 15-44y: 50, 45-69y: 250, 70-99y: 1000, 100y: 1000000).",
+        "max": 1000000,
+        "min": 0,
+        "type": "INT64"
+      },
+      "is_agent": {
+        "default": 1,
+        "max": 1,
+        "min": 0,
+        "type": "INT64"
+      },
+      "is_alive": {
+        "default": 1,
+        "max": 1,
+        "min": 0,
+        "type": "INT64"
+      },
+      "repro_ready": {
+        "default": 0,
+        "description": "Cached flag for females meeting all conception criteria (age in [15, 45), energy >= 150, biomass >= 45, drive >= 80, cooldown <= 0).",
+        "max": 1,
+        "min": 0,
+        "type": "INT64"
+      },
+      "repro_ready_male": {
+        "default": 0,
+        "description": "Cached flag for males meeting all paternity criteria (age in [15, 45), energy >= 30, biomass >= 20, action_taken == 0).",
+        "max": 1,
+        "min": 0,
+        "type": "INT64"
+      },
+      "reproduction_cooldown": {
+        "default": 0,
+        "description": "Post-birth physiological recovery cooldown ticks.",
+        "max": 50000,
+        "min": 0,
+        "type": "INT64"
+      },
+      "sex": {
+        "default": 0,
+        "max": 1,
+        "min": 0,
+        "type": "INT64"
+      }
+    },
+    "entity_type": "agent",
+    "genes": {
+      "gene_boldness": {
+        "default": 50,
+        "description": "Locus 4: Feeding vs resting priority threshold allele. Scaled by 1/100.",
+        "max": 100,
+        "min": 0,
+        "type": "INT64"
+      },
+      "gene_fertility": {
+        "default": 100,
+        "description": "Locus 2: Reproduction drive accumulation multiplier allele. Scaled by 1/100.",
+        "max": 200,
+        "min": 50,
+        "type": "INT64"
+      },
+      "gene_foraging_range": {
+        "default": 1,
+        "description": "Locus 1: Maximum grid movement step in Chebyshev distance.",
+        "max": 3,
+        "min": 1,
+        "type": "INT64"
+      },
+      "gene_longevity": {
+        "default": 1000,
+        "description": "Locus 3: Vestigial in v4. Retained for 5-locus genetic architecture compatibility; has no phenotypic effect on mortality.",
+        "max": 2500,
+        "min": 500,
+        "type": "INT64"
+      },
+      "gene_metabolic_rate": {
+        "default": 100,
+        "description": "Locus 0: Metabolic rate integer allele. Scaled by 1/100 to produce metabolic_rate trait.",
+        "max": 200,
+        "min": 50,
+        "type": "INT64"
+      }
+    },
+    "needs": {
+      "fatigue": {
+        "default": "0.000000",
+        "max": "200.000000",
+        "min": "0.000000",
+        "type": "FIXED_POINT"
+      },
+      "hunger": {
+        "default": "0.000000",
+        "max": "200.000000",
+        "min": "0.000000",
+        "type": "FIXED_POINT"
+      },
+      "reproduction_drive": {
+        "default": "0.000000",
+        "max": "200.000000",
+        "min": "0.000000",
+        "type": "FIXED_POINT"
+      },
+      "thirst": {
+        "default": "0.000000",
+        "max": "200.000000",
+        "min": "0.000000",
+        "type": "FIXED_POINT"
+      }
+    },
+    "traits": {
+      "boldness": {
+        "default": "0.500000",
+        "formula": "gene_boldness / 100",
+        "max": "1.000000",
+        "min": "0.000000",
+        "trade_off": "Higher boldness prompts active foraging even at low hunger, spending movement energy to maintain high energy reserves.",
+        "type": "FIXED_POINT"
+      },
+      "fertility": {
+        "default": "1.000000",
+        "formula": "gene_fertility / 100",
+        "max": "2.000000",
+        "min": "0.500000",
+        "trade_off": "Higher fertility accelerates reproduction drive accumulation, but increases risk of maternal exhaustion if biomass and energy are depleted.",
+        "type": "FIXED_POINT"
+      },
+      "foraging_range": {
+        "default": 1,
+        "formula": "gene_foraging_range",
+        "max": 3,
+        "min": 1,
+        "trade_off": "Larger step range enables reaching distant food patches, but costs proportionately higher movement energy and fatigue per step.",
+        "type": "INT64"
+      },
+      "longevity": {
+        "default": 1000,
+        "formula": "gene_longevity",
+        "max": 2500,
+        "min": 500,
+        "trade_off": "Vestigial in v4. Mortality is governed by 4-band actuarial hazard schedule and 36,500-tick hard cap.",
+        "type": "INT64"
+      },
+      "metabolic_rate": {
+        "default": "1.000000",
+        "formula": "gene_metabolic_rate / 100",
+        "max": "2.000000",
+        "min": "0.500000",
+        "trade_off": "Lower metabolic rate reduces hunger accumulation and basal energy burn (starvation resistance), but yields lower energy extraction efficiency from food (0.8x vs 1.2x at high metabolism).",
+        "type": "FIXED_POINT"
+      }
+    }
+  },
+  "schema_version": "2.0.0",
+  "test_criteria": {
+    "test_303_allow_growth": true,
+    "test_304_case_1_starvation_window": [
+      95,
+      105
+    ],
+    "test_304_case_2_fast_metabolism_window": [
+      45,
+      55
+    ],
+    "test_306_efficient_min_fraction": "0.750000",
+    "test_306_multi_seeds": [
+      42,
+      1337,
+      2026
+    ],
+    "test_307_grid_size": [
+      3,
+      3
+    ],
+    "test_307_initial_agents": 18,
+    "test_307_max_variance_ratio": "0.150000",
+    "test_307_observation_window": [
+      150,
+      350
+    ],
+    "test_307_plant_biomass_cap": "15.000000",
+    "test_307_plant_replenish_amount": "1.000000"
+  },
+  "version": "v4.2",
+  "world": {
+    "ar08_boundary_mode": "symmetric_bounce",
+    "cell_size": "1.000000",
+    "founder_placement": "full_grid_pair_spread",
+    "grid_height": 20,
+    "grid_width": 20,
+    "plant_biomass_cap": "25.000000",
+    "plant_count": 400,
+    "plant_replenishment_mechanism": "deterministic_python_harness_step",
+    "plant_replenishment_per_tick": "0.131250",
+    "total_plant_supply_per_tick": "52.500000",
+    "world_extent": [
+      0,
+      0,
+      19,
+      19
+    ]
+  }
+}

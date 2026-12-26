@@ -1,0 +1,92 @@
+{
+  "author": "genesis_phase3g",
+  "effects": [
+    {
+      "condition": {
+        "left": {
+          "left": {
+            "left": {
+              "entity": "target",
+              "op": "GET_PROPERTY",
+              "property": "energy"
+            },
+            "op": "LESS_THAN_OR_EQUAL",
+            "right": {
+              "op": "LITERAL",
+              "type": "FIXED_POINT",
+              "value": "0.000000"
+            }
+          },
+          "op": "OR",
+          "right": {
+            "left": {
+              "entity": "target",
+              "op": "GET_PROPERTY",
+              "property": "hunger"
+            },
+            "op": "GREATER_THAN_OR_EQUAL",
+            "right": {
+              "op": "LITERAL",
+              "type": "FIXED_POINT",
+              "value": "100.000000"
+            }
+          }
+        },
+        "op": "OR",
+        "right": {
+          "left": {
+            "entity": "target",
+            "op": "GET_PROPERTY",
+            "property": "thirst"
+          },
+          "op": "GREATER_THAN_OR_EQUAL",
+          "right": {
+            "op": "LITERAL",
+            "type": "FIXED_POINT",
+            "value": "100.000000"
+          }
+        }
+      },
+      "else": [],
+      "op": "IF",
+      "then": [
+        {
+          "amount": {
+            "entity": "target",
+            "op": "GET_PROPERTY",
+            "property": "biomass"
+          },
+          "op": "PRODUCE_RESOURCE",
+          "pool": "detritus"
+        },
+        {
+          "entity": "target",
+          "op": "DESTROY_ENTITY"
+        }
+      ]
+    }
+  ],
+  "name": "Agent Starvation and Dehydration Mortality",
+  "preconditions": [],
+  "priority": 86,
+  "rule_id": "AR_02A_STARVATION_MORTALITY",
+  "spatial_partitioned": true,
+  "target_selector": {
+    "entity_type": "agent",
+    "filter": {
+      "left": {
+        "entity": "target",
+        "op": "GET_PROPERTY",
+        "property": "is_alive"
+      },
+      "op": "EQUALS",
+      "right": {
+        "op": "LITERAL",
+        "type": "INT64",
+        "value": "1"
+      }
+    },
+    "limit": 12
+  },
+  "version": "2.0.0"
+}

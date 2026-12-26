@@ -48,11 +48,18 @@ def run_calibration_simulation(
     holdout_mode: bool = False,
     run_emergence_v2: bool = False,
     output_path: str | None = None,
+    mate_seek_prob_override: int | None = None,
+    pilot_mode: bool = False,
+    fecundability_override: int | None = None,
 ) -> Dict[str, Any]:
-    """Execute a simulation under the human-scale life history architecture (v4/v4.5/v4.1)."""
+    """Execute a simulation under the human-scale life history architecture (v4/v4.5/v4.1/v4.2)."""
     from genesis.agents.params import compute_canonical_params_hash, load_agents_params
 
-    norm_ver = "v4_1" if version in ("v4_1", "v4.1") else version
+    norm_ver = (
+        "v4_1" if version in ("v4_1", "v4.1")
+        else "v4_2" if version in ("v4_2", "v4.2")
+        else version
+    )
     params_data = load_agents_params(norm_ver, verify_hash=True)
     params_hash = compute_canonical_params_hash(params_data)
     try:
@@ -73,8 +80,26 @@ def run_calibration_simulation(
     }
     repro_cfg = params_data["actions"]["reproduction"]
     paternal_fert_end_ticks = int(repro_cfg.get("paternal_fertility_window_end_ticks", 16425))
-    if norm_ver == "v4_1":
-        fecundability_ppm = int(repro_cfg["fecundability_ppm"])
+    world_cfg = params_data.get("world")
+    if world_cfg is not None:
+        grid_w = int(world_cfg["grid_width"])
+        grid_h = int(world_cfg["grid_height"])
+        plant_cap_str = str(world_cfg["plant_biomass_cap"])
+        plant_repl_str = str(world_cfg["plant_replenishment_per_tick"])
+        founder_placement = str(world_cfg.get("founder_placement", "row_major_pairs"))
+    else:
+        plant_cap_str = "25.000000"
+        plant_repl_str = "1.050000"
+        founder_placement = "row_major_pairs"
+    plant_repl_float = float(plant_repl_str)
+    plant_count = grid_w * grid_h
+    mate_seek_prob_active: int | None = None
+    if norm_ver in ("v4_1", "v4_2"):
+        fecundability_ppm = int(
+            fecundability_override
+            if (norm_ver == "v4_2" and fecundability_override is not None)
+            else repro_cfg["fecundability_ppm"]
+        )
         food_gate_energy = float(repro_cfg["food_gate_energy_min"])
         food_gate_biomass = float(repro_cfg["food_gate_biomass_min"])
         food_gate_hunger_max = float(repro_cfg["food_gate_hunger_max"])
@@ -82,19 +107,30 @@ def run_calibration_simulation(
         fertility_window_end_ticks = int(repro_cfg["fertility_window_end_ticks"])
         drive_increment = float(params_data["actions"]["metabolism"]["reproduction_drive_increment"])
         cooldown = int(repro_cfg["interbirth_cooldown_ticks"])
+        if norm_ver == "v4_2":
+            mate_seek_prob_active = int(
+                mate_seek_prob_override
+                if mate_seek_prob_override is not None
+                else params_data["actions"]["mate_seek"]["prob_per_10000"]
+            )
     else:
         drive_increment = 80.0 / float(min_ibi_ticks)
         cooldown = cooldown_ticks if cooldown_ticks is not None else 730
 
     print("=" * 80, flush=True)
-    mode_label = "HOLDOUT" if holdout_mode else ("CALIBRATION" if (calibration_mode or (not nominal_mode and total_years == 100)) else "DIAGNOSTIC")
+    mode_label = (
+        "PILOT" if pilot_mode
+        else "HOLDOUT" if holdout_mode
+        else ("CALIBRATION" if (calibration_mode or (not nominal_mode and total_years == 100)) else "DIAGNOSTIC")
+    )
     print(f"GENESIS PHASE 3g {mode_label} RUN: {candidate_id} | Seed {seed} | Version {norm_ver}", flush=True)
     print(f"Provenance: commit={git_commit[:12]} tag={git_tag} params_hash={params_hash} loader={norm_ver} os={provenance['os_platform']}", flush=True)
-    if norm_ver == "v4_1":
+    if norm_ver in ("v4_1", "v4_2"):
+        ms_note = f", mate_seek={mate_seek_prob_active}/10000 ({mate_seek_prob_active/100:.2f}%)" if mate_seek_prob_active is not None else ""
         print(
-            f"Parameters: Loaded natively from agents_params_v4_1.json (InitPop={initial_pop}, "
+            f"Parameters: Loaded from agents_params_{norm_ver}.json (InitPop={initial_pop}, "
             f"fec={fecundability_ppm} ppm, inc={drive_increment:.6f}, cd={cooldown}, "
-            f"fert_end_F={fertility_window_end_ticks}, fert_end_M={paternal_fert_end_ticks})",
+            f"fert_end_F={fertility_window_end_ticks}, fert_end_M={paternal_fert_end_ticks}{ms_note})",
             flush=True,
         )
     elif nominal_mode:
@@ -102,12 +138,21 @@ def run_calibration_simulation(
     else:
         print(f"Parameters: InitPop={initial_pop} | Fecundability={fecundability_ppm} ppm | IBI={min_ibi_ticks} ticks ({min_ibi_ticks/365.0:.2f}y) | Increment={drive_increment:.6f} | Cooldown={cooldown}", flush=True)
     print(f"Food Gate: Energy>={food_gate_energy:.1f}, Biomass>={food_gate_biomass:.1f}, Hunger<={food_gate_hunger_max:.1f} | Maturity={maturity_age_ticks} | FertEnd={fertility_window_end_ticks}", flush=True)
-    print(f"Grid: {grid_w}x{grid_h} (50 cells, 50 plants, repl=1.05/tick, K=157.5) | Duration: {total_years}y ({total_years * 365:,} ticks)", flush=True)
+    print(
+        f"Grid: {grid_w}x{grid_h} ({plant_count} cells, {plant_count} plants, "
+        f"repl={plant_repl_str}/tick [Python harness], K={plant_count * plant_repl_float / (10.0/30.0):.1f}) | "
+        f"Duration: {total_years}y ({total_years * 365:,} ticks)",
+        flush=True,
+    )
     print("=" * 80, flush=True)
 
     out_dir = Path("experiments")
     out_dir.mkdir(parents=True, exist_ok=True)
-    prefix = "holdout" if holdout_mode else ("calibration" if (calibration_mode or (not nominal_mode and total_years == 100)) else "diagnostic")
+    prefix = (
+        "pilot" if pilot_mode
+        else "holdout" if holdout_mode
+        else ("calibration" if (calibration_mode or (not nominal_mode and total_years == 100)) else "diagnostic")
+    )
     out_file = Path(output_path) if output_path else (out_dir / f"{prefix}_{candidate_id}_seed_{seed}.json")
     out_file.parent.mkdir(parents=True, exist_ok=True)
 
@@ -116,7 +161,26 @@ def run_calibration_simulation(
     load_ecosystem_resources(world.resources)
     load_agents(world, version=norm_ver)
 
-    if norm_ver != "v4_1" and not nominal_mode:
+    if norm_ver == "v4_2" and (mate_seek_prob_override is not None or fecundability_override is not None):
+        import copy
+        from genesis.agents.loader import _apply_params_to_v4_2_rule_dict
+        parser = GRLParser()
+        p_mod = copy.deepcopy(params_data)
+        if mate_seek_prob_override is not None:
+            p_mod["actions"]["mate_seek"]["prob_per_10000"] = int(mate_seek_prob_override)
+        if fecundability_override is not None:
+            p_mod["actions"]["reproduction"]["fecundability_ppm"] = int(fecundability_override)
+        target_files = []
+        if mate_seek_prob_override is not None:
+            target_files.extend(["AR_07B_MATE_SEEK_F.json", "AR_07B_MATE_SEEK_M.json"])
+        if fecundability_override is not None:
+            target_files.append("AR_05_REPRODUCE.json")
+        for rf_name in target_files:
+            with open(DATA_DIR / "rules_v4_1" / rf_name, "r", encoding="utf-8") as f:
+                r_dict = _apply_params_to_v4_2_rule_dict(json.load(f), p_mod)
+            world.rule_registry.register_rule(parser.parse_rule(r_dict), world=world)
+
+    if norm_ver not in ("v4_1", "v4_2") and not nominal_mode:
         parser = GRLParser()
 
         # 1. AR_01E_FERTILITY: update drive increment & fertility window end
@@ -158,8 +222,8 @@ def run_calibration_simulation(
             eid = create_test_plant(world, cell_x=x, cell_y=y, biomass=25.0, energy=50.0)
             auto_eids.append(eid)
 
-    cap_val = FixedPoint.from_decimal_string("25.000000")
-    repl_val = FixedPoint.from_decimal_string("1.050000")
+    cap_val = FixedPoint.from_decimal_string(plant_cap_str)
+    repl_val = FixedPoint.from_decimal_string(plant_repl_str)
     autos = [world.entities.get_entity(eid) for eid in auto_eids]
 
     # 4. Founders: co-located male-female pairs from stationary quantile schedule
@@ -199,8 +263,13 @@ def run_calibration_simulation(
 
     for i, founder in enumerate(selected_founders):
         pair_idx = i // 2
-        cx = pair_idx % grid_w
-        cy = (pair_idx // grid_w) % grid_h
+        if founder_placement == "full_grid_pair_spread":
+            cell_idx = (pair_idx * (grid_w * grid_h)) // target_pairs
+            cx = cell_idx % grid_w
+            cy = cell_idx // grid_w
+        else:
+            cx = pair_idx % grid_w
+            cy = (pair_idx // grid_w) % grid_h
         slot = i // (grid_w * grid_h)
         age = founder["age_ticks"]
         sex = founder["sex"]
@@ -322,7 +391,15 @@ def run_calibration_simulation(
                 "food_gate_hunger_max": food_gate_hunger_max,
                 "maturity_age_ticks": maturity_age_ticks,
                 "fertility_window_end_ticks": fertility_window_end_ticks,
-                "plant_replenishment_per_tick": 1.05,
+                "grid_width": grid_w,
+                "grid_height": grid_h,
+                "plant_count": plant_count,
+                "plant_replenishment_per_tick": plant_repl_float,
+                "plant_replenishment_mechanism": "deterministic_python_harness_step",
+                "mate_seek_prob_per_10000": mate_seek_prob_active,
+                "mate_seek_prob_override": mate_seek_prob_override,
+                "fecundability_override": fecundability_override,
+                "founder_placement": founder_placement,
             },
             "year1_mortality_audit": {
                 "bands": {
@@ -937,7 +1014,15 @@ def run_calibration_simulation(
             "food_gate_hunger_max": food_gate_hunger_max,
             "maturity_age_ticks": maturity_age_ticks,
             "fertility_window_end_ticks": fertility_window_end_ticks,
-            "plant_replenishment_per_tick": 1.05,
+            "grid_width": grid_w,
+            "grid_height": grid_h,
+            "plant_count": plant_count,
+            "plant_replenishment_per_tick": plant_repl_float,
+            "plant_replenishment_mechanism": "deterministic_python_harness_step",
+            "mate_seek_prob_per_10000": mate_seek_prob_active,
+            "mate_seek_prob_override": mate_seek_prob_override,
+            "fecundability_override": fecundability_override,
+            "founder_placement": founder_placement,
         },
         "demographics": {
             "mean_age_at_death_years": round(mean_age_at_death_years, 2),
@@ -1109,6 +1194,9 @@ if __name__ == "__main__":
     ap.add_argument("--version", default="v4")
     ap.add_argument("--initial-pop", type=int, default=150)
     ap.add_argument("--output", default=None)
+    ap.add_argument("--mate-seek-prob", type=int, default=None)
+    ap.add_argument("--fecundability-override", type=int, default=None)
+    ap.add_argument("--pilot", action="store_true")
     args = ap.parse_args()
     run_calibration_simulation(
         seed=args.seed,
@@ -1127,4 +1215,7 @@ if __name__ == "__main__":
         holdout_mode=args.holdout,
         run_emergence_v2=args.emergence_v2,
         output_path=args.output,
+        mate_seek_prob_override=args.mate_seek_prob,
+        pilot_mode=args.pilot,
+        fecundability_override=args.fecundability_override,
     )

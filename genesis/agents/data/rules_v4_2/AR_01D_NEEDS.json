@@ -1,0 +1,58 @@
+{
+  "author": "genesis_phase3g",
+  "effects": [
+    {
+      "delta": {
+        "entity": "target",
+        "op": "GET_PROPERTY",
+        "property": "metabolic_rate"
+      },
+      "entity": "target",
+      "op": "ADJUST_PROPERTY",
+      "property": "hunger"
+    },
+    {
+      "delta": {
+        "op": "LITERAL",
+        "type": "FIXED_POINT",
+        "value": "1.000000"
+      },
+      "entity": "target",
+      "op": "ADJUST_PROPERTY",
+      "property": "thirst"
+    },
+    {
+      "delta": {
+        "op": "LITERAL",
+        "type": "FIXED_POINT",
+        "value": "0.500000"
+      },
+      "entity": "target",
+      "op": "ADJUST_PROPERTY",
+      "property": "fatigue"
+    }
+  ],
+  "name": "Agent Hunger, Thirst and Fatigue Accumulation",
+  "preconditions": [],
+  "priority": 92,
+  "rule_id": "AR_01D_NEEDS",
+  "spatial_partitioned": true,
+  "target_selector": {
+    "entity_type": "agent",
+    "filter": {
+      "left": {
+        "entity": "target",
+        "op": "GET_PROPERTY",
+        "property": "is_alive"
+      },
+      "op": "EQUALS",
+      "right": {
+        "op": "LITERAL",
+        "type": "INT64",
+        "value": "1"
+      }
+    },
+    "limit": 12
+  },
+  "version": "2.0.0"
+}

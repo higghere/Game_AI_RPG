@@ -1,0 +1,507 @@
+{
+  "author": "genesis_phase3g_v4.5",
+  "effects": [
+    {
+      "collection_source": "cell_entities",
+      "entity_type": "agent",
+      "filter": {
+        "left": {
+          "entity": "candidate",
+          "op": "GET_PROPERTY",
+          "property": "is_fert_female"
+        },
+        "op": "EQUALS",
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "1"
+        }
+      },
+      "limit": 1,
+      "max_scan": 12,
+      "op": "FIND_ENTITY",
+      "result_var": "mate"
+    },
+    {
+      "condition": {
+        "left": {
+          "left": {
+            "entity": "mate",
+            "op": "GET_PROPERTY",
+            "property": "id"
+          },
+          "op": "EQUALS",
+          "right": {
+            "op": "LITERAL",
+            "type": "INT64",
+            "value": "0"
+          }
+        },
+        "op": "AND",
+        "right": {
+          "left": {
+            "max": 10000,
+            "min": 1,
+            "op": "RANDOM_INT"
+          },
+          "op": "LESS_THAN_OR_EQUAL",
+          "right": {
+            "op": "LITERAL",
+            "type": "INT64",
+            "value": "400"
+          }
+        }
+      },
+      "else": [],
+      "op": "IF",
+      "then": [
+        {
+          "entity": "target",
+          "op": "SET_PROPERTY",
+          "property": "mut_scratch",
+          "value": {
+            "max": 7,
+            "min": 0,
+            "op": "RANDOM_INT"
+          }
+        },
+        {
+          "condition": {
+            "left": {
+              "entity": "target",
+              "op": "GET_PROPERTY",
+              "property": "mut_scratch"
+            },
+            "op": "LESS_THAN",
+            "right": {
+              "op": "LITERAL",
+              "type": "INT64",
+              "value": "4"
+            }
+          },
+          "else": [
+            {
+              "condition": {
+                "left": {
+                  "entity": "target",
+                  "op": "GET_PROPERTY",
+                  "property": "mut_scratch"
+                },
+                "op": "LESS_THAN",
+                "right": {
+                  "op": "LITERAL",
+                  "type": "INT64",
+                  "value": "6"
+                }
+              },
+              "else": [
+                {
+                  "condition": {
+                    "left": {
+                      "entity": "target",
+                      "op": "GET_PROPERTY",
+                      "property": "mut_scratch"
+                    },
+                    "op": "EQUALS",
+                    "right": {
+                      "op": "LITERAL",
+                      "type": "INT64",
+                      "value": "6"
+                    }
+                  },
+                  "else": [
+                    {
+                      "delta": {
+                        "op": "LITERAL",
+                        "type": "INT64",
+                        "value": "1"
+                      },
+                      "entity": "target",
+                      "op": "ADJUST_PROPERTY",
+                      "property": "cell_x"
+                    },
+                    {
+                      "delta": {
+                        "op": "LITERAL",
+                        "type": "INT64",
+                        "value": "1"
+                      },
+                      "entity": "target",
+                      "op": "ADJUST_PROPERTY",
+                      "property": "cell_y"
+                    }
+                  ],
+                  "op": "IF",
+                  "then": [
+                    {
+                      "delta": {
+                        "op": "LITERAL",
+                        "type": "INT64",
+                        "value": "1"
+                      },
+                      "entity": "target",
+                      "op": "ADJUST_PROPERTY",
+                      "property": "cell_y"
+                    }
+                  ]
+                }
+              ],
+              "op": "IF",
+              "then": [
+                {
+                  "condition": {
+                    "left": {
+                      "entity": "target",
+                      "op": "GET_PROPERTY",
+                      "property": "mut_scratch"
+                    },
+                    "op": "EQUALS",
+                    "right": {
+                      "op": "LITERAL",
+                      "type": "INT64",
+                      "value": "4"
+                    }
+                  },
+                  "else": [
+                    {
+                      "delta": {
+                        "op": "LITERAL",
+                        "type": "INT64",
+                        "value": "-1"
+                      },
+                      "entity": "target",
+                      "op": "ADJUST_PROPERTY",
+                      "property": "cell_x"
+                    },
+                    {
+                      "delta": {
+                        "op": "LITERAL",
+                        "type": "INT64",
+                        "value": "1"
+                      },
+                      "entity": "target",
+                      "op": "ADJUST_PROPERTY",
+                      "property": "cell_y"
+                    }
+                  ],
+                  "op": "IF",
+                  "then": [
+                    {
+                      "delta": {
+                        "op": "LITERAL",
+                        "type": "INT64",
+                        "value": "1"
+                      },
+                      "entity": "target",
+                      "op": "ADJUST_PROPERTY",
+                      "property": "cell_x"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "op": "IF",
+          "then": [
+            {
+              "condition": {
+                "left": {
+                  "entity": "target",
+                  "op": "GET_PROPERTY",
+                  "property": "mut_scratch"
+                },
+                "op": "LESS_THAN",
+                "right": {
+                  "op": "LITERAL",
+                  "type": "INT64",
+                  "value": "2"
+                }
+              },
+              "else": [
+                {
+                  "condition": {
+                    "left": {
+                      "entity": "target",
+                      "op": "GET_PROPERTY",
+                      "property": "mut_scratch"
+                    },
+                    "op": "EQUALS",
+                    "right": {
+                      "op": "LITERAL",
+                      "type": "INT64",
+                      "value": "2"
+                    }
+                  },
+                  "else": [
+                    {
+                      "delta": {
+                        "op": "LITERAL",
+                        "type": "INT64",
+                        "value": "-1"
+                      },
+                      "entity": "target",
+                      "op": "ADJUST_PROPERTY",
+                      "property": "cell_x"
+                    }
+                  ],
+                  "op": "IF",
+                  "then": [
+                    {
+                      "delta": {
+                        "op": "LITERAL",
+                        "type": "INT64",
+                        "value": "-1"
+                      },
+                      "entity": "target",
+                      "op": "ADJUST_PROPERTY",
+                      "property": "cell_y"
+                    }
+                  ]
+                }
+              ],
+              "op": "IF",
+              "then": [
+                {
+                  "condition": {
+                    "left": {
+                      "entity": "target",
+                      "op": "GET_PROPERTY",
+                      "property": "mut_scratch"
+                    },
+                    "op": "EQUALS",
+                    "right": {
+                      "op": "LITERAL",
+                      "type": "INT64",
+                      "value": "0"
+                    }
+                  },
+                  "else": [
+                    {
+                      "delta": {
+                        "op": "LITERAL",
+                        "type": "INT64",
+                        "value": "1"
+                      },
+                      "entity": "target",
+                      "op": "ADJUST_PROPERTY",
+                      "property": "cell_x"
+                    },
+                    {
+                      "delta": {
+                        "op": "LITERAL",
+                        "type": "INT64",
+                        "value": "-1"
+                      },
+                      "entity": "target",
+                      "op": "ADJUST_PROPERTY",
+                      "property": "cell_y"
+                    }
+                  ],
+                  "op": "IF",
+                  "then": [
+                    {
+                      "delta": {
+                        "op": "LITERAL",
+                        "type": "INT64",
+                        "value": "-1"
+                      },
+                      "entity": "target",
+                      "op": "ADJUST_PROPERTY",
+                      "property": "cell_x"
+                    },
+                    {
+                      "delta": {
+                        "op": "LITERAL",
+                        "type": "INT64",
+                        "value": "-1"
+                      },
+                      "entity": "target",
+                      "op": "ADJUST_PROPERTY",
+                      "property": "cell_y"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "condition": {
+            "left": {
+              "entity": "target",
+              "op": "GET_PROPERTY",
+              "property": "cell_x"
+            },
+            "op": "LESS_THAN",
+            "right": {
+              "op": "LITERAL",
+              "type": "INT64",
+              "value": "0"
+            }
+          },
+          "else": [],
+          "op": "IF",
+          "then": [
+            {
+              "entity": "target",
+              "op": "SET_PROPERTY",
+              "property": "cell_x",
+              "value": {
+                "op": "LITERAL",
+                "type": "INT64",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "condition": {
+            "left": {
+              "entity": "target",
+              "op": "GET_PROPERTY",
+              "property": "cell_x"
+            },
+            "op": "GREATER_THAN",
+            "right": {
+              "op": "LITERAL",
+              "type": "INT64",
+              "value": "19"
+            }
+          },
+          "else": [],
+          "op": "IF",
+          "then": [
+            {
+              "entity": "target",
+              "op": "SET_PROPERTY",
+              "property": "cell_x",
+              "value": {
+                "op": "LITERAL",
+                "type": "INT64",
+                "value": "19"
+              }
+            }
+          ]
+        },
+        {
+          "condition": {
+            "left": {
+              "entity": "target",
+              "op": "GET_PROPERTY",
+              "property": "cell_y"
+            },
+            "op": "LESS_THAN",
+            "right": {
+              "op": "LITERAL",
+              "type": "INT64",
+              "value": "0"
+            }
+          },
+          "else": [],
+          "op": "IF",
+          "then": [
+            {
+              "entity": "target",
+              "op": "SET_PROPERTY",
+              "property": "cell_y",
+              "value": {
+                "op": "LITERAL",
+                "type": "INT64",
+                "value": "0"
+              }
+            }
+          ]
+        },
+        {
+          "condition": {
+            "left": {
+              "entity": "target",
+              "op": "GET_PROPERTY",
+              "property": "cell_y"
+            },
+            "op": "GREATER_THAN",
+            "right": {
+              "op": "LITERAL",
+              "type": "INT64",
+              "value": "19"
+            }
+          },
+          "else": [],
+          "op": "IF",
+          "then": [
+            {
+              "entity": "target",
+              "op": "SET_PROPERTY",
+              "property": "cell_y",
+              "value": {
+                "op": "LITERAL",
+                "type": "INT64",
+                "value": "19"
+              }
+            }
+          ]
+        },
+        {
+          "entity": "target",
+          "op": "SET_PROPERTY",
+          "property": "mut_scratch",
+          "value": {
+            "op": "LITERAL",
+            "type": "INT64",
+            "value": "0"
+          }
+        },
+        {
+          "entity": "target",
+          "op": "SET_PROPERTY",
+          "property": "action_taken",
+          "value": {
+            "op": "LITERAL",
+            "type": "INT64",
+            "value": "1"
+          }
+        }
+      ]
+    }
+  ],
+  "name": "Mate-Seeking Dispersal for Idle Ready Males Without Eligible Female",
+  "preconditions": [],
+  "priority": 35,
+  "rule_id": "AR_07B_MATE_SEEK_M",
+  "spatial_partitioned": true,
+  "target_selector": {
+    "entity_type": "agent",
+    "filter": {
+      "left": {
+        "left": {
+          "entity": "target",
+          "op": "GET_PROPERTY",
+          "property": "repro_ready_male"
+        },
+        "op": "EQUALS",
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "1"
+        }
+      },
+      "op": "AND",
+      "right": {
+        "left": {
+          "entity": "target",
+          "op": "GET_PROPERTY",
+          "property": "action_taken"
+        },
+        "op": "EQUALS",
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "0"
+        }
+      }
+    },
+    "limit": 2,
+    "shuffle": true
+  },
+  "version": "2.0.0"
+}

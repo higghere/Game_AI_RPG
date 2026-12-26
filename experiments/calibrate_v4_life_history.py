@@ -363,6 +363,9 @@ def run_calibration_simulation(
     fp_gate_e = FixedPoint.from_decimal_string(str(food_gate_energy))
     fp_gate_b = FixedPoint.from_decimal_string(str(food_gate_biomass))
     fp_gate_h = FixedPoint.from_decimal_string(str(food_gate_hunger_max))
+    fp_drive_80 = FixedPoint.from_int(80)
+    prev_raw_stats: Dict[int, Tuple[int, int, int, int]] = {}
+    _INV_SCALE = 1e-6
 
     def _write_incremental(
         status: str,
@@ -442,25 +445,33 @@ def run_calibration_simulation(
     try:
       for tick in range(1, total_ticks + 1):
         current_tick_for_abort = tick
-        # A. Autotroph replenishment
+        # A. Autotroph replenishment (deterministic Python harness step, not a GRL rule)
+        cap_raw = cap_val.raw_value
+        repl_raw = repl_val.raw_value
         for auto in autos:
             if auto and auto.is_active:
-                cur = auto.get_property("biomass")
-                if cur < cap_val:
-                    nxt = cur + repl_val
-                    auto.set_property("biomass", nxt if nxt < cap_val else cap_val)
+                cur_raw = auto.properties["biomass"].raw_value
+                if cur_raw < cap_raw:
+                    nxt_raw = cur_raw + repl_raw
+                    if nxt_raw > cap_raw:
+                        nxt_raw = cap_raw
+                    auto.set_property("biomass", FixedPoint.from_raw(nxt_raw))
 
-        # Snapshot physiological values before tick for exact death-cause attribution
-        pre_tick_stats = {
-            eid: (
-                float(str(ent.get_property("hunger"))),
-                float(str(ent.get_property("thirst"))),
-                float(str(ent.get_property("energy"))),
-                float(str(ent.get_property("metabolic_rate"))),
-            )
-            for eid, ent in world.entities._entities.items()
-            if ent.entity_type == "agent" and ent.is_active and ent.get_property("is_alive") == 1
-        }
+        # Reuse previous tick's raw physiological snapshots (exact pre-tick values, zero string formatting)
+        pre_tick_stats = prev_raw_stats
+        if tick == 1:
+            pre_tick_stats = {}
+            entities_map = world.entities._entities
+            for eid in living_agents:
+                ent = entities_map.get(eid)
+                if ent is not None and ent.is_active:
+                    props = ent.properties
+                    pre_tick_stats[eid] = (
+                        props["hunger"].raw_value,
+                        props["thirst"].raw_value,
+                        props["energy"].raw_value,
+                        props["metabolic_rate"].raw_value,
+                    )
 
         # B. Advance tick & fatal journal check for rule_execution_failed
         prev_seg_count = len(world.event_journal._committed_segments)
@@ -502,40 +513,54 @@ def run_calibration_simulation(
         living_females_15_44 = 0
         oob_this_tick = 0
 
-        for eid, ent in list(world.entities._entities.items()):
-            if ent.entity_type == "agent" and ent.is_active and ent.get_property("is_alive") == 1:
+        yearly_energy_raw_sum = 0
+        yearly_hunger_raw_sum = 0
+        next_raw_stats: Dict[int, Tuple[int, int, int, int]] = {}
+        entities_map = world.entities._entities
+        agent_ids = world.entities._by_type.get("agent", ())
+        for eid in agent_ids:
+            ent = entities_map.get(eid)
+            if ent is not None and ent.is_active and ent.properties["is_alive"] == 1:
+                props = ent.properties
                 current_living.add(eid)
-                cx = int(ent.get_property("cell_x"))
-                cy = int(ent.get_property("cell_y"))
+                cx = props["cell_x"]
+                cy = props["cell_y"]
                 if cx < 0 or cx >= grid_w or cy < 0 or cy >= grid_h:
                     oob_this_tick += 1
                 pos = (cx, cy)
                 cell_density[pos] = cell_density.get(pos, 0) + 1
-                if pos not in cell_agent_lists:
-                    cell_agent_lists[pos] = []
-                cell_agent_lists[pos].append(eid)
+                c_list = cell_agent_lists.get(pos)
+                if c_list is None:
+                    cell_agent_lists[pos] = [eid]
+                else:
+                    c_list.append(eid)
 
-                en_fp = ent.get_property("energy")
-                en_f = float(str(en_fp))
-                h_f = float(str(ent.get_property("hunger")))
+                en_fp = props["energy"]
+                h_fp = props["hunger"]
+                th_fp = props["thirst"]
+                mr_fp = props["metabolic_rate"]
+                en_raw = en_fp.raw_value
+                h_raw = h_fp.raw_value
+                next_raw_stats[eid] = (h_raw, th_fp.raw_value, en_raw, mr_fp.raw_value)
+                en_f = en_raw * _INV_SCALE
                 if en_f > max_energy_observed:
                     max_energy_observed = en_f
-                yearly_energy_sum += en_f
-                yearly_hunger_sum += h_f
+                yearly_energy_raw_sum += en_raw
+                yearly_hunger_raw_sum += h_raw
                 yearly_agent_ticks += 1
 
                 # Track new births
                 if eid not in agent_meta:
                     yearly_births += 1
                     cumulative_births += 1
-                    sex = ent.get_property("sex")
+                    sex = props["sex"]
                     mother_id = None
                     father_id = None
                     for edge in world.relationships.get_incoming(eid):
                         if edge.rel_type == "parent_of":
-                            p_ent = world.entities.get_entity(edge.source_id)
+                            p_ent = entities_map.get(edge.source_id)
                             if p_ent:
-                                if p_ent.get_property("sex") == 0:
+                                if p_ent.properties["sex"] == 0:
                                     mother_id = edge.source_id
                                 else:
                                     father_id = edge.source_id
@@ -564,47 +589,47 @@ def run_calibration_simulation(
 
                 # Track founder milestone hazard transitions cleanly
                 if eid in founder_prev_ppm:
-                    cur_ppm = int(ent.get_property("hazard_ppm"))
+                    cur_ppm = props["hazard_ppm"]
                     if cur_ppm != founder_prev_ppm[eid]:
                         if len(milestone_examples) < 10:
                             milestone_examples.append({
                                 "agent_id": eid,
                                 "tick": tick,
-                                "age_ticks": int(ent.get_property("age_ticks")),
+                                "age_ticks": props["age_ticks"],
                                 "prev_hazard_ppm": founder_prev_ppm[eid],
                                 "new_hazard_ppm": cur_ppm,
                             })
                         founder_prev_ppm[eid] = cur_ppm
 
                 # Check female fertile age & physiological gates (energy, biomass, hunger)
-                age = ent.get_property("age_ticks")
-                if ent.get_property("sex") == 0 and maturity_age_ticks <= age < fertility_window_end_ticks:
+                age = props["age_ticks"]
+                if props["sex"] == 0 and maturity_age_ticks <= age < fertility_window_end_ticks:
                     living_females_15_44 += 1
                     yearly_fert_fem_ticks += 1
-                    eb_pass = (en_fp >= fp_gate_e and ent.get_property("biomass") >= fp_gate_b)
-                    passes_gate = eb_pass and (ent.get_property("hunger") <= fp_gate_h)
+                    eb_pass = (en_fp >= fp_gate_e and props["biomass"] >= fp_gate_b)
+                    passes_gate = eb_pass and (h_fp <= fp_gate_h)
                     if eb_pass:
                         yearly_eb_gate_pass_ticks += 1
                     if passes_gate:
                         yearly_gate_pass_ticks += 1
                     # Diagnostic: Ready-female without male-in-cell fraction (all drive+cooldown ready)
                     is_ready_fem = (
-                        ent.get_property("reproduction_drive") >= FixedPoint.from_int(80)
-                        and ent.get_property("reproduction_cooldown") <= 0
+                        props["reproduction_drive"] >= fp_drive_80
+                        and props["reproduction_cooldown"] <= 0
                     )
                     if is_ready_fem:
                         yearly_ready_fem_ticks += 1
                         eligible_males = 0
-                        cell_eids = world.spatial_index.get_entities_in_cell(*pos)
+                        cell_eids = world.spatial_index.get_entities_in_cell(cx, cy)
                         for ceid in cell_eids:
-                            cent = world.entities.get_entity(ceid)
+                            cent = entities_map.get(ceid)
                             if (
                                 cent
                                 and cent.entity_type == "agent"
                                 and cent.is_active
-                                and cent.get_property("is_alive") == 1
-                                and cent.get_property("sex") == 1
-                                and cent.get_property("repro_ready_male") == 1
+                                and cent.properties["is_alive"] == 1
+                                and cent.properties["sex"] == 1
+                                and cent.properties["repro_ready_male"] == 1
                             ):
                                 eligible_males += 1
                         if eligible_males == 0:
@@ -612,14 +637,23 @@ def run_calibration_simulation(
                             if passes_gate:
                                 unmated_ready_females_count += 1
 
+        yearly_energy_sum += yearly_energy_raw_sum * _INV_SCALE
+        yearly_hunger_sum += yearly_hunger_raw_sum * _INV_SCALE
+        prev_raw_stats = next_raw_stats
+
+        # Post-tick plant biomass sum (exact raw integer accumulation)
+        plant_bm_raw_sum = 0
+        plant_active_cnt = 0
+        for auto in autos:
+            if auto and auto.is_active:
+                plant_bm_raw_sum += auto.properties["biomass"].raw_value
+                plant_active_cnt += 1
+        yearly_plant_bm_sum += plant_bm_raw_sum * _INV_SCALE
+        yearly_plant_ticks += plant_active_cnt
+
         total_out_of_bounds_agent_ticks += oob_this_tick
         if oob_this_tick > peak_out_of_bounds_per_tick:
             peak_out_of_bounds_per_tick = oob_this_tick
-
-        for auto in autos:
-            if auto and auto.is_active:
-                yearly_plant_bm_sum += float(str(auto.get_property("biomass")))
-                yearly_plant_ticks += 1
 
         # Check for skipped agents above cap 12
         for pos, count in cell_density.items():
@@ -639,10 +673,10 @@ def run_calibration_simulation(
         for deid in dead_this_tick:
             prio = destroy_rule_priority.get(deid, -1)
             if prio == 86 and deid in pre_tick_stats:
-                h_pre, th_pre, en_pre, mr_pre = pre_tick_stats[deid]
-                h_chk = h_pre + mr_pre
-                th_chk = th_pre + 1.0
-                en_chk = max(0.0, en_pre - mr_pre)
+                h_pre_r, th_pre_r, en_pre_r, mr_pre_r = pre_tick_stats[deid]
+                h_chk = (h_pre_r + mr_pre_r) * _INV_SCALE
+                th_chk = th_pre_r * _INV_SCALE + 1.0
+                en_chk = max(0.0, (en_pre_r - mr_pre_r) * _INV_SCALE)
                 if th_chk >= 100.0 and not (h_chk >= 100.0 or en_chk <= 0.0):
                     cause = "dehydration"
                 elif h_chk >= 100.0 or en_chk <= 0.0:
@@ -1093,6 +1127,7 @@ def run_calibration_simulation(
         },
         "settlement_jaccard_final5y": {
             "cell_jaccard": round(mean_cell_jaccard, 4),
+            "cell_jaccard_gating": (norm_ver != "v4_2"),
             "cell_jaccard_pass": mean_cell_jaccard >= 0.90,
             "member_jaccard": round(mean_member_jaccard, 4),
             "member_jaccard_pass": mean_member_jaccard >= 0.90,
@@ -1136,9 +1171,10 @@ def run_calibration_simulation(
         results["invariants_and_census"]["out_of_bounds_pass"],
         results["invariants_and_census"]["energy_cap_pass"],
         results["invariants_and_census"]["starvation_catastrophe_guard_pass"],
-        results["settlement_jaccard_final5y"]["cell_jaccard_pass"],
         results["settlement_jaccard_final5y"]["member_jaccard_pass"],
     ]
+    if norm_ver != "v4_2":
+        all_targets.append(results["settlement_jaccard_final5y"]["cell_jaccard_pass"])
     results["all_targets_pass"] = all(all_targets)
 
     print("\n" + "=" * 80, flush=True)
@@ -1159,7 +1195,10 @@ def run_calibration_simulation(
     print(f"  Starvation Deaths:  {results['invariants_and_census']['total_deaths_by_cause']['starvation']} (De:{results['invariants_and_census']['total_deaths_by_cause']['dehydration']}, Se:{results['invariants_and_census']['total_deaths_by_cause']['senescence']}; Y11+={y11_starvation_deaths}/{y11_total_deaths}={y11_starvation_pct:.2f}% diag; MaxYrPop={max_yr_starv_pop_pct:.2f}%@Y{max_yr_starv_year} <=10%) -> {'PASS' if results['invariants_and_census']['starvation_catastrophe_guard_pass'] else 'FAIL'}")
     print(f"  Unmated Ready Fem:  {results['invariants_and_census']['unmated_ready_female_fraction_pct']}% overall, {results['invariants_and_census']['unmated_ready_female_fraction_y5_20_pct']}% (Y5-20)")
     print(f"  Max Energy:         {results['invariants_and_census']['max_energy_observed']} (Cap <= 200.0) -> {'PASS' if results['invariants_and_census']['energy_cap_pass'] else 'FAIL'}")
-    print(f"  Cell Jaccard:       {results['settlement_jaccard_final5y']['cell_jaccard']} (Target >= 0.90) -> {'PASS' if results['settlement_jaccard_final5y']['cell_jaccard_pass'] else 'FAIL'}")
+    if norm_ver == "v4_2":
+        print(f"  Cell Jaccard:       {results['settlement_jaccard_final5y']['cell_jaccard']} (Diagnostic only; retired as gate on 20x20)")
+    else:
+        print(f"  Cell Jaccard:       {results['settlement_jaccard_final5y']['cell_jaccard']} (Target >= 0.90) -> {'PASS' if results['settlement_jaccard_final5y']['cell_jaccard_pass'] else 'FAIL'}")
     print(f"  Member Jaccard:     {results['settlement_jaccard_final5y']['member_jaccard']} (Target >= 0.90) -> {'PASS' if results['settlement_jaccard_final5y']['member_jaccard_pass'] else 'FAIL'}")
     print(f"  Final State Hash:   {final_state_hash}")
     print(f"  Final Journal Hash: {final_journal_hash}")

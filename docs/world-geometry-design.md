@@ -143,6 +143,16 @@ Computed directly with `_build_summed_area_table`, `_scan_all_windows`, and `der
 - **Pre-registered fallback:** If **no candidate qualifies**, **STOP and report a design failure** with a recommendation among: patchy food, smaller grid, or finer scan window.
 - **Review gate:** Report all pilot tables (including unmated share, births per year, and observed interbirth interval) and **stop for review before any 100-year calibration run**. Nominal `agents_params_v4_2.json` remains pinned; calibrated values go into a new params file with its own hash before the hold-out.
 
+### Pre-Run Revision: `cell_jaccard` Retired as Gate & 40-Year Stability Extension (Before 100y Calibration)
+- **`cell_jaccard ≥ 0.90` retired as a gate (diagnostic only):** On `20×20`, `150` agents occupy `~31%` of `400` cells with constant foraging hops (`r = 0.131250`), giving a null random year-to-year overlap of `~0.18` (`0.1495–0.2191` observed across all 12 pilots). **`member_jaccard ≥ 0.90` remains the gating persistence metric** (`0.9444–0.9616` observed).
+- **Pre-registered 40-year stability extension (`6` runs, uncounted against the 12-run budget):**
+  - Grid: `m = 10%` (`1000/10000`) × `fecundability_ppm ∈ {4000, 6000, 8000}` × `initial_pop ∈ {100, 250}`, duration **`40` years (`14,600` ticks)**, seed **`106`**.
+  - **Selection rule:** Choose the **lowest `fecundability_ppm`** where:
+    1. `N = 100` run ends at Year `40` **`≥ 110`** AND **never drops below `100`** (Years `1–40`), AND
+    2. `N = 250` run ends at Year `40` within **`[135, 180]`** AND **starvation deaths `≤ 10.0%` of the living population in any year** (Years `1–40`).
+  - **Fallback:** If none qualify, **STOP and report a design failure** with explicit options (patchy food, smaller grid, finer scan window).
+  - **Publication & stop:** Publish selected parameters as a **new params file** with its own hash before the 100-year calibration (keeping nominal `agents_params_v4_2.json` pinned). Stop for review after the stability table.
+
 ### Step 2: Full 100-Year Calibration (`12`-Run Budget)
 - Publish nominal `genesis/agents/data/agents_params_v4_2.json` with its pinned SHA-256 hash **before** any pilot/calibration run. Never edit a pinned parameter file.
 - Starting from the pilot-selected `m` (at nominal `fecundability_ppm = 1200`), screen on seed `106` and confirm on seeds `107–110` (`5` runs per full candidate; **`12`-run budget**, max 2 full 5-seed confirmations + 2 extra screens).

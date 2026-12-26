@@ -12,6 +12,7 @@ Validates:
 
 from __future__ import annotations
 import math
+import os
 import unittest
 
 from genesis.core.arithmetic import FixedPoint
@@ -1341,8 +1342,13 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
         children = [e.id for e in w_pos.entities.all_entities() if e.entity_type == "agent" and e.id not in (fid_p, mid_p)]
         self.assertEqual(len(children), 1)
 
-        # (d) End-to-end 10-year simulation with unmodified load_agents(version='v4_1'): 0 births to mother > 14600 ticks
+    @unittest.skipIf(os.environ.get("SKIP_SLOW_TESTS") == "1", "Skipping slow 10-year v4.1 simulation test on non-primary CI runner")
+    def test_24b_v4_1_10y_no_birth_after_14600_slow(self) -> None:
+        """Slow end-to-end 10-year simulation with unmodified load_agents(version='v4_1'): 0 births to mother > 14600 ticks."""
         from genesis.ecosystem import load_ecosystem_schemas
+        from tests.test_agents_phase3 import create_test_plant
+
+        params = load_agents_params("v4_1", verify_hash=True)
 
         w_sim = WorldState(seed=101)
         load_ecosystem_schemas(w_sim.schema_registry)

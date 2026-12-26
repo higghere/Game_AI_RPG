@@ -24,7 +24,39 @@ jobs:
         python-version: ${{ matrix.python-version }}
 
     - name: Run test suite and verify cross-platform golden hash
+      shell: bash
       env:
         SKIP_SLOW_TESTS: ${{ matrix.os == 'windows-latest' && '1' || '0' }}
       run: |
-        python -m unittest discover -s tests -p "test_*.py" -v
+        python - <<'PY'
+        import os, sys, unittest
+
+        loader = unittest.TestLoader()
+        suite = loader.discover(start_dir="tests", pattern="test_*.py")
+        runner = unittest.TextTestRunner(verbosity=2, stream=sys.stdout)
+        result = runner.run(suite)
+
+        summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+        lines = [
+            f"### Test Summary ({os.environ.get('RUNNER_OS', 'unknown')})",
+            f"- Ran: `{result.testsRun}`",
+            f"- Failures: `{len(result.failures)}`",
+            f"- Errors: `{len(result.errors)}`",
+            f"- Skipped: `{len(result.skipped)}`",
+        ]
+
+        for kind, items in (("FAIL", result.failures), ("ERROR", result.errors)):
+            for test, tb in items:
+                tid = test.id()
+                msg_lines = [ln.strip() for ln in tb.strip().splitlines() if ln.strip()]
+                short_msg = " | ".join(msg_lines[-3:]) if msg_lines else f"{kind}"
+                safe_msg = short_msg.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+                print(f"::error title={kind} {tid}::{safe_msg}", flush=True)
+                lines.append(f"\n#### {kind}: `{tid}`\n```text\n{tb.strip()}\n```")
+
+        if summary_path:
+            with open(summary_path, "a", encoding="utf-8") as sf:
+                sf.write("\n".join(lines) + "\n")
+
+        sys.exit(0 if result.wasSuccessful() else 1)
+        PY

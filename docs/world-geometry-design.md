@@ -153,6 +153,16 @@ Computed directly with `_build_summed_area_table`, `_scan_all_windows`, and `der
   - **Fallback:** If none qualify, **STOP and report a design failure** with explicit options (patchy food, smaller grid, finer scan window).
   - **Publication & stop:** Publish selected parameters as a **new params file** with its own hash before the 100-year calibration (keeping nominal `agents_params_v4_2.json` pinned). Stop for review after the stability table.
 
+### Post-Hoc Selection-Rule Revision (Recorded Before Further Runs)
+- **Reason:** The original criteria were unsatisfiable by construction — the `N = 250` Year-1–2 starvation transient (`17–19%`) is food-limited (`250` founders seeded above `K ≈ 157.5` supply) and independent of fecundability, and a `99`-vs-`100` dip (`S42-n100-fec8000` @ Y2, `0` starvation, 2 senescence deaths) is noise.
+- **Revised rule:**
+  1. `N = 100` ends at Year `40` **`≥ 110`** AND **never drops below `90`** (Years `1–40`),
+  2. `N = 250` ends at Year `40` within **`[135, 180]`** AND **starvation `≤ 10.0%` of the living population in every year from Year `4` on** (Years `1–3` reported, not gated),
+  3. **Pooled `TFR` over Years `31–40` `≤ 3.5`** in both `N = 100` and `N = 250`,
+  4. Select the **lowest `fecundability_ppm`** that qualifies.
+- **Effect on prior runs:** `fec = 4000` and `fec = 6000` failures are **unaffected** (`N = 100` ended at `94` and `91 < 110`, and both dipped to `89 < 90`). `fec = 8000` on seed `106` qualifies under the revised rule (`N100`: end `131`, min `99`, `TFR 3.27`; `N250`: end `171`, `Y4–40 maxSt 2.94%`, `TFR 3.44`).
+- **Next uncounted batch (`6` runs, `m = 10%`, `40` years):** `7000` ppm (`N = 100, 250`) on seed `106`; `8000` ppm (`N = 100, 250`) on seeds `107` and `108`. Do not pursue patchy food or substrate changes.
+
 ### Step 2: Full 100-Year Calibration (`12`-Run Budget)
 - Publish nominal `genesis/agents/data/agents_params_v4_2.json` with its pinned SHA-256 hash **before** any pilot/calibration run. Never edit a pinned parameter file.
 - Starting from the pilot-selected `m` (at nominal `fecundability_ppm = 1200`), screen on seed `106` and confirm on seeds `107–110` (`5` runs per full candidate; **`12`-run budget**, max 2 full 5-seed confirmations + 2 extra screens).

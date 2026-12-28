@@ -1,0 +1,556 @@
+{
+  "author": "human_bootstrap",
+  "effects": [
+    {
+      "condition": {
+        "left": {
+          "entity": "target",
+          "op": "GET_PROPERTY",
+          "property": "hunger"
+        },
+        "op": "GREATER_THAN_OR_EQUAL",
+        "right": {
+          "op": "LITERAL",
+          "type": "FIXED_POINT",
+          "value": "30.000000"
+        }
+      },
+      "else": [],
+      "op": "IF",
+      "then": [
+        {
+          "collection_source": "cell_entities",
+          "entity_type": "autotroph",
+          "filter": {
+            "left": {
+              "left": {
+                "entity": "candidate",
+                "op": "GET_PROPERTY",
+                "property": "is_alive"
+              },
+              "op": "EQUALS",
+              "right": {
+                "op": "LITERAL",
+                "type": "INT64",
+                "value": "1"
+              }
+            },
+            "op": "AND",
+            "right": {
+              "left": {
+                "entity": "candidate",
+                "op": "GET_PROPERTY",
+                "property": "biomass"
+              },
+              "op": "GREATER_THAN_OR_EQUAL",
+              "right": {
+                "op": "LITERAL",
+                "type": "FIXED_POINT",
+                "value": "10.000000"
+              }
+            }
+          },
+          "limit": 1,
+          "max_scan": 4,
+          "op": "FIND_ENTITY",
+          "result_var": "food_plant"
+        },
+        {
+          "condition": {
+            "left": {
+              "entity": "food_plant",
+              "op": "GET_PROPERTY",
+              "property": "id"
+            },
+            "op": "NOT_EQUALS",
+            "right": {
+              "op": "LITERAL",
+              "type": "INT64",
+              "value": "0"
+            }
+          },
+          "else": [
+            {
+              "collection_source": "cell_entities",
+              "entity_type": "herbivore",
+              "filter": {
+                "left": {
+                  "left": {
+                    "entity": "candidate",
+                    "op": "GET_PROPERTY",
+                    "property": "is_alive"
+                  },
+                  "op": "EQUALS",
+                  "right": {
+                    "op": "LITERAL",
+                    "type": "INT64",
+                    "value": "1"
+                  }
+                },
+                "op": "AND",
+                "right": {
+                  "left": {
+                    "entity": "candidate",
+                    "op": "GET_PROPERTY",
+                    "property": "biomass"
+                  },
+                  "op": "GREATER_THAN_OR_EQUAL",
+                  "right": {
+                    "op": "LITERAL",
+                    "type": "FIXED_POINT",
+                    "value": "20.000000"
+                  }
+                }
+              },
+              "limit": 1,
+              "max_scan": 4,
+              "op": "FIND_ENTITY",
+              "result_var": "prey_herb"
+            },
+            {
+              "condition": {
+                "left": {
+                  "entity": "prey_herb",
+                  "op": "GET_PROPERTY",
+                  "property": "id"
+                },
+                "op": "NOT_EQUALS",
+                "right": {
+                  "op": "LITERAL",
+                  "type": "INT64",
+                  "value": "0"
+                }
+              },
+              "else": [],
+              "op": "IF",
+              "then": [
+                {
+                  "delta": {
+                    "op": "LITERAL",
+                    "type": "FIXED_POINT",
+                    "value": "-20.000000"
+                  },
+                  "entity": "prey_herb",
+                  "op": "ADJUST_PROPERTY",
+                  "property": "biomass"
+                },
+                {
+                  "condition": {
+                    "left": {
+                      "entity": "target",
+                      "op": "GET_PROPERTY",
+                      "property": "biomass"
+                    },
+                    "op": "LESS_THAN_OR_EQUAL",
+                    "right": {
+                      "op": "LITERAL",
+                      "type": "FIXED_POINT",
+                      "value": "486.000000"
+                    }
+                  },
+                  "else": [
+                    {
+                      "delta": {
+                        "left": {
+                          "op": "LITERAL",
+                          "type": "FIXED_POINT",
+                          "value": "500.000000"
+                        },
+                        "op": "SUBTRACT",
+                        "right": {
+                          "entity": "target",
+                          "op": "GET_PROPERTY",
+                          "property": "biomass"
+                        }
+                      },
+                      "entity": "target",
+                      "op": "ADJUST_PROPERTY",
+                      "property": "biomass"
+                    },
+                    {
+                      "amount": {
+                        "left": {
+                          "op": "LITERAL",
+                          "type": "FIXED_POINT",
+                          "value": "20.000000"
+                        },
+                        "op": "SUBTRACT",
+                        "right": {
+                          "left": {
+                            "op": "LITERAL",
+                            "type": "FIXED_POINT",
+                            "value": "500.000000"
+                          },
+                          "op": "SUBTRACT",
+                          "right": {
+                            "entity": "target",
+                            "op": "GET_PROPERTY",
+                            "property": "biomass"
+                          }
+                        }
+                      },
+                      "op": "PRODUCE_RESOURCE",
+                      "pool": "detritus"
+                    }
+                  ],
+                  "op": "IF",
+                  "then": [
+                    {
+                      "delta": {
+                        "op": "LITERAL",
+                        "type": "FIXED_POINT",
+                        "value": "14.000000"
+                      },
+                      "entity": "target",
+                      "op": "ADJUST_PROPERTY",
+                      "property": "biomass"
+                    },
+                    {
+                      "amount": {
+                        "op": "LITERAL",
+                        "type": "FIXED_POINT",
+                        "value": "6.000000"
+                      },
+                      "op": "PRODUCE_RESOURCE",
+                      "pool": "detritus"
+                    }
+                  ]
+                },
+                {
+                  "condition": {
+                    "left": {
+                      "entity": "target",
+                      "op": "GET_PROPERTY",
+                      "property": "energy"
+                    },
+                    "op": "LESS_THAN_OR_EQUAL",
+                    "right": {
+                      "op": "LITERAL",
+                      "type": "FIXED_POINT",
+                      "value": "170.000000"
+                    }
+                  },
+                  "else": [
+                    {
+                      "entity": "target",
+                      "op": "SET_PROPERTY",
+                      "property": "energy",
+                      "value": {
+                        "op": "LITERAL",
+                        "type": "FIXED_POINT",
+                        "value": "200.000000"
+                      }
+                    }
+                  ],
+                  "op": "IF",
+                  "then": [
+                    {
+                      "delta": {
+                        "op": "LITERAL",
+                        "type": "FIXED_POINT",
+                        "value": "30.000000"
+                      },
+                      "entity": "target",
+                      "op": "ADJUST_PROPERTY",
+                      "property": "energy"
+                    }
+                  ]
+                },
+                {
+                  "condition": {
+                    "left": {
+                      "entity": "target",
+                      "op": "GET_PROPERTY",
+                      "property": "hunger"
+                    },
+                    "op": "GREATER_THAN_OR_EQUAL",
+                    "right": {
+                      "op": "LITERAL",
+                      "type": "FIXED_POINT",
+                      "value": "60.000000"
+                    }
+                  },
+                  "else": [
+                    {
+                      "entity": "target",
+                      "op": "SET_PROPERTY",
+                      "property": "hunger",
+                      "value": {
+                        "op": "LITERAL",
+                        "type": "FIXED_POINT",
+                        "value": "0.000000"
+                      }
+                    }
+                  ],
+                  "op": "IF",
+                  "then": [
+                    {
+                      "delta": {
+                        "op": "LITERAL",
+                        "type": "FIXED_POINT",
+                        "value": "-60.000000"
+                      },
+                      "entity": "target",
+                      "op": "ADJUST_PROPERTY",
+                      "property": "hunger"
+                    }
+                  ]
+                },
+                {
+                  "entity": "target",
+                  "op": "SET_PROPERTY",
+                  "property": "action_taken",
+                  "value": {
+                    "op": "LITERAL",
+                    "type": "INT64",
+                    "value": "1"
+                  }
+                }
+              ]
+            }
+          ],
+          "op": "IF",
+          "then": [
+            {
+              "delta": {
+                "op": "LITERAL",
+                "type": "FIXED_POINT",
+                "value": "-10.000000"
+              },
+              "entity": "food_plant",
+              "op": "ADJUST_PROPERTY",
+              "property": "biomass"
+            },
+            {
+              "condition": {
+                "left": {
+                  "entity": "target",
+                  "op": "GET_PROPERTY",
+                  "property": "biomass"
+                },
+                "op": "LESS_THAN_OR_EQUAL",
+                "right": {
+                  "op": "LITERAL",
+                  "type": "FIXED_POINT",
+                  "value": "493.000000"
+                }
+              },
+              "else": [
+                {
+                  "delta": {
+                    "left": {
+                      "op": "LITERAL",
+                      "type": "FIXED_POINT",
+                      "value": "500.000000"
+                    },
+                    "op": "SUBTRACT",
+                    "right": {
+                      "entity": "target",
+                      "op": "GET_PROPERTY",
+                      "property": "biomass"
+                    }
+                  },
+                  "entity": "target",
+                  "op": "ADJUST_PROPERTY",
+                  "property": "biomass"
+                },
+                {
+                  "amount": {
+                    "left": {
+                      "op": "LITERAL",
+                      "type": "FIXED_POINT",
+                      "value": "10.000000"
+                    },
+                    "op": "SUBTRACT",
+                    "right": {
+                      "left": {
+                        "op": "LITERAL",
+                        "type": "FIXED_POINT",
+                        "value": "500.000000"
+                      },
+                      "op": "SUBTRACT",
+                      "right": {
+                        "entity": "target",
+                        "op": "GET_PROPERTY",
+                        "property": "biomass"
+                      }
+                    }
+                  },
+                  "op": "PRODUCE_RESOURCE",
+                  "pool": "detritus"
+                }
+              ],
+              "op": "IF",
+              "then": [
+                {
+                  "delta": {
+                    "op": "LITERAL",
+                    "type": "FIXED_POINT",
+                    "value": "7.000000"
+                  },
+                  "entity": "target",
+                  "op": "ADJUST_PROPERTY",
+                  "property": "biomass"
+                },
+                {
+                  "amount": {
+                    "op": "LITERAL",
+                    "type": "FIXED_POINT",
+                    "value": "3.000000"
+                  },
+                  "op": "PRODUCE_RESOURCE",
+                  "pool": "detritus"
+                }
+              ]
+            },
+            {
+              "condition": {
+                "left": {
+                  "entity": "target",
+                  "op": "GET_PROPERTY",
+                  "property": "energy"
+                },
+                "op": "LESS_THAN_OR_EQUAL",
+                "right": {
+                  "op": "LITERAL",
+                  "type": "FIXED_POINT",
+                  "value": "160.000000"
+                }
+              },
+              "else": [
+                {
+                  "entity": "target",
+                  "op": "SET_PROPERTY",
+                  "property": "energy",
+                  "value": {
+                    "op": "LITERAL",
+                    "type": "FIXED_POINT",
+                    "value": "200.000000"
+                  }
+                }
+              ],
+              "op": "IF",
+              "then": [
+                {
+                  "delta": {
+                    "op": "LITERAL",
+                    "type": "FIXED_POINT",
+                    "value": "40.000000"
+                  },
+                  "entity": "target",
+                  "op": "ADJUST_PROPERTY",
+                  "property": "energy"
+                }
+              ]
+            },
+            {
+              "condition": {
+                "left": {
+                  "entity": "target",
+                  "op": "GET_PROPERTY",
+                  "property": "hunger"
+                },
+                "op": "GREATER_THAN_OR_EQUAL",
+                "right": {
+                  "op": "LITERAL",
+                  "type": "FIXED_POINT",
+                  "value": "40.000000"
+                }
+              },
+              "else": [
+                {
+                  "entity": "target",
+                  "op": "SET_PROPERTY",
+                  "property": "hunger",
+                  "value": {
+                    "op": "LITERAL",
+                    "type": "FIXED_POINT",
+                    "value": "0.000000"
+                  }
+                }
+              ],
+              "op": "IF",
+              "then": [
+                {
+                  "delta": {
+                    "op": "LITERAL",
+                    "type": "FIXED_POINT",
+                    "value": "-40.000000"
+                  },
+                  "entity": "target",
+                  "op": "ADJUST_PROPERTY",
+                  "property": "hunger"
+                }
+              ]
+            },
+            {
+              "entity": "target",
+              "op": "SET_PROPERTY",
+              "property": "action_taken",
+              "value": {
+                "op": "LITERAL",
+                "type": "INT64",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "name": "Agent Foraging and Predation with Biomass Overflow",
+  "preconditions": [],
+  "priority": 70,
+  "rule_id": "AR_04_EAT",
+  "spatial_partitioned": true,
+  "target_selector": {
+    "entity_type": "agent",
+    "filter": {
+      "left": {
+        "left": {
+          "left": {
+            "entity": "target",
+            "op": "GET_PROPERTY",
+            "property": "is_alive"
+          },
+          "op": "EQUALS",
+          "right": {
+            "op": "LITERAL",
+            "type": "INT64",
+            "value": "1"
+          }
+        },
+        "op": "AND",
+        "right": {
+          "left": {
+            "entity": "target",
+            "op": "GET_PROPERTY",
+            "property": "action_taken"
+          },
+          "op": "EQUALS",
+          "right": {
+            "op": "LITERAL",
+            "type": "INT64",
+            "value": "0"
+          }
+        }
+      },
+      "op": "AND",
+      "right": {
+        "left": {
+          "entity": "target",
+          "op": "GET_PROPERTY",
+          "property": "hunger"
+        },
+        "op": "GREATER_THAN_OR_EQUAL",
+        "right": {
+          "op": "LITERAL",
+          "type": "FIXED_POINT",
+          "value": "30.000000"
+        }
+      }
+    },
+    "limit": 4
+  },
+  "version": "1.0.0"
+}

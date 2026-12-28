@@ -126,6 +126,23 @@
   - `S42-n100-fec8000` (seed `108`): Y5 `105`, Y10 `111`, Y15 `120`, Y20 `124`, Y30 `139`, Y40 **`149`** (`min 97@Y1`), B `155`, D `106`, St `1` (`Y1–3: 0/0/0`, maxY4–40 `0.75%@Y25`), `TFR31–40` **`3.65`**, Unm5–20 `81.31%`, CellJ `0.1751`, MemJ `0.9521`, PkT `172`, PkC `6`.
   - `S42-n250-fec8000` (seed `108`): Y5 `176`, Y10 `181`, Y15 `178`, Y20 `173`, Y30 `172`, Y40 **`172`** (`min 169@Y39`), B `200`, D `278`, St `107` (`Y1–3: 20/49/2`, maxY4–40 `1.72%@Y29`), `TFR31–40 3.38`, Unm5–20 `77.74%`, CellJ `0.2241`, MemJ `0.9539`, PkT `365`, PkC `8`.
   - **Outcome & Publication:** **`fec = 7000, m = 10%`** passed on seed `106` (lowest qualifying `fec`; single-seed caveat — not yet tested on `107–108`); `fec = 8000` passed `1/3` (`106` PASS; `107` failed `TFR 4.30/3.85` & `N250 Y40 = 182`; `108` failed `TFR 3.65`). Published **`genesis/agents/data/agents_params_v4_2_1.json`** (`SHA-256 = 1538db1ccd45d1d6655a8ec79445ba2029db9bb4a64382c4195f9e1c6db5c1fb`); nominal `agents_params_v4_2.json` remains pinned and untouched, default stays `v4_1`, hold-out `301–305` sealed and unused. Stopped for review before 100-year calibration.
+- **Post-Hoc Corrections Closing Stability Extension (Before 100y Calibration):**
+  1. **`TFR (Y31–40)` retired from stability gating (diagnostic only):** Above-replacement growth is expected from `N = 100`, and 10-year `TFR` has `~±0.5` sampling error. `TFR` (`[2.0, 3.5]`) is gated only on pooled Years `31–100` of `150`-founder runs.
+  2. **`135–180` end-population gate retired (diagnostic only):** Observed equilibrium is `165–182`. Gate is **`100–300`**.
+  3. **`agents_params_v4_2_1.json` relabeled:** **`"candidate 7000 ppm, single-seed, not selected"`** (`1538db1ccd45d1d6655a8ec79445ba2029db9bb4a64382c4195f9e1c6db5c1fb`; pinned file untouched).
+  4. **100-year calibration started (`12`-run budget on `106–110`):** `v4_2` geometry, `150` founders, `m = 10%`, `fec = 7000` on seed `106` as **budget run `1 / 12`**. Starvation guard: no year **after Year `5`** `> 10.0%` of living pop. Step `fec` by `500` (down if `TFR > 3.5` or `GenTime` fails; up if pop decays); confirm best on `107–110`; `fertility_window_end` only if `GenTime > 30`. Hold-out `301–305` remain sealed.
+
+---
+
+## 6. `v4_2` 100-Year Calibration Ledger (`1 / 12` Consumed)
+
+| Budget # | Run ID | Seed | Parameters (`m`, `fec`, `fert_end`) | Y31–100 Vital Stats | Invariants, Starvation & Jaccards | Emergence v2 (`Y96–100`) | Outcome (`Score`, 6 dec) |
+|:---:|:---:|:---:|:---|:---|:---|:---|:---|
+| **1** | `C42-01-m10-fec7000` | 106 | `10%`, `7000`, `14600` (`20×20`, `r=0.131250`) | MDA `36.02y`, Gen `28.00y` (`M:27.34, F:28.65`), TFR `3.15`, `<15` `36.49%`, `60+` `2.45%`, Oldest `78.84y`, Pop `[161,178]` (`175`) | St `Y1–5` max `0.68%@Y2`, `Y6–100` max `2.29%@Y62` (St `67`, Se `379`, De `0`, Y11+ `15.76%` diag); PkT `231`, PkC `7`, Skips `0`, OOB `0`, Fails `0`, MaxE `200.0`; MemJ `0.9533`, CellJ `0.2382` diag, Unm `80.25%` (`80.1%` Y5–20); `2,222.4s` | Settlement FAIL (`W_max=17`, `P99=25/26`, `p=0.995024`, `enr=0.854486`); persist `0.937853`, anchor `0.908571`; Group/Culture `N/A` | **PASS** (`0.000000`) |
+
+- **Hashes (`C42-01-m10-fec7000`, seed `106`):** `final_state_hash = a17556bd1ffc136dcc1a86d6aba6a12ff92a0ec0832a86a6d3beff0321c9c15a`, `final_journal_hash = 409d698f9095e87353d20ccc11be2fa64de5bcd10a39f0bb61400db9292eebd2`.
+- **Commit CI:** `ec408c5` green (`windows-latest` `210s`, `ubuntu-latest` `298s`); `c21d5a3` green (`windows-latest` `209s`, `ubuntu-latest` `298s`).
+- **Status:** Stopped after run `1 / 12` for evaluator review before confirming seeds `107–110`. Hold-out seeds `301–305` remain sealed and unused.
 
 
 

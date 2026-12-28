@@ -1,0 +1,160 @@
+{
+  "author": "human_bootstrap",
+  "effects": [
+    {
+      "condition": {
+        "left": {
+          "entity": "target",
+          "op": "GET_PROPERTY",
+          "property": "thirst"
+        },
+        "op": "GREATER_THAN_OR_EQUAL",
+        "right": {
+          "op": "LITERAL",
+          "type": "FIXED_POINT",
+          "value": "30.000000"
+        }
+      },
+      "else": [],
+      "op": "IF",
+      "then": [
+        {
+          "amount": {
+            "op": "LITERAL",
+            "type": "FIXED_POINT",
+            "value": "2.000000"
+          },
+          "op": "CONSUME_RESOURCE",
+          "pool": "soil_water"
+        },
+        {
+          "amount": {
+            "op": "LITERAL",
+            "type": "FIXED_POINT",
+            "value": "2.000000"
+          },
+          "op": "PRODUCE_RESOURCE",
+          "pool": "soil_water"
+        },
+        {
+          "condition": {
+            "left": {
+              "entity": "target",
+              "op": "GET_PROPERTY",
+              "property": "thirst"
+            },
+            "op": "GREATER_THAN_OR_EQUAL",
+            "right": {
+              "op": "LITERAL",
+              "type": "FIXED_POINT",
+              "value": "50.000000"
+            }
+          },
+          "else": [
+            {
+              "entity": "target",
+              "op": "SET_PROPERTY",
+              "property": "thirst",
+              "value": {
+                "op": "LITERAL",
+                "type": "FIXED_POINT",
+                "value": "0.000000"
+              }
+            }
+          ],
+          "op": "IF",
+          "then": [
+            {
+              "delta": {
+                "op": "LITERAL",
+                "type": "FIXED_POINT",
+                "value": "-50.000000"
+              },
+              "entity": "target",
+              "op": "ADJUST_PROPERTY",
+              "property": "thirst"
+            }
+          ]
+        },
+        {
+          "entity": "target",
+          "op": "SET_PROPERTY",
+          "property": "action_taken",
+          "value": {
+            "op": "LITERAL",
+            "type": "INT64",
+            "value": "1"
+          }
+        }
+      ]
+    }
+  ],
+  "name": "Agent Hydration Drinking from Soil Water",
+  "preconditions": [
+    {
+      "left": {
+        "op": "GET_RESOURCE",
+        "pool": "soil_water"
+      },
+      "op": "GREATER_THAN_OR_EQUAL",
+      "right": {
+        "op": "LITERAL",
+        "type": "FIXED_POINT",
+        "value": "2.000000"
+      }
+    }
+  ],
+  "priority": 80,
+  "rule_id": "AR_03_DRINK",
+  "spatial_partitioned": true,
+  "target_selector": {
+    "entity_type": "agent",
+    "filter": {
+      "left": {
+        "left": {
+          "left": {
+            "entity": "target",
+            "op": "GET_PROPERTY",
+            "property": "is_alive"
+          },
+          "op": "EQUALS",
+          "right": {
+            "op": "LITERAL",
+            "type": "INT64",
+            "value": "1"
+          }
+        },
+        "op": "AND",
+        "right": {
+          "left": {
+            "entity": "target",
+            "op": "GET_PROPERTY",
+            "property": "action_taken"
+          },
+          "op": "EQUALS",
+          "right": {
+            "op": "LITERAL",
+            "type": "INT64",
+            "value": "0"
+          }
+        }
+      },
+      "op": "AND",
+      "right": {
+        "left": {
+          "entity": "target",
+          "op": "GET_PROPERTY",
+          "property": "thirst"
+        },
+        "op": "GREATER_THAN_OR_EQUAL",
+        "right": {
+          "op": "LITERAL",
+          "type": "FIXED_POINT",
+          "value": "30.000000"
+        }
+      }
+    },
+    "limit": 4
+  },
+  "version": "1.0.0"
+}

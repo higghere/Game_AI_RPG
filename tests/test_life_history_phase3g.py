@@ -1690,6 +1690,53 @@ class TestLifeHistoryPhase3g(unittest.TestCase):
                     self.assertNotEqual((nx, ny), (cx, cy), f"Zero-displacement move stuck at ({cx},{cy})")
             self.assertEqual(moved, 2, f"Expected 2 movers at ({cx},{cy}), got {moved}")
 
+    def test_30_rules_v4_2_1_bit_identical_regeneration(self) -> None:
+        """Committed rules_v4_2_1/ matches rules_v4_1/ + agents_params_v4_2_1.json bit-for-bit."""
+        import hashlib
+        import json
+        from genesis.agents.loader import DATA_DIR, _apply_params_to_v4_2_rule_dict, load_agent_schemas
+        from genesis.agents.params import FROZEN_AGENTS_PARAMS_V4_2_1_HASH, compute_canonical_params_hash
+        from genesis.grl.ast import rule_to_canonical_dict
+        from genesis.grl.parser import GRLParser
+        from genesis.grl.registry import RuleRegistry
+
+        params = load_agents_params("v4_2_1", verify_hash=True)
+        self.assertEqual(compute_canonical_params_hash(params), FROZEN_AGENTS_PARAMS_V4_2_1_HASH)
+
+        src_dir = DATA_DIR / "rules_v4_1"
+        dst_dir = DATA_DIR / "rules_v4_2_1"
+        src_files = sorted(src_dir.glob("*.json"), key=lambda p: p.name)
+        dst_files = sorted(dst_dir.glob("*.json"), key=lambda p: p.name)
+        self.assertEqual([p.name for p in dst_files], [p.name for p in src_files])
+
+        parser = GRLParser()
+        w_disk = WorldState(seed=42)
+        load_ecosystem_resources(w_disk.resources)
+        load_agents(w_disk, version="v4_2_1")
+
+        w_regen = WorldState(seed=42)
+        load_ecosystem_resources(w_regen.resources)
+        load_agent_schemas(w_regen.schema_registry, version="v4_2_1")
+        w_regen.rule_registry = RuleRegistry(w_regen.config)
+
+        for src_p, dst_p in zip(src_files, dst_files):
+            regen_dict = _apply_params_to_v4_2_rule_dict(json.loads(src_p.read_text(encoding="utf-8")), params)
+            expected_bytes = (json.dumps(regen_dict, indent=2, sort_keys=True).replace("\r\n", "\n") + "\n").encode("utf-8")
+            actual_bytes = dst_p.read_bytes()
+            self.assertEqual(hashlib.sha256(actual_bytes).hexdigest(), hashlib.sha256(expected_bytes).hexdigest(), dst_p.name)
+            self.assertEqual(actual_bytes, expected_bytes, dst_p.name)
+
+            regen_rule = parser.parse_rule(regen_dict)
+            w_regen.rule_registry.register_rule(regen_rule, world=w_regen)
+            loaded_rule = w_disk.rule_registry.get_rule(regen_rule.rule_id)
+            self.assertEqual(
+                json.dumps(rule_to_canonical_dict(loaded_rule), sort_keys=True),
+                json.dumps(rule_to_canonical_dict(regen_rule), sort_keys=True),
+                regen_rule.rule_id,
+            )
+        self.assertEqual(w_disk.compute_state_hash(), w_regen.compute_state_hash())
+        self.assertEqual(w_disk.event_journal.last_hash, w_regen.event_journal.last_hash)
+
     @staticmethod
     def _run_cell_census(world: WorldState, cap: int = 12) -> tuple[int, dict[tuple[int, int], int]]:
         """Inspect all cells; return (total_skipped_agent_ticks, cell_densities)."""

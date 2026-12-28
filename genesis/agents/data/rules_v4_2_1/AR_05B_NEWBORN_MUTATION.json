@@ -1,0 +1,548 @@
+{
+  "author": "genesis_phase3g_v4.4",
+  "effects": [
+    {
+      "entity": "target",
+      "op": "SET_PROPERTY",
+      "property": "mutated",
+      "value": {
+        "op": "LITERAL",
+        "type": "INT64",
+        "value": "1"
+      }
+    },
+    {
+      "condition": {
+        "left": {
+          "max": 1000,
+          "min": 1,
+          "op": "RANDOM_INT"
+        },
+        "op": "LESS_THAN_OR_EQUAL",
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "10"
+        }
+      },
+      "else": [],
+      "op": "IF",
+      "then": [
+        {
+          "entity": "target",
+          "op": "SET_PROPERTY",
+          "property": "mut_scratch",
+          "value": {
+            "left": {
+              "entity": "target",
+              "op": "GET_PROPERTY",
+              "property": "gene_metabolic_rate"
+            },
+            "op": "ADD",
+            "right": {
+              "max": 5,
+              "min": -5,
+              "op": "RANDOM_INT"
+            }
+          }
+        },
+        {
+          "condition": {
+            "left": {
+              "left": {
+                "entity": "target",
+                "op": "GET_PROPERTY",
+                "property": "mut_scratch"
+              },
+              "op": "GREATER_THAN_OR_EQUAL",
+              "right": {
+                "op": "LITERAL",
+                "type": "INT64",
+                "value": "50"
+              }
+            },
+            "op": "AND",
+            "right": {
+              "left": {
+                "entity": "target",
+                "op": "GET_PROPERTY",
+                "property": "mut_scratch"
+              },
+              "op": "LESS_THAN_OR_EQUAL",
+              "right": {
+                "op": "LITERAL",
+                "type": "INT64",
+                "value": "200"
+              }
+            }
+          },
+          "else": [],
+          "op": "IF",
+          "then": [
+            {
+              "entity": "target",
+              "op": "SET_PROPERTY",
+              "property": "gene_metabolic_rate",
+              "value": {
+                "entity": "target",
+                "op": "GET_PROPERTY",
+                "property": "mut_scratch"
+              }
+            },
+            {
+              "entity": "target",
+              "op": "SET_PROPERTY",
+              "property": "metabolic_rate",
+              "value": {
+                "left": {
+                  "op": "LITERAL",
+                  "type": "FIXED_POINT",
+                  "value": "0.010000"
+                },
+                "op": "MULTIPLY",
+                "right": {
+                  "entity": "target",
+                  "op": "GET_PROPERTY",
+                  "property": "mut_scratch"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "condition": {
+        "left": {
+          "max": 1000,
+          "min": 1,
+          "op": "RANDOM_INT"
+        },
+        "op": "LESS_THAN_OR_EQUAL",
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "10"
+        }
+      },
+      "else": [],
+      "op": "IF",
+      "then": [
+        {
+          "entity": "target",
+          "op": "SET_PROPERTY",
+          "property": "mut_scratch",
+          "value": {
+            "left": {
+              "entity": "target",
+              "op": "GET_PROPERTY",
+              "property": "gene_foraging_range"
+            },
+            "op": "ADD",
+            "right": {
+              "max": 1,
+              "min": -1,
+              "op": "RANDOM_INT"
+            }
+          }
+        },
+        {
+          "condition": {
+            "left": {
+              "left": {
+                "entity": "target",
+                "op": "GET_PROPERTY",
+                "property": "mut_scratch"
+              },
+              "op": "GREATER_THAN_OR_EQUAL",
+              "right": {
+                "op": "LITERAL",
+                "type": "INT64",
+                "value": "1"
+              }
+            },
+            "op": "AND",
+            "right": {
+              "left": {
+                "entity": "target",
+                "op": "GET_PROPERTY",
+                "property": "mut_scratch"
+              },
+              "op": "LESS_THAN_OR_EQUAL",
+              "right": {
+                "op": "LITERAL",
+                "type": "INT64",
+                "value": "3"
+              }
+            }
+          },
+          "else": [],
+          "op": "IF",
+          "then": [
+            {
+              "entity": "target",
+              "op": "SET_PROPERTY",
+              "property": "gene_foraging_range",
+              "value": {
+                "entity": "target",
+                "op": "GET_PROPERTY",
+                "property": "mut_scratch"
+              }
+            },
+            {
+              "entity": "target",
+              "op": "SET_PROPERTY",
+              "property": "foraging_range",
+              "value": {
+                "entity": "target",
+                "op": "GET_PROPERTY",
+                "property": "mut_scratch"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "condition": {
+        "left": {
+          "max": 1000,
+          "min": 1,
+          "op": "RANDOM_INT"
+        },
+        "op": "LESS_THAN_OR_EQUAL",
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "10"
+        }
+      },
+      "else": [],
+      "op": "IF",
+      "then": [
+        {
+          "entity": "target",
+          "op": "SET_PROPERTY",
+          "property": "mut_scratch",
+          "value": {
+            "left": {
+              "entity": "target",
+              "op": "GET_PROPERTY",
+              "property": "gene_fertility"
+            },
+            "op": "ADD",
+            "right": {
+              "max": 5,
+              "min": -5,
+              "op": "RANDOM_INT"
+            }
+          }
+        },
+        {
+          "condition": {
+            "left": {
+              "left": {
+                "entity": "target",
+                "op": "GET_PROPERTY",
+                "property": "mut_scratch"
+              },
+              "op": "GREATER_THAN_OR_EQUAL",
+              "right": {
+                "op": "LITERAL",
+                "type": "INT64",
+                "value": "50"
+              }
+            },
+            "op": "AND",
+            "right": {
+              "left": {
+                "entity": "target",
+                "op": "GET_PROPERTY",
+                "property": "mut_scratch"
+              },
+              "op": "LESS_THAN_OR_EQUAL",
+              "right": {
+                "op": "LITERAL",
+                "type": "INT64",
+                "value": "200"
+              }
+            }
+          },
+          "else": [],
+          "op": "IF",
+          "then": [
+            {
+              "entity": "target",
+              "op": "SET_PROPERTY",
+              "property": "gene_fertility",
+              "value": {
+                "entity": "target",
+                "op": "GET_PROPERTY",
+                "property": "mut_scratch"
+              }
+            },
+            {
+              "entity": "target",
+              "op": "SET_PROPERTY",
+              "property": "fertility",
+              "value": {
+                "left": {
+                  "op": "LITERAL",
+                  "type": "FIXED_POINT",
+                  "value": "0.010000"
+                },
+                "op": "MULTIPLY",
+                "right": {
+                  "entity": "target",
+                  "op": "GET_PROPERTY",
+                  "property": "mut_scratch"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "condition": {
+        "left": {
+          "max": 1000,
+          "min": 1,
+          "op": "RANDOM_INT"
+        },
+        "op": "LESS_THAN_OR_EQUAL",
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "10"
+        }
+      },
+      "else": [],
+      "op": "IF",
+      "then": [
+        {
+          "entity": "target",
+          "op": "SET_PROPERTY",
+          "property": "mut_scratch",
+          "value": {
+            "left": {
+              "entity": "target",
+              "op": "GET_PROPERTY",
+              "property": "gene_longevity"
+            },
+            "op": "ADD",
+            "right": {
+              "max": 50,
+              "min": -50,
+              "op": "RANDOM_INT"
+            }
+          }
+        },
+        {
+          "condition": {
+            "left": {
+              "left": {
+                "entity": "target",
+                "op": "GET_PROPERTY",
+                "property": "mut_scratch"
+              },
+              "op": "GREATER_THAN_OR_EQUAL",
+              "right": {
+                "op": "LITERAL",
+                "type": "INT64",
+                "value": "500"
+              }
+            },
+            "op": "AND",
+            "right": {
+              "left": {
+                "entity": "target",
+                "op": "GET_PROPERTY",
+                "property": "mut_scratch"
+              },
+              "op": "LESS_THAN_OR_EQUAL",
+              "right": {
+                "op": "LITERAL",
+                "type": "INT64",
+                "value": "2500"
+              }
+            }
+          },
+          "else": [],
+          "op": "IF",
+          "then": [
+            {
+              "entity": "target",
+              "op": "SET_PROPERTY",
+              "property": "gene_longevity",
+              "value": {
+                "entity": "target",
+                "op": "GET_PROPERTY",
+                "property": "mut_scratch"
+              }
+            },
+            {
+              "entity": "target",
+              "op": "SET_PROPERTY",
+              "property": "longevity",
+              "value": {
+                "entity": "target",
+                "op": "GET_PROPERTY",
+                "property": "mut_scratch"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "condition": {
+        "left": {
+          "max": 1000,
+          "min": 1,
+          "op": "RANDOM_INT"
+        },
+        "op": "LESS_THAN_OR_EQUAL",
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "10"
+        }
+      },
+      "else": [],
+      "op": "IF",
+      "then": [
+        {
+          "entity": "target",
+          "op": "SET_PROPERTY",
+          "property": "mut_scratch",
+          "value": {
+            "left": {
+              "entity": "target",
+              "op": "GET_PROPERTY",
+              "property": "gene_boldness"
+            },
+            "op": "ADD",
+            "right": {
+              "max": 5,
+              "min": -5,
+              "op": "RANDOM_INT"
+            }
+          }
+        },
+        {
+          "condition": {
+            "left": {
+              "left": {
+                "entity": "target",
+                "op": "GET_PROPERTY",
+                "property": "mut_scratch"
+              },
+              "op": "GREATER_THAN_OR_EQUAL",
+              "right": {
+                "op": "LITERAL",
+                "type": "INT64",
+                "value": "0"
+              }
+            },
+            "op": "AND",
+            "right": {
+              "left": {
+                "entity": "target",
+                "op": "GET_PROPERTY",
+                "property": "mut_scratch"
+              },
+              "op": "LESS_THAN_OR_EQUAL",
+              "right": {
+                "op": "LITERAL",
+                "type": "INT64",
+                "value": "100"
+              }
+            }
+          },
+          "else": [],
+          "op": "IF",
+          "then": [
+            {
+              "entity": "target",
+              "op": "SET_PROPERTY",
+              "property": "gene_boldness",
+              "value": {
+                "entity": "target",
+                "op": "GET_PROPERTY",
+                "property": "mut_scratch"
+              }
+            },
+            {
+              "entity": "target",
+              "op": "SET_PROPERTY",
+              "property": "boldness",
+              "value": {
+                "left": {
+                  "op": "LITERAL",
+                  "type": "FIXED_POINT",
+                  "value": "0.010000"
+                },
+                "op": "MULTIPLY",
+                "right": {
+                  "entity": "target",
+                  "op": "GET_PROPERTY",
+                  "property": "mut_scratch"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "entity": "target",
+      "op": "SET_PROPERTY",
+      "property": "mut_scratch",
+      "value": {
+        "op": "LITERAL",
+        "type": "INT64",
+        "value": "0"
+      }
+    }
+  ],
+  "name": "Newborn Genetic Mutation and Bounds-Safe Phenotype Sync",
+  "preconditions": [],
+  "priority": 55,
+  "rule_id": "AR_05B_NEWBORN_MUTATION",
+  "spatial_partitioned": true,
+  "target_selector": {
+    "entity_type": "agent",
+    "filter": {
+      "left": {
+        "left": {
+          "entity": "target",
+          "op": "GET_PROPERTY",
+          "property": "age_ticks"
+        },
+        "op": "EQUALS",
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "0"
+        }
+      },
+      "op": "AND",
+      "right": {
+        "left": {
+          "entity": "target",
+          "op": "GET_PROPERTY",
+          "property": "mutated"
+        },
+        "op": "EQUALS",
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "0"
+        }
+      }
+    },
+    "limit": 12
+  },
+  "version": "2.1.0"
+}

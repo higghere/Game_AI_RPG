@@ -58,6 +58,7 @@ def run_calibration_simulation(
     norm_ver = (
         "v4_1" if version in ("v4_1", "v4.1")
         else "v4_2" if version in ("v4_2", "v4.2")
+        else "v4_2_1" if version in ("v4_2_1", "v4.2.1")
         else version
     )
     params_data = load_agents_params(norm_ver, verify_hash=True)
@@ -94,10 +95,10 @@ def run_calibration_simulation(
     plant_repl_float = float(plant_repl_str)
     plant_count = grid_w * grid_h
     mate_seek_prob_active: int | None = None
-    if norm_ver in ("v4_1", "v4_2"):
+    if norm_ver in ("v4_1", "v4_2", "v4_2_1"):
         fecundability_ppm = int(
             fecundability_override
-            if (norm_ver == "v4_2" and fecundability_override is not None)
+            if (norm_ver in ("v4_2", "v4_2_1") and fecundability_override is not None)
             else repro_cfg["fecundability_ppm"]
         )
         food_gate_energy = float(repro_cfg["food_gate_energy_min"])
@@ -107,7 +108,7 @@ def run_calibration_simulation(
         fertility_window_end_ticks = int(repro_cfg["fertility_window_end_ticks"])
         drive_increment = float(params_data["actions"]["metabolism"]["reproduction_drive_increment"])
         cooldown = int(repro_cfg["interbirth_cooldown_ticks"])
-        if norm_ver == "v4_2":
+        if norm_ver in ("v4_2", "v4_2_1"):
             mate_seek_prob_active = int(
                 mate_seek_prob_override
                 if mate_seek_prob_override is not None
@@ -125,7 +126,7 @@ def run_calibration_simulation(
     )
     print(f"GENESIS PHASE 3g {mode_label} RUN: {candidate_id} | Seed {seed} | Version {norm_ver}", flush=True)
     print(f"Provenance: commit={git_commit[:12]} tag={git_tag} params_hash={params_hash} loader={norm_ver} os={provenance['os_platform']}", flush=True)
-    if norm_ver in ("v4_1", "v4_2"):
+    if norm_ver in ("v4_1", "v4_2", "v4_2_1"):
         ms_note = f", mate_seek={mate_seek_prob_active}/10000 ({mate_seek_prob_active/100:.2f}%)" if mate_seek_prob_active is not None else ""
         print(
             f"Parameters: Loaded from agents_params_{norm_ver}.json (InitPop={initial_pop}, "
@@ -161,7 +162,7 @@ def run_calibration_simulation(
     load_ecosystem_resources(world.resources)
     load_agents(world, version=norm_ver)
 
-    if norm_ver == "v4_2" and (mate_seek_prob_override is not None or fecundability_override is not None):
+    if norm_ver in ("v4_2", "v4_2_1") and (mate_seek_prob_override is not None or fecundability_override is not None):
         import copy
         from genesis.agents.loader import _apply_params_to_v4_2_rule_dict
         parser = GRLParser()
@@ -180,7 +181,7 @@ def run_calibration_simulation(
                 r_dict = _apply_params_to_v4_2_rule_dict(json.load(f), p_mod)
             world.rule_registry.register_rule(parser.parse_rule(r_dict), world=world)
 
-    if norm_ver not in ("v4_1", "v4_2") and not nominal_mode:
+    if norm_ver not in ("v4_1", "v4_2", "v4_2_1") and not nominal_mode:
         parser = GRLParser()
 
         # 1. AR_01E_FERTILITY: update drive increment & fertility window end
@@ -1127,7 +1128,7 @@ def run_calibration_simulation(
         },
         "settlement_jaccard_final5y": {
             "cell_jaccard": round(mean_cell_jaccard, 4),
-            "cell_jaccard_gating": (norm_ver != "v4_2"),
+            "cell_jaccard_gating": (norm_ver not in ("v4_2", "v4_2_1")),
             "cell_jaccard_pass": mean_cell_jaccard >= 0.90,
             "member_jaccard": round(mean_member_jaccard, 4),
             "member_jaccard_pass": mean_member_jaccard >= 0.90,
@@ -1173,7 +1174,7 @@ def run_calibration_simulation(
         results["invariants_and_census"]["starvation_catastrophe_guard_pass"],
         results["settlement_jaccard_final5y"]["member_jaccard_pass"],
     ]
-    if norm_ver != "v4_2":
+    if norm_ver not in ("v4_2", "v4_2_1"):
         all_targets.append(results["settlement_jaccard_final5y"]["cell_jaccard_pass"])
     results["all_targets_pass"] = all(all_targets)
 
@@ -1195,7 +1196,7 @@ def run_calibration_simulation(
     print(f"  Starvation Deaths:  {results['invariants_and_census']['total_deaths_by_cause']['starvation']} (De:{results['invariants_and_census']['total_deaths_by_cause']['dehydration']}, Se:{results['invariants_and_census']['total_deaths_by_cause']['senescence']}; Y11+={y11_starvation_deaths}/{y11_total_deaths}={y11_starvation_pct:.2f}% diag; MaxYrPop={max_yr_starv_pop_pct:.2f}%@Y{max_yr_starv_year} <=10%) -> {'PASS' if results['invariants_and_census']['starvation_catastrophe_guard_pass'] else 'FAIL'}")
     print(f"  Unmated Ready Fem:  {results['invariants_and_census']['unmated_ready_female_fraction_pct']}% overall, {results['invariants_and_census']['unmated_ready_female_fraction_y5_20_pct']}% (Y5-20)")
     print(f"  Max Energy:         {results['invariants_and_census']['max_energy_observed']} (Cap <= 200.0) -> {'PASS' if results['invariants_and_census']['energy_cap_pass'] else 'FAIL'}")
-    if norm_ver == "v4_2":
+    if norm_ver in ("v4_2", "v4_2_1"):
         print(f"  Cell Jaccard:       {results['settlement_jaccard_final5y']['cell_jaccard']} (Diagnostic only; retired as gate on 20x20)")
     else:
         print(f"  Cell Jaccard:       {results['settlement_jaccard_final5y']['cell_jaccard']} (Target >= 0.90) -> {'PASS' if results['settlement_jaccard_final5y']['cell_jaccard_pass'] else 'FAIL'}")

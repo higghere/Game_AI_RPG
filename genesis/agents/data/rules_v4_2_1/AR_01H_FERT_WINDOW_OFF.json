@@ -1,0 +1,80 @@
+{
+  "author": "genesis_phase3g_v4.5",
+  "effects": [
+    {
+      "entity": "target",
+      "op": "SET_PROPERTY",
+      "property": "is_fert_female",
+      "value": {
+        "op": "LITERAL",
+        "type": "INT64",
+        "value": "0"
+      }
+    },
+    {
+      "entity": "target",
+      "op": "SET_PROPERTY",
+      "property": "repro_ready",
+      "value": {
+        "op": "LITERAL",
+        "type": "INT64",
+        "value": "0"
+      }
+    }
+  ],
+  "name": "Clear Female Fertility Window Exit",
+  "preconditions": [],
+  "priority": 89,
+  "rule_id": "AR_01H_FERT_WINDOW_OFF",
+  "spatial_partitioned": true,
+  "target_selector": {
+    "entity_type": "agent",
+    "filter": {
+      "left": {
+        "left": {
+          "left": {
+            "entity": "target",
+            "op": "GET_PROPERTY",
+            "property": "is_fert_female"
+          },
+          "op": "EQUALS",
+          "right": {
+            "op": "LITERAL",
+            "type": "INT64",
+            "value": "1"
+          }
+        },
+        "op": "OR",
+        "right": {
+          "left": {
+            "entity": "target",
+            "op": "GET_PROPERTY",
+            "property": "repro_ready"
+          },
+          "op": "EQUALS",
+          "right": {
+            "op": "LITERAL",
+            "type": "INT64",
+            "value": "1"
+          }
+        }
+      },
+      "op": "AND",
+      "right": {
+        "left": {
+          "entity": "target",
+          "op": "GET_PROPERTY",
+          "property": "age_ticks"
+        },
+        "op": "GREATER_THAN_OR_EQUAL",
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "14600"
+        }
+      }
+    },
+    "limit": 12
+  },
+  "version": "2.0.0"
+}

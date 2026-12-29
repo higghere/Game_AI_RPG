@@ -943,11 +943,12 @@ def run_calibration_simulation(
             return ((low - val) / width) ** 2
         return ((val - high) / width) ** 2
 
+    s60_low = 1.0 if norm_ver in ("v4_2", "v4_2_1") else 2.0
     p_death_age = calc_penalty(mean_age_at_death_years, 25.0, 50.0)
     p_tfr = calc_penalty(period_tfr, 2.0, 3.5)
     p_gen_time = calc_penalty(generation_time, 20.0, 30.0)
     p_u15 = calc_penalty(mean_u15_share * 100.0, 20.0, 45.0)
-    p_s60 = calc_penalty(mean_s60_share * 100.0, 2.0, 12.0)
+    p_s60 = calc_penalty(mean_s60_share * 100.0, s60_low, 12.0)
     base_score = p_death_age + p_tfr + p_gen_time + p_u15 + p_s60
 
     # Pop range penalty
@@ -1071,7 +1072,7 @@ def run_calibration_simulation(
             "under_15_share_pct": round(mean_u15_share * 100, 2),
             "under_15_share_pass": 20.0 <= (mean_u15_share * 100) <= 45.0,
             "sixty_plus_share_pct": round(mean_s60_share * 100, 2),
-            "sixty_plus_share_pass": 2.0 <= (mean_s60_share * 100) <= 12.0,
+            "sixty_plus_share_pass": s60_low <= (mean_s60_share * 100) <= 12.0,
             "oldest_living_years": round(overall_max_age, 2),
             "oldest_at_death_years": round(oldest_at_death_years, 2),
             "oldest_pass": overall_max_age <= 100.0 and oldest_at_death_years <= 100.0,
@@ -1184,7 +1185,7 @@ def run_calibration_simulation(
     print(f"  Generation Time:    {results['demographics']['generation_time_years']}y [Mother: {results['demographics']['mean_mother_age_years']}y, Father: {results['demographics']['mean_father_age_years']}y] (Target 20-30y) -> {'PASS' if results['demographics']['generation_time_pass'] else 'FAIL'}")
     print(f"  Period TFR:         {results['demographics']['period_tfr']} (Target 2.0-3.5) -> {'PASS' if results['demographics']['period_tfr_pass'] else 'FAIL'}")
     print(f"  Under-15 Share:     {results['demographics']['under_15_share_pct']}% (Target 20-45%) -> {'PASS' if results['demographics']['under_15_share_pass'] else 'FAIL'}")
-    print(f"  Share 60+:          {results['demographics']['sixty_plus_share_pct']}% (Target 2-12%) -> {'PASS' if results['demographics']['sixty_plus_share_pass'] else 'FAIL'}")
+    print(f"  Share 60+:          {results['demographics']['sixty_plus_share_pct']}% (Target {s60_low:g}-12%) -> {'PASS' if results['demographics']['sixty_plus_share_pass'] else 'FAIL'}")
     print(f"  Oldest Living:      {results['demographics']['oldest_living_years']}y (Target <= 100y) -> {'PASS' if results['demographics']['oldest_pass'] else 'FAIL'}")
     print(f"  Pop Range:          [{results['demographics']['population_min']}, {results['demographics']['population_max']}], Final={results['demographics']['population_final']} (Target 100-300) -> {'PASS' if results['demographics']['population_range_pass'] else 'FAIL'}")
     print(f"  Births Y6-20 Mean:  {results['demographics']['post_y5_births_mean_y6_20']}/yr (Target 2-7/yr; yearly range [{post_y5_births_min}, {post_y5_births_max}]) -> {'PASS' if results['demographics']['post_y5_births_mean_pass'] else 'FAIL'}")

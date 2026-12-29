@@ -4,14 +4,14 @@ on:
   workflow_dispatch:
     inputs:
       baseline_path:
-        description: "Baseline JSON containing final_state_hash and final_journal_hash (default: committed determinism baseline; original untracked experiments/holdout_H41_seed_201.json predated hash capture)"
+        description: "Baseline JSON containing final_state_hash, final_journal_hash, seed, and provenance.loader_version (e.g. experiments/determinism_baseline_H41_seed_201.json or experiments/determinism_baseline_C42_v421_seed_106.json)"
         required: false
         default: "experiments/determinism_baseline_H41_seed_201.json"
 
 jobs:
-  determinism-seed201:
+  determinism-check:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90
     steps:
     - uses: actions/checkout@v4
 
@@ -20,7 +20,7 @@ jobs:
       with:
         python-version: "3.12"
 
-    - name: Run seed 201 (100y, v4_1) and verify final state and journal hashes
+    - name: Run 100y baseline seed on Ubuntu and verify final state and journal hashes
       shell: bash
       env:
         BASELINE_PATH: ${{ inputs.baseline_path }}
@@ -37,6 +37,9 @@ jobs:
         baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
         expected_state = baseline.get("final_state_hash")
         expected_journal = baseline.get("final_journal_hash")
+        seed = int(baseline.get("seed", 201))
+        version = baseline.get("provenance", {}).get("loader_version", "v4_1")
+        init_pop = int(baseline.get("initial_population", 150))
         if not expected_state or not expected_journal:
             print(
                 f"::error title=Missing hashes::{baseline_path} lacks final_state_hash/final_journal_hash",
@@ -47,13 +50,14 @@ jobs:
         sys.path.insert(0, os.path.abspath("."))
         from experiments.calibrate_v4_life_history import run_calibration_simulation
 
-        out_path = "scratch/ubuntu_determinism_seed_201.json"
+        out_path = f"scratch/ubuntu_determinism_{version}_seed_{seed}.json"
         res = run_calibration_simulation(
-            seed=201,
-            candidate_id="H41_DET",
+            seed=seed,
+            candidate_id=f"DET_{version}",
             total_years=100,
             log_interval_years=10,
-            version="v4_1",
+            version=version,
+            initial_pop=init_pop,
             holdout_mode=True,
             run_emergence_v2=False,
             output_path=out_path,
@@ -66,7 +70,7 @@ jobs:
 
         summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
         lines = [
-            "### Ubuntu Determinism Check — Seed 201 (100y, v4_1)",
+            f"### Ubuntu Determinism Check — Seed {seed} (100y, {version})",
             f"- Baseline: `{baseline_path}`",
             f"- Expected state hash: `{expected_state}`",
             f"- Actual state hash:   `{actual_state}` ({'MATCH' if state_ok else 'MISMATCH'})",

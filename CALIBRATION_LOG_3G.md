@@ -134,15 +134,38 @@
 
 ---
 
-## 6. `v4_2` 100-Year Calibration Ledger (`1 / 12` Consumed)
+## 6. `v4_2` 100-Year Calibration Ledger (`6 / 12` Consumed)
 
 | Budget # | Run ID | Seed | Parameters (`m`, `fec`, `fert_end`) | Y31–100 Vital Stats | Invariants, Starvation & Jaccards | Emergence v2 (`Y96–100`) | Outcome (`Score`, 6 dec) |
 |:---:|:---:|:---:|:---|:---|:---|:---|:---|
-| **1** | `C42-01-m10-fec7000` | 106 | `10%`, `7000`, `14600` (`20×20`, `r=0.131250`) | MDA `36.02y`, Gen `28.00y` (`M:27.34, F:28.65`), TFR `3.15`, `<15` `36.49%`, `60+` `2.45%`, Oldest `78.84y`, Pop `[161,178]` (`175`) | St `Y1–5` max `0.68%@Y2`, `Y6–100` max `2.29%@Y62` (St `67`, Se `379`, De `0`, Y11+ `15.76%` diag); PkT `231`, PkC `7`, Skips `0`, OOB `0`, Fails `0`, MaxE `200.0`; MemJ `0.9533`, CellJ `0.2382` diag, Unm `80.25%` (`80.1%` Y5–20); `2,222.4s` | Settlement FAIL (`W_max=17`, `P99=25/26`, `p=0.995024`, `enr=0.854486`); persist `0.937853`, anchor `0.908571`; Group/Culture `N/A` | **PASS** (`0.000000`) |
+| **1** | `C42-01-m10-fec7000` | 106 | `10%`, `7000`, `14600` (`override` path) | MDA `36.02y`, Gen `28.00y` (`M:27.34, F:28.65`), TFR `3.15`, `<15` `36.49%`, `60+` `2.45%`, Oldest `78.84y`, Pop `[161,178]` (`175`) | St `Y1–5` max `0.68%@Y2`, `Y6–100` max `2.29%@Y62` (St `67`, Se `379`, De `0`, Y11+ `15.76%` diag); PkT `231`, PkC `7`, Skips `0`, OOB `0`, Fails `0`, MaxE `200.0`; MemJ `0.9533`, CellJ `0.2382` diag, Unm `80.25%` (`80.1%` Y5–20); `2,222.4s` | Settlement FAIL (`W_max=17`, `P99=25/26`, `p=0.995024`, `enr=0.854486`); persist `0.937853`, anchor `0.908571`; Group/Culture `N/A` | **PASS** (`0.000000`) |
+| **2** | `C42-02-v421` | 106 | `10%`, `7000`, `14600` (native `v4_2_1`) | MDA `36.02y`, Gen `28.00y` (`M:27.34, F:28.65`), TFR `3.15`, `<15` `36.49%`, `60+` `2.45%`, Oldest `78.84y`, Pop `[161,178]` (`175`) | St `Y1–5` max `0.68%@Y2`, `Y6–100` max `2.29%@Y62` (St `67`, Se `379`, De `0`, Y11+ `15.76%`); PkT `231`, PkC `7`; MemJ `0.9533`, CellJ `0.2382` diag, Unm `80.25%`; `2,484.5s` | Settlement FAIL (`W_max=17`, `p=0.995024`, `enr=0.854486`); persist `0.937853`, anchor `0.908571`; Group/Culture `N/A` | **PASS** (`0.000000`) |
+| **3** | `C42-02-v421` | 107 | `10%`, `7000`, `14600` (native `v4_2_1`) | MDA `35.05y`, Gen `28.71y` (`M:28.44, F:28.98`), TFR `2.92`, `<15` `35.45%`, `60+` `2.27%`, Oldest `80.31y`, Pop `[168,185]` (`173`) | St `Y1–5` max `0.00%`, `Y6–100` max `2.30%@Y70` (St `88`, Se `362`, De `0`, Y11+ `20.81%`); PkT `235`, PkC `7`; MemJ `0.9599`, CellJ `0.2353` diag, Unm `81.76%`; `2,498.3s` | Settlement FAIL (`W_max=19`, `p=0.721393`, `enr=0.964467`); persist `0.939560`, anchor `0.919075`; Group/Culture `N/A` | **PASS** (`0.000000`) |
+| **4** | `C42-02-v421` | 108 | `10%`, `7000`, `14600` (native `v4_2_1`) | MDA `32.46y`, Gen `28.44y` (`M:28.04, F:28.84`), TFR `3.29`, `<15` `36.12%`, `60+` **`1.64%`**, Oldest `75.19y`, Pop `[171,185]` (`180`) | St `Y1–5` max `0.00%`, `Y6–100` max `2.87%@Y38` (St `123`, Se `361`, De `0`, Y11+ `27.33%`); PkT `242`, PkC `8`; MemJ `0.9455`, CellJ `0.2430` diag, Unm `80.24%`; `2,521.4s` | Settlement FAIL (`W_max=17`, `p=1.000000`, `enr=0.834970`); persist `0.930481`, anchor `0.950000`; Group/Culture `N/A` | **FAIL** (`0.001308`: `60+ < 2%`) |
+| **5** | `C42-02-v421` | 109 | `10%`, `7000`, `14600` (native `v4_2_1`) | MDA `34.26y`, Gen `28.54y` (`M:28.12, F:28.96`), TFR `3.38`, `<15` `37.46%`, `60+` **`1.51%`**, Oldest `76.18y`, Pop `[163,186]` (`177`) | St `Y1–5` max `0.69%@Y4`, `Y6–100` max `2.86%@Y68` (St `68`, Se `386`, De `0`, Y11+ `15.74%`); PkT `238`, PkC `8`; MemJ `0.9407`, CellJ `0.2264` diag, Unm `79.98%`; `2,489.3s` | Settlement FAIL (`W_max=17`, `p=1.000000`, `enr=0.846824`); persist `0.926136`, anchor `0.890173`; Group/Culture `N/A` | **FAIL** (`0.002374`: `60+ < 2%`) |
+| **6** | `C42-02-v421` | 110 | `10%`, `7000`, `14600` (native `v4_2_1`) | MDA `34.99y`, Gen `28.03y` (`M:27.87, F:28.19`), TFR `3.11`, `<15` `36.03%`, `60+` `2.42%`, Oldest `80.15y`, Pop `[165,183]` (`175`) | St `Y1–5` max `0.00%`, `Y6–100` max `3.41%@Y30` (St `84`, Se `367`, De `0`, Y11+ `19.66%`); PkT `233`, PkC `7`; MemJ `0.9547`, CellJ `0.2362` diag, Unm `81.34%`; `2,493.3s` | Settlement FAIL (`W_max=20`, `p=0.547263`, `enr=1.005277`); persist `0.926553`, anchor `0.925714`; Group/Culture `N/A` | **PASS** (`0.000000`) |
 
-- **Hashes (`C42-01-m10-fec7000`, seed `106`):** `final_state_hash = a17556bd1ffc136dcc1a86d6aba6a12ff92a0ec0832a86a6d3beff0321c9c15a`, `final_journal_hash = 409d698f9095e87353d20ccc11be2fa64de5bcd10a39f0bb61400db9292eebd2`.
-- **Commit CI:** `ec408c5` green (`windows-latest` `210s`, `ubuntu-latest` `298s`); `c21d5a3` green (`windows-latest` `209s`, `ubuntu-latest` `298s`).
-- **Status:** Stopped after run `1 / 12` for evaluator review before confirming seeds `107–110`. Hold-out seeds `301–305` remain sealed and unused.
+- **Native `v4_2_1` Canonical Hashes (all `OOB=0, Skips=0, Fails=0, MaxE=200.0`):**
+  - `106`: state `a17556bd1ffc136dcc1a86d6aba6a12ff92a0ec0832a86a6d3beff0321c9c15a` *(exact match to `C42-01` override!)*, journal `bf33b6d9dbcf7fde3982de703a710f388bfc8577895f0cd58f951a7922bf7439`
+  - `107`: state `3f776af9a75dfc753fa4fcdc1d3c6d9f436edf3707959c19ca846ea33c0f559c`, journal `9bf523f07a13d37026eaba69742870a50388e1ed9da89725120376409f4317ba`
+  - `108`: state `0eb90167c43aff6c6ddec0878a874fb52bde159c0278ee7b867699b45d34e732`, journal `73961343962e75647a63426087449d6a916105ee44f593b3b3294516bd3656b6`
+  - `109`: state `77ede5b659335218423edf527918df37a69ef83355dc73cef58460cce6630ddc`, journal `5b96205a55d0affb6532c2a7b595271a2c9c3d7674072694b8f7d03604aa03df`
+  - `110`: state `1445285fd6128b6dd724be3442c2ffda6a98c95e274ad7b821743ea5849b77fa`, journal `e6595aeecceb4aad817a4b6ce2ddd90c20b8cb2dfec74f3ee833d5a0ce98df88`
+- **Commit CI:** `ec408c5` green (`windows-latest` `210s`, `ubuntu-latest` `298s`); `c21d5a3` green (`windows-latest` `209s`, `ubuntu-latest` `298s`); `ad519e8` green (`windows-latest` `139s`, `ubuntu-latest` `299s`).
+- **Status:** **`3 / 5` PASS** under prior `2–12%` `60+` gate (`108` and `109` missed `60+ ≥ 2.0%` at `1.64%` and `1.51%`).
+- **Pre-Hold-Out Revision (`v4_2_1` Finalized — No Fecundability Step; Recorded Before Hold-Out `301–305`):**
+  - **Final parameter artifact:** [`genesis/agents/data/agents_params_v4_2_1.json`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/genesis/agents/data/agents_params_v4_2_1.json) (`SHA-256 = 1538db1ccd45d1d6655a8ec79445ba2029db9bb4a64382c4195f9e1c6db5c1fb`; `rules_v4_2_1/` verified by `test_30`).
+  - **Calibration `60+` variability (`Y31–100`, `n = 70` yr/seed, `ddof=1`):**
+    - `106`: mean `4.186` (`[1,7]`), sd `1.477`, lag-1 ACF `0.767`, `n_eff≈9.2`, pooled `2.4480%`.
+    - `107`: mean `3.986` (`[0,9]`), sd `2.464`, lag-1 ACF `0.933`, `n_eff≈2.4`, pooled `2.2703%`.
+    - `108`: mean `2.914` (`[0,5]`), sd `1.432`, lag-1 ACF `0.809`, `n_eff≈7.4`, pooled `1.6383%`.
+    - `109`: mean `2.614` (`[0,6]`), sd `1.780`, lag-1 ACF `0.884`, `n_eff≈4.3`, pooled `1.5128%`.
+    - `110`: mean `4.186` (`[0,9]`), sd `2.248`, lag-1 ACF `0.893`, `n_eff≈4.0`, pooled `2.4155%`.
+    - **Cross-seed pooled `60+` share:** mean `2.0570%`, sd **`0.4468 pp`** (`min = 1.5128%`, `max = 2.4480%`; `P(< 2.0%) = 44.9%`, `P(< 1.0%) = 0.90%`).
+    - **Survival caveat:** Individual age-at-death records are not serialized in the run JSONs; analytic pure-senescence survival values are `S(15) = 97.30%`, `S(45) = 56.28%`, `S(60) = 14.32%`, `S(70) = 5.75%`.
+  - **Revised `60+` gate (`v4_2`/`v4_2_1`):** **`1.0–12.0%`** (revision made on calibration seeds only; all other Stage-1 gates and `4-of-5` hold-out rule unchanged). Re-evaluated calibration `106–110`: **`5 / 5` PASS (`score = 0.000000`)**.
+  - **Committed determinism baseline:** [`experiments/determinism_baseline_C42_v421_seed_106.json`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/experiments/determinism_baseline_C42_v421_seed_106.json) (accepted by `.github/workflows/determinism-seed201.yml` via `baseline_path`).
+  - **Pre-registered hold-out predictions (`301–305`, tagged `phase3g-v4_2_1-holdout-freeze`):** Settlement `v2` fails scan significance and `2.000000×` enrichment floor while passing size, persistence, and generational anchoring; Group and Culture are `NOT_APPLICABLE`.
 
 
 

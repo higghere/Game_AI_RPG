@@ -346,6 +346,12 @@ def run_calibration_simulation(
     yearly_deaths_by_cause = {"starvation": 0, "dehydration": 0, "senescence": 0, "other": 0}
     yearly_death_ages: List[float] = []
     yearly_death_ages_by_cause: Dict[str, List[float]] = {"starvation": [], "dehydration": [], "senescence": [], "other": []}
+    total_death_ages_by_cause: Dict[str, List[float]] = {"starvation": [], "dehydration": [], "senescence": [], "other": []}
+    _age_band_names = ("<1y", "1-5y", "5-15y", "15-45y", "45-60y", "60+")
+    death_age_bands_by_cause: Dict[str, Dict[str, int]] = {
+        c: {b: 0 for b in _age_band_names}
+        for c in ("starvation", "dehydration", "senescence", "other")
+    }
     yearly_peak_cell_density = 0
     total_deaths_by_cause = {"starvation": 0, "dehydration": 0, "senescence": 0, "other": 0}
     yearly_fert_fem_ticks = 0
@@ -696,6 +702,19 @@ def run_calibration_simulation(
             age_death_yrs = age_at_death / 365.0
             yearly_death_ages.append(age_death_yrs)
             yearly_death_ages_by_cause[cause].append(age_death_yrs)
+            total_death_ages_by_cause[cause].append(age_death_yrs)
+            if age_death_yrs < 1.0:
+                death_age_bands_by_cause[cause]["<1y"] += 1
+            elif age_death_yrs < 5.0:
+                death_age_bands_by_cause[cause]["1-5y"] += 1
+            elif age_death_yrs < 15.0:
+                death_age_bands_by_cause[cause]["5-15y"] += 1
+            elif age_death_yrs < 45.0:
+                death_age_bands_by_cause[cause]["15-45y"] += 1
+            elif age_death_yrs < 60.0:
+                death_age_bands_by_cause[cause]["45-60y"] += 1
+            else:
+                death_age_bands_by_cause[cause]["60+"] += 1
             if tick <= ticks_per_year and deid in agent_meta and "founder_band_t0" in agent_meta[deid]:
                 y1_band_observed[agent_meta[deid]["founder_band_t0"]] += 1
 
@@ -1151,6 +1170,11 @@ def run_calibration_simulation(
             "unmated_ready_females_total": unmated_ready_females_count,
             "total_births_post_burnin": total_births_post,
             "total_deaths_post_burnin": len(deaths_post_burnin),
+            "mean_death_age_by_cause_all_years": {
+                c: (round(sum(vals) / len(vals), 2) if vals else None)
+                for c, vals in total_death_ages_by_cause.items()
+            },
+            "death_age_bands_by_cause": death_age_bands_by_cause,
             "wall_clock_seconds": round(time.time() - t0, 1),
             "decade_summary": decade_summary,
             "annual_snapshots": annual_snapshots,
@@ -1232,7 +1256,7 @@ if __name__ == "__main__":
     ap.add_argument("--calibration", action="store_true")
     ap.add_argument("--holdout", action="store_true")
     ap.add_argument("--emergence-v2", action="store_true")
-    ap.add_argument("--version", default="v4")
+    ap.add_argument("--version", required=True, help="Explicit ruleset version (e.g. v4, v4_1, v4_2, v4_2_1)")
     ap.add_argument("--initial-pop", type=int, default=150)
     ap.add_argument("--output", default=None)
     ap.add_argument("--mate-seek-prob", type=int, default=None)

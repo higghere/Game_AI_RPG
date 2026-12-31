@@ -167,6 +167,40 @@
   - **Committed determinism baseline:** [`experiments/determinism_baseline_C42_v421_seed_106.json`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/experiments/determinism_baseline_C42_v421_seed_106.json) (accepted by `.github/workflows/determinism-seed201.yml` via `baseline_path`).
   - **Pre-registered hold-out predictions (`301–305`, tagged `phase3g-v4_2_1-holdout-freeze`):** Settlement `v2` fails scan significance and `2.000000×` enrichment floor while passing size, persistence, and generational anchoring; Group and Culture are `NOT_APPLICABLE`.
 
+---
+
+## 7. `v4_2_1` Sealed Hold-Out Validation (`H421`, Seeds `301–305`, Tag `phase3g-v4_2_1-holdout-freeze`)
+
+- **Tagged commit:** `df0f5ad87f83cb542e5904f6d39b7af11e1df0a4` (`phase3g-v4_2_1-holdout-freeze`, CI green: `windows-latest` `135s`, `ubuntu-latest` `298s`; fast `unittest` suite on tagged commit: `Ran 200 tests in 116.766s`, `OK (skipped=3)`).
+- **Overall Hold-Out Verdict (Both Gates Reported):**
+  - **Revised pre-unsealing `60+` gate (`1.0–12.0%`):** **`PASS` (`4 / 5` seeds passed all Stage-1 targets; threshold `>= 4 / 5`; only seed `303` missed `TFR = 3.51 > 3.50`, score `0.000084`).**
+  - **Original `2.0%` `60+` floor (for transparency):** **`2 / 5` passed** (seeds **`302`** at `2.2798%` and **`304`** at `2.4874%`; seeds `301` [`1.9771%`], `303` [`1.7445%`, also `TFR = 3.51`], and `305` [`1.8851%`] fell below `2.0%`).
+  - **Cross-seed `60+` share vs. analytic:** mean **`2.07%` (`2.0748%`, sd `0.3028 pp`)** against the analytic pure-senescence stationary **`2.55%` (`2.5517%`)**. Likely reason: food-limited **starvation deaths** pull the realized age structure young (`MDA = 32.41–35.09y` vs pure-senescence `e0 = 42.97y`), shifting deaths earlier relative to the senescence schedule and reducing the realized `60+` share below the pure-senescence expectation.
+- **Interrupted Attempts & Snapshot Comparison:** Three prior attempts were interrupted mid-run by server restarts (`Y80–83`, `Y34–35`, `Y27–28`; summary moved to [`experiments/holdout_H421_interrupted_summary.txt`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/experiments/holdout_H421_interrupted_summary.txt)). Zero code, tag, or parameter changes were made across attempts. Because each relaunch used the same `--output experiments/holdout_H421_seed_30X.json` path, the partial `in_progress` annual snapshots from Attempts 1–3 were overwritten by Attempt 4 and **cannot be compared bit-for-bit against the final runs** (only `status`, `last_year`, and `last_tick` survived in the summary file).
+- **Runtime Explanation (`~10,760 s` vs. `~18 t/s`):** All five Attempt 4 logs ran at **`17.8–18.5 t/s` through Year 30** (`~612 s`), then simultaneously dropped to **`1.6 t/s` at Year 40** (`~9,125 s` cumulative — an identical **`~8,500 s` / `~2.36 h` wall-clock jump** across all 5 processes from host sleep/suspend because `calibrate_v4_life_history.py` measures elapsed time with `time.time()`), then climbed smoothly back (`1.9 → 2.3 → 2.6 → 2.8 → 3.1 → 3.4 t/s`), completing Years `40–100` (`21,900` ticks) in **`~1,639 s` (`~13.36 t/s`)**. Active compute time was **`~2,250–2,510 s` (`~14.5–16.2 t/s`)**, matching calibration `C42-02-v421` (`2,484–2,521 s`, `14.5–14.7 t/s`).
+
+| Seed | `MDA` | `Gen (Mother / Father)` | `TFR` | `<15%` | `60+%` (`1–12%`) | `Old` | `Pop [lo,hi] (end)` | `MaxSt Y6–100` | `St/Se/De` (`Y11+ St%`) | `PkT` | `PkC` | `MemJ` | `CellJ` | `Unm%` | `Score` (6 dec) | Sec | Result |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| **301** | `35.09y` | `28.01` (`27.80/28.21`) | `3.15` | `36.25%` | `1.98%` (`1.9771%`) | `73.96y` | `[165,186]` (`178`) | `2.75%@Y46` | `98/362/0` (`22.99%`) | 241 | 8 | `0.9551` | `0.2438` | `81.12%` | `0.000000` | `10764.1` | **PASS** |
+| **302** | `33.96y` | `28.30` (`28.19/28.41`) | `3.01` | `36.66%` | `2.28%` (`2.2798%`) | `77.34y` | `[164,188]` (`177`) | `3.87%@Y66` | `102/368/0` (`22.73%`) | 245 | 8 | `0.9479` | `0.2455` | `81.38%` | `0.000000` | `10773.3` | **PASS** |
+| **303** | `32.41y` | `27.83` (`27.91/27.75`) | **`3.51`** | `37.25%` | `1.74%` (`1.7445%`) | `75.51y` | `[167,187]` (`176`) | `2.79%@Y90` | `117/376/0` (`25.39%`) | 246 | 8 | `0.9444` | `0.2376` | `80.84%` | `0.000084` | `10776.0` | **FAIL** (`TFR > 3.5`) |
+| **304** | `34.33y` | `27.90` (`27.51/28.29`) | `3.30` | `35.09%` | `2.49%` (`2.4874%`) | `80.23y` | `[162,181]` (`171`) | `3.31%@Y53` | `107/363/0` (`24.31%`) | 238 | 8 | `0.9539` | `0.2295` | `80.34%` | `0.000000` | `10752.4` | **PASS** |
+| **305** | `33.50y` | `28.15` (`27.67/28.63`) | `3.32` | `36.92%` | `1.89%` (`1.8851%`) | `76.05y` | `[167,185]` (`174`) | `2.70%@Y39` | `86/384/0` (`19.67%`) | 238 | 8 | `0.9459` | `0.2371` | `79.95%` | `0.000000` | `10724.4` | **PASS** |
+
+- **Starvation Death-Age Distribution (from saved annual `mean_death_age_by_cause` and exact single-death years; `death_age_bands_by_cause` added to `calibrate_v4_life_history.py` for future runs):**
+
+| Seed | Starvation `n` (Mean Age) | Senescence `n` (Mean Age) | Single-Starvation-Death Years (`n`, Exact Individual Ages) | `<1y` | `1–5y` | `5–15y` | `15–45y` | `45–60y` / `60+` | Min / Med / Max |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| **301** | `98` (`8.30y`) | `362` (`43.02y`) | `27 / 98` | `13` | `2` | `5` | `7` | `0 / 0` | `0.14 / 1.49 / 40.22y` |
+| **302** | `102` (`9.76y`) | `368` (`42.41y`) | `28 / 102` | `19` | `1` | `2` | `6` | `0 / 0` | `0.14 / 0.27 / 44.76y` |
+| **303** | `117` (`9.17y`) | `376` (`41.90y`) | `30 / 117` | `17` | `3` | `4` | `6` | `0 / 0` | `0.14 / 0.38 / 38.46y` |
+| **304** | `107` (`9.22y`) | `363` (`43.21y`) | `30 / 107` | `21` | `3` | `4` | `2` | `0 / 0` | `0.14 / 0.27 / 43.25y` |
+| **305** | `86` (`5.77y`) | `384` (`41.12y`) | `31 / 86` | `18` | `2` | `6` | `5` | `0 / 0` | `0.14 / 0.39 / 44.63y` |
+
+  Across the `146 / 510` (`28.6%`) starvation deaths in single-death years, **`88 / 146` (`60.3%`) occurred at age `< 1 year`** (mode near `0.14y ≈ 50 ticks`), confirming that newborns foraging alone in depleted cells absorb most of the density-regulating starvation mortality.
+- **Emergence v2 (`Y96–100`, `world_extent = [0, 0, 19, 19]`, `cell_size = 1.000000`, `state_hash_unchanged = True` on all 5):** Matched all pre-registered predictions (`5 / 5`): Settlement failed scan significance (`0/5` samples) and enrichment (`0.893078–1.026167 < 2.000000`), passed size (`171–178`), persistence (`0.893048–0.940540`, `drift = 0–1`), and anchoring (`0.851428–0.959770`); Group and Culture `NOT_APPLICABLE`.
+- **Phase 3h Closeout:** Hold-out accepted as **`PASS` (`4 / 5`)** under the pre-registered, pre-unsealing `1.0–12.0%` `60+` gate; tagged **`phase3h-closeout`**. Default ruleset remains **`v4_1`**; every harness passes an explicit version (`calibrate_v4_life_history.py` CLI `--version` is now `required=True`).
+
 
 
 

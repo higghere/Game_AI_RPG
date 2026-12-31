@@ -1,0 +1,18 @@
+Attempt 1 interrupted by server restart at 2026-12-29T18:00:20Z:
+  seed 301: status=in_progress last_year=80 last_tick=29200
+  seed 302: status=in_progress last_year=81 last_tick=29565
+  seed 303: status=in_progress last_year=82 last_tick=29930
+  seed 304: status=in_progress last_year=81 last_tick=29565
+  seed 305: status=in_progress last_year=83 last_tick=30295
+Attempt 2 interrupted by server restart at 2026-12-31T11:17:50Z:
+  seed 301: status=in_progress last_year=34 last_tick=12410
+  seed 302: status=in_progress last_year=35 last_tick=12775
+  seed 303: status=in_progress last_year=35 last_tick=12775
+  seed 304: status=in_progress last_year=34 last_tick=12410
+  seed 305: status=in_progress last_year=35 last_tick=12775
+Attempt 3 interrupted by server restart at 2026-12-31T12:47:39Z:
+  seed 301: status=in_progress last_year=28 last_tick=10220
+  seed 302: status=in_progress last_year=28 last_tick=10220
+  seed 303: status=in_progress last_year=27 last_tick=9855
+  seed 304: status=in_progress last_year=27 last_tick=9855
+  seed 305: status=in_progress last_year=28 last_tick=10220

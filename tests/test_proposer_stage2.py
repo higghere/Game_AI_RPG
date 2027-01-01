@@ -29,6 +29,7 @@ from genesis.proposer.params import (
     FROZEN_PROPOSER_PARAMS_V1_HASH,
     FROZEN_PROPOSER_PARAMS_V2_HASH,
     FROZEN_PROPOSER_PARAMS_V3_HASH,
+    FROZEN_PROPOSER_PARAMS_V4_HASH,
     compute_canonical_params_hash,
     load_proposer_params,
 )
@@ -77,9 +78,11 @@ class TestProposerStage2(unittest.TestCase):
         self.assertEqual(compute_canonical_params_hash(self.params), FROZEN_PROPOSER_PARAMS_V2_HASH)
         p3 = load_proposer_params("v3", verify_hash=True)
         self.assertEqual(compute_canonical_params_hash(p3), FROZEN_PROPOSER_PARAMS_V3_HASH)
-        bad = copy.deepcopy(p3)
+        p4 = load_proposer_params("v4", verify_hash=True)
+        self.assertEqual(compute_canonical_params_hash(p4), FROZEN_PROPOSER_PARAMS_V4_HASH)
+        bad = copy.deepcopy(p4)
         bad["evaluation"]["primary_metric_min_relative_reduction_pct"] = "10.000000"
-        self.assertNotEqual(compute_canonical_params_hash(bad), FROZEN_PROPOSER_PARAMS_V3_HASH)
+        self.assertNotEqual(compute_canonical_params_hash(bad), FROZEN_PROPOSER_PARAMS_V4_HASH)
 
     def test_02_closed_grammar_enumerates_live_registries(self) -> None:
         w = WorldState(seed=1)
@@ -248,6 +251,13 @@ class TestProposerStage2(unittest.TestCase):
             control_fn=ctrl_fn,
         )
         self.assertEqual(res_ok["verdict"], "ACCEPTED_CANDIDATE")
+        self.assertIsNotNone(res_ok["human_review"])
+        hr = res_ok["human_review"]
+        self.assertTrue(hr["reallocation_warning"])
+        self.assertIn("adult_starvation_15plus", hr["diagnostic_table"])
+        self.assertIn("mean_population", hr["diagnostic_table"])
+        self.assertIn("births", hr["diagnostic_table"])
+        self.assertEqual(hr["diagnostic_table"]["adult_starvation_15plus"]["delta"], 64)
 
         # Negative: all-age starvation rises > 11.9291% (45 -> 60 = +33%) -> CONFIRMATION_GUARD_FAILED
         res_aa = evaluate_proposal(
@@ -256,6 +266,7 @@ class TestProposerStage2(unittest.TestCase):
             control_fn=ctrl_fn,
         )
         self.assertEqual(res_aa["failing_code"], "CONFIRMATION_GUARD_FAILED")
+        self.assertIsNone(res_aa["human_review"])
         g10 = next(g for g in res_aa["gates"] if g["gate_id"] == "G10_PAIRED_CONFIRMATION_30Y_8SEEDS")
         self.assertIn("ALL_AGE_STARVATION_EXCEEDED_NET_GUARD", g10["details"]["guard_failures"])
 

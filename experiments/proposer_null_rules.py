@@ -283,3 +283,122 @@ def effectful_null_rules() -> List[Dict[str, Any]]:
             ],
         },
     ]
+
+
+def symmetric_walk_null_rules() -> List[Dict[str, Any]]:
+    """4 unbiased symmetric random-walk null rules (PRNG direction, zero net advection)."""
+    adult_5pct_sel = {
+        "entity_type": "agent",
+        "filter": _bin(
+            "AND",
+            _bin("GREATER_THAN_OR_EQUAL", _gp("target", "age_ticks"), _li(5475)),
+            _bin("EQUALS", _bin("MODULO", _gp("target", "age_ticks"), _li(20)), _li(0)),
+        ),
+        "limit": 2,
+    }
+    clamp_x_hi = {
+        "op": "IF", "condition": _bin("GREATER_THAN", _gp("target", "cell_x"), _li(19)),
+        "then": [{"op": "SET_PROPERTY", "entity": "target", "property": "cell_x", "value": _li(19)}], "else": [],
+    }
+    clamp_x_lo = {
+        "op": "IF", "condition": _bin("LESS_THAN", _gp("target", "cell_x"), _li(0)),
+        "then": [{"op": "SET_PROPERTY", "entity": "target", "property": "cell_x", "value": _li(0)}], "else": [],
+    }
+    clamp_y_hi = {
+        "op": "IF", "condition": _bin("GREATER_THAN", _gp("target", "cell_y"), _li(19)),
+        "then": [{"op": "SET_PROPERTY", "entity": "target", "property": "cell_y", "value": _li(19)}], "else": [],
+    }
+    clamp_y_lo = {
+        "op": "IF", "condition": _bin("LESS_THAN", _gp("target", "cell_y"), _li(0)),
+        "then": [{"op": "SET_PROPERTY", "entity": "target", "property": "cell_y", "value": _li(0)}], "else": [],
+    }
+    return [
+        # 1. Symmetric random walk along X (PRNG +-1, zero net advection)
+        {
+            "rule_id": "LLM_NULL_SYM_WALK_X_5PCT",
+            "name": "Symmetric PRNG Walk X (5% of adult ticks)",
+            "version": "1.0.0",
+            "priority": 32,
+            "spatial_partitioned": True,
+            "target_selector": adult_5pct_sel,
+            "preconditions": [],
+            "effects": [
+                {
+                    "op": "IF",
+                    "condition": _bin("EQUALS", {"op": "RANDOM_INT", "min": "0", "max": "1"}, _li(0)),
+                    "then": [{"op": "ADJUST_PROPERTY", "entity": "target", "property": "cell_x", "delta": _li(1)}, clamp_x_hi],
+                    "else": [{"op": "ADJUST_PROPERTY", "entity": "target", "property": "cell_x", "delta": _li(-1)}, clamp_x_lo],
+                }
+            ],
+        },
+        # 2. Symmetric random walk along Y (PRNG +-1, zero net advection)
+        {
+            "rule_id": "LLM_NULL_SYM_WALK_Y_5PCT",
+            "name": "Symmetric PRNG Walk Y (5% of adult ticks)",
+            "version": "1.0.0",
+            "priority": 32,
+            "spatial_partitioned": True,
+            "target_selector": adult_5pct_sel,
+            "preconditions": [],
+            "effects": [
+                {
+                    "op": "IF",
+                    "condition": _bin("EQUALS", {"op": "RANDOM_INT", "min": "0", "max": "1"}, _li(0)),
+                    "then": [{"op": "ADJUST_PROPERTY", "entity": "target", "property": "cell_y", "delta": _li(1)}, clamp_y_hi],
+                    "else": [{"op": "ADJUST_PROPERTY", "entity": "target", "property": "cell_y", "delta": _li(-1)}, clamp_y_lo],
+                }
+            ],
+        },
+        # 3. Symmetric 4-way von Neumann random walk (PRNG X or Y, +-1, zero net advection)
+        {
+            "rule_id": "LLM_NULL_SYM_WALK_XY_5PCT",
+            "name": "Symmetric PRNG 4-Way Walk (5% of adult ticks)",
+            "version": "1.0.0",
+            "priority": 32,
+            "spatial_partitioned": True,
+            "target_selector": adult_5pct_sel,
+            "preconditions": [],
+            "effects": [
+                {
+                    "op": "IF",
+                    "condition": _bin("EQUALS", {"op": "RANDOM_INT", "min": "0", "max": "1"}, _li(0)),
+                    "then": [{
+                        "op": "IF",
+                        "condition": _bin("EQUALS", {"op": "RANDOM_INT", "min": "0", "max": "1"}, _li(0)),
+                        "then": [{"op": "ADJUST_PROPERTY", "entity": "target", "property": "cell_x", "delta": _li(1)}, clamp_x_hi],
+                        "else": [{"op": "ADJUST_PROPERTY", "entity": "target", "property": "cell_x", "delta": _li(-1)}, clamp_x_lo],
+                    }],
+                    "else": [{
+                        "op": "IF",
+                        "condition": _bin("EQUALS", {"op": "RANDOM_INT", "min": "0", "max": "1"}, _li(0)),
+                        "then": [{"op": "ADJUST_PROPERTY", "entity": "target", "property": "cell_y", "delta": _li(1)}, clamp_y_hi],
+                        "else": [{"op": "ADJUST_PROPERTY", "entity": "target", "property": "cell_y", "delta": _li(-1)}, clamp_y_lo],
+                    }],
+                }
+            ],
+        },
+        # 4. Symmetric diagonal random walk (PRNG dx in {-1,+1}, dy in {-1,+1}, zero net advection)
+        {
+            "rule_id": "LLM_NULL_SYM_WALK_DIAG_5PCT",
+            "name": "Symmetric PRNG Diagonal Walk (5% of adult ticks)",
+            "version": "1.0.0",
+            "priority": 32,
+            "spatial_partitioned": True,
+            "target_selector": adult_5pct_sel,
+            "preconditions": [],
+            "effects": [
+                {
+                    "op": "IF",
+                    "condition": _bin("EQUALS", {"op": "RANDOM_INT", "min": "0", "max": "1"}, _li(0)),
+                    "then": [{"op": "ADJUST_PROPERTY", "entity": "target", "property": "cell_x", "delta": _li(1)}, clamp_x_hi],
+                    "else": [{"op": "ADJUST_PROPERTY", "entity": "target", "property": "cell_x", "delta": _li(-1)}, clamp_x_lo],
+                },
+                {
+                    "op": "IF",
+                    "condition": _bin("EQUALS", {"op": "RANDOM_INT", "min": "0", "max": "1"}, _li(0)),
+                    "then": [{"op": "ADJUST_PROPERTY", "entity": "target", "property": "cell_y", "delta": _li(1)}, clamp_y_hi],
+                    "else": [{"op": "ADJUST_PROPERTY", "entity": "target", "property": "cell_y", "delta": _li(-1)}, clamp_y_lo],
+                },
+            ],
+        },
+    ]

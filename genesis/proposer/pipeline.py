@@ -117,6 +117,60 @@ def evaluate_proposal(
     elif stop_after_gate == "G1_SCHEMA_PARSE" and g1.passed:
         verdict = "PASSED_TO_STOP_GATE"
 
+    human_review: Optional[Dict[str, Any]] = None
+    if verdict == "ACCEPTED_CANDIDATE":
+        g10_gate = next((g for g in gates if g["gate_id"] == "G10_PAIRED_CONFIRMATION_30Y_8SEEDS"), None)
+        if g10_gate is not None:
+            det = g10_gate.get("details", {})
+            ctrl_runs = det.get("ctrl", [])
+            rule_runs = det.get("rule", [])
+            n_c = max(1, len(ctrl_runs))
+            n_r = max(1, len(rule_runs))
+            c_ad = sum(c.get("adult_starvation_15plus", 0) for c in ctrl_runs)
+            r_ad = sum(r.get("adult_starvation_15plus", 0) for r in rule_runs)
+            c_nb = sum(c.get("newborn_starvation", 0) for c in ctrl_runs)
+            r_nb = sum(r.get("newborn_starvation", 0) for r in rule_runs)
+            c_aa = sum(c.get("all_starvation", 0) for c in ctrl_runs)
+            r_aa = sum(r.get("all_starvation", 0) for r in rule_runs)
+            c_sen = sum(c.get("senescence_deaths", 0) for c in ctrl_runs)
+            r_sen = sum(r.get("senescence_deaths", 0) for r in rule_runs)
+            c_b = sum(c.get("births", 0) for c in ctrl_runs)
+            r_b = sum(r.get("births", 0) for r in rule_runs)
+            c_mp = sum(c.get("mean_population_raw", 0) for c in ctrl_runs) / (n_c * 1_000_000)
+            r_mp = sum(r.get("mean_population_raw", 0) for r in rule_runs) / (n_r * 1_000_000)
+            c_fp = sum(c.get("final_population", 0) for c in ctrl_runs) / n_c
+            r_fp = sum(r.get("final_population", 0) for r in rule_runs) / n_r
+            c_mda = sum(c.get("mean_age_at_death_ticks_raw", 0) for c in ctrl_runs) / (n_c * 365 * 1_000_000)
+            r_mda = sum(r.get("mean_age_at_death_ticks_raw", 0) for r in rule_runs) / (n_r * 365 * 1_000_000)
+            human_review = {
+                "status": "PENDING_HUMAN_MERGE_REVIEW",
+                "reallocation_warning": (r_ad > c_ad),
+                "note": (
+                    "Adult starvation (15+) increased relative to control — inspect whether this rule "
+                    "reallocates mortality from newborns to adults under fixed K."
+                    if r_ad > c_ad
+                    else "Adult starvation (15+) did not increase relative to control."
+                ),
+                "primary_metric": {
+                    "relative_reduction_pct": det.get("relative_reduction_pct"),
+                    "p_value": det.get("permutation", {}).get("p_value_str"),
+                    "p_num": det.get("permutation", {}).get("p_numerator"),
+                    "p_den": det.get("permutation", {}).get("p_denominator"),
+                },
+                "diagnostic_table": {
+                    "adult_starvation_15plus": {"control": c_ad, "rule": r_ad, "delta": r_ad - c_ad},
+                    "newborn_starvation_lt1y": {"control": c_nb, "rule": r_nb, "delta": r_nb - c_nb},
+                    "all_age_starvation": {"control": c_aa, "rule": r_aa, "delta": r_aa - c_aa},
+                    "senescence_deaths": {"control": c_sen, "rule": r_sen, "delta": r_sen - c_sen},
+                    "births": {"control": c_b, "rule": r_b, "delta": r_b - c_b},
+                    "mean_population": {"control": round(c_mp, 2), "rule": round(r_mp, 2), "delta": round(r_mp - c_mp, 2)},
+                    "mean_final_population": {"control": round(c_fp, 2), "rule": round(r_fp, 2), "delta": round(r_fp - c_fp, 2)},
+                    "mean_age_at_death_years": {"control": round(c_mda, 2), "rule": round(r_mda, 2), "delta": round(r_mda - c_mda, 2)},
+                },
+                "sealed_check_required": True,
+                "sealed_seeds": proposer_params["evaluation"]["final_sealed_seeds"],
+            }
+
     return {
         "proposal_id": proposal_id,
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
@@ -129,6 +183,7 @@ def evaluate_proposal(
         "failing_gate": failing_gate,
         "failing_code": failing_code,
         "verdict": verdict,
+        "human_review": human_review,
         "provenance": {
             "git_commit": _git_head(),
             "python_version": sys.version,

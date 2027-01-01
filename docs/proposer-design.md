@@ -213,3 +213,53 @@ Saved results: [`experiments/proposer_v3_verification.json`](file:///c:/Users/VA
 ### 10.3 GBNF Grammar Emitter & Fuzz Test
 - Added `emit_gbnf()` in [`genesis/proposer/grammar.py`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/genesis/proposer/grammar.py).
 - [`tests/test_proposer_gbnf.py`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/tests/test_proposer_gbnf.py): **`Ran 2 tests in 1.365s — OK`** (`2,500 / 2,500` random GBNF derivations parsed cleanly at `G1_SCHEMA_PARSE`; zero forbidden ops, forbidden writes, bad prefixes, out-of-band priorities, `limit > 12`, relationship writes, or unstringified numeric literals).
+
+---
+
+## 11. Pre-Stage-3 Finalization (`proposer_params_v4.json`), Symmetric Random-Walk Nulls, Good-Proposal Map & Prompt Spec
+
+- **Active Pinned Params:** [`genesis/proposer/data/proposer_params_v4.json`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/genesis/proposer/data/proposer_params_v4.json) (`v1`, `v2`, `v3` preserved unmodified)
+  - `FROZEN_PROPOSER_PARAMS_V4_HASH`: `699be8586b1a00af415b34fa34a56d3f81be7a76d0bdfa42d3f58ae35e700782`
+  - `TASK_SPEC_V4_HASH`: `b37d70925939e6eda0405719eb51e51dcd131276ef04919bad1dba5b80df45f2`
+- **False-Accept Interpretation & Analytic Sealed Bounds:**
+  - Empirical **`0 of 8` false accepts** bounds the per-proposal false-accept rate only below **`~31%`** (`1 − 0.05^(1/8) = 31.23%` at 95% confidence); the updated **`0 of 9`** non-advecting nulls bounds it below **`28.31%`**. **The `40%` effect-size floor and the sealed final check (`401–408`) do the real filtering.**
+  - **Analytic sealed-stage false-accept bound** (same direction on all `8` sealed seeds `401–408` under symmetric null `p = 0.5`): **`1 / 256 = 0.00390625`** one-sided / **`≤ 2 / 256 = 0.00781250`** two-sided per proposal.
+  - **Over the `20`-proposal budget:** union bound **`20 / 256 = 7.8125%`** one-sided / **`40 / 256 = 15.6250%`** two-sided (exact `1 − (1 − 2/256)^20 = 14.52%`).
+
+### 11.1 All `9` Non-Advecting Neutral Null Rules & `v4` Tolerance Derivation
+
+Results saved in [`experiments/proposer_null_noise_results.json`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/experiments/proposer_null_noise_results.json) (5 swap/fatigue rules) and [`experiments/proposer_pre_stage3_batch_results.json`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/experiments/proposer_pre_stage3_batch_results.json) (4 PRNG symmetric random-walk rules, zero net advection, `Pop = 173.6–175.5`):
+
+| Null Rule | `G9` (`111–113`) | `NbSt/100B` Chg (`p`) | `AllSt/100B` Chg (`p`) | `Sen` Chg | `AdSt` Chg |
+|:---|:---:|:---:|:---:|:---:|:---:|
+| `LLM_NULL_ADULT_E_SWAP_2` | `FAIL (1/3)` | `-10.35%` (`0.12500000`) | `-9.46%` (`0.10937500`) | `-0.34%` | `-3.85%` |
+| `LLM_NULL_ADULT_E_SWAP_5` | `FAIL (1/3)` | `-12.07%` (`0.00390625`) | `-11.37%` (`0.06640625`) | `+2.70%` | `-1.28%` |
+| `LLM_NULL_ADULT_H_SWAP_2` | `FAIL (0/3)` | `-7.47%` (`0.25781250`) | `+3.07%` (`0.64062500`) | `+1.35%` | `-16.67%` |
+| `LLM_NULL_ADULT_H_SWAP_5` | `FAIL (0/3)` | `+3.32%` (`0.76562500`) | `-1.52%` (`0.38671875`) | `+3.49%` | `-56.41%` |
+| `LLM_NULL_ADULT_FATIGUE_01` | `PASS (2/3)` | `-4.87%` (`0.26562500`) | `-7.26%` (`0.21484375`) | `+2.93%` | `-7.69%` |
+| `LLM_NULL_SYM_WALK_X_5PCT` | `FAIL (1/3)` | `-1.21%` (`0.45312500`) | `-7.13%` (`0.24609375`) | `+3.72%` | `-32.05%` |
+| `LLM_NULL_SYM_WALK_Y_5PCT` | `PASS (2/3)` | `-17.46%` (`0.13671875`) | `-10.24%` (`0.08593750`) | `+0.23%` | `-29.49%` |
+| `LLM_NULL_SYM_WALK_XY_5PCT` | `FAIL (1/3)` | `-13.39%` (`0.19140625`) | `-2.11%` (`0.42968750`) | `-1.80%` | `+0.00%` |
+| `LLM_NULL_SYM_WALK_DIAG_5PCT` | `PASS (3/3)` | `-11.72%` (`0.14843750`) | `-15.40%` (`0.05859375`) | `+0.11%` | `-24.36%` |
+
+**Tolerance derivation (`max(empirical 2×sd, 2-sample Poisson diff 2×sd)`, zero oracle numbers referenced):**
+- `all_age_starvation_per_100_births` (`sum_ctrl = 372`): empirical `2×sd = 11.4299%` vs. Poisson diff `2×sd = 2 × √(2/372) = 14.6647%` → **`14.664712%`** max increase.
+- `senescence_deaths` (`sum_ctrl = 888`): empirical `2×sd = 3.8778%` vs. Poisson diff `2×sd = 2 × √(2/888) = 9.4916%` → **`9.491580%`** max drop.
+- `newborn_rel_change` (`sum_ctrl = 176`, reference only): empirical `2×sd = 12.9929%`, Poisson diff `2×sd = 21.3201%`.
+- **Empirical false accepts:** **`0 / 9`**.
+
+### 11.2 All `6` Hand-Written Good Proposals Mapped Through Paired `G9`/`G10`
+
+| Proposal | `G9` (`111–113`) | `NbSt/100B` Chg (`p`) | `AllSt/100B` Chg | `Sen` Chg | `Mean Pop` | Verdict (`v4`) | Takeaway |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---|
+| `LLM_ORACLE_PARENT_PROVISION` | `PASS (3/3)` | **`-89.01%`** (`0.00390625`) | `-3.17%` | `-2.59%` | `179.74` | **`ACCEPTED_CANDIDATE`** | Conserved parent→newborn energy transfer wins cleanly. |
+| `LLM_ORACLE_ADULT_PROVISION` | `PASS (3/3)` | **`-89.38%`** (`0.00390625`) | `-15.45%` | `-0.34%` | `179.34` | **`ACCEPTED_CANDIDATE`** | Conserved adult→newborn energy transfer wins even more cleanly. |
+| `LLM_GOOD_INFANT_PLANT_FEED` | `FAIL (0/3)` | `-11.85%` (`0.16015625`) | `+3.14%` | `+1.91%` | `177.10` | `REJECTED` | Depleted plants rarely hold `≥ 10.0` biomass before adults eat. |
+| `LLM_GOOD_PARENT_HUNGER_SHARE` | `FAIL (0/3)` | **`+54.51%`** (`1.00000000`) | `+8.91%` | `+1.24%` | `173.80` | `REJECTED` | Lowering infant hunger masks `AR_04_EAT` (`hunger ≥ 30`) while energy still hits `0`. |
+| `LLM_GOOD_BOUNDARY_PRIO30_DISP2` | `FAIL (0/3)` | `+1593.10%` (`1.00000000`) | `+27446.49%` | `-94.48%` | `4.00` | `REJECTED` | Single-axis `dx = +2` herds entire world into `x = 19` (extinction). |
+| `LLM_GOOD_BOUNDARY_PRIO79_LOOP4` | `PASS (2/3)` | `-2.09%` (`0.43359375`) | `-5.78%` | `+3.38%` | `176.30` | `REJECTED` | Harmless 4-nested loop boundary rule behaves like a null. |
+
+### 11.3 Pre-Registered Stage 3 Prompt, `human_review` Block & Step 0 Status
+- **Prompt & sampling spec:** [`docs/proposer-stage3-prompt.md`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/docs/proposer-stage3-prompt.md) (`SHA-256 = 77d716b45f39e2bcf337b08a75ffb22d4927e9e4f8fbe8b1270304d36aa0cdfd`; zero oracle hints; single unrelated toy example; `temperature = 0.2`, `top_p = 0.9`, `max_tokens = 2048`, `seed = 20270300 + proposal_index`, retry stride `100`).
+- **Human review block:** Every `ACCEPTED_CANDIDATE` record returned by `evaluate_proposal()` now contains `human_review` with `reallocation_warning`, `note`, `primary_metric`, `diagnostic_table` (`adult_starvation_15plus`, `newborn_starvation_lt1y`, `all_age_starvation`, `senescence_deaths`, `births`, `mean_population`, `mean_final_population`, `mean_age_at_death_years`), and `sealed_seeds` (`401–408`).
+- **Step 0 status (real `llama-server` GBNF check, `≥ 300` outputs):** **Not yet executed — blocked on host/model confirmation.** Neither `llama-server`, `ollama`, nor `llama-cli` is currently on `PATH` on this host. No outputs were fabricated; Step 0 will execute immediately as the first step of Stage 3 once the GPU host and local model are confirmed.

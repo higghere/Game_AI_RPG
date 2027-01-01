@@ -26,6 +26,10 @@ FROZEN_PROPOSER_PARAMS_V3_HASH: str = (
     "337edc93e2e6595ad85a827022a0fb7c915420043512f603fa16f3310f001afd"
 )
 
+FROZEN_PROPOSER_PARAMS_V4_HASH: str = (
+    "699be8586b1a00af415b34fa34a56d3f81be7a76d0bdfa42d3f58ae35e700782"
+)
+
 _CACHED_PARAMS: Dict[str, Dict[str, Any]] = {}
 
 
@@ -52,6 +56,7 @@ def load_proposer_params(version: str = "v2", verify_hash: bool = True) -> Dict[
             FROZEN_PROPOSER_PARAMS_V1_HASH if version == "v1"
             else FROZEN_PROPOSER_PARAMS_V2_HASH if version == "v2"
             else FROZEN_PROPOSER_PARAMS_V3_HASH if version == "v3"
+            else FROZEN_PROPOSER_PARAMS_V4_HASH if version == "v4"
             else None
         )
         computed = compute_canonical_params_hash(data)

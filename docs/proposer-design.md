@@ -263,3 +263,38 @@ Results saved in [`experiments/proposer_null_noise_results.json`](file:///c:/Use
 - **Prompt & sampling spec:** [`docs/proposer-stage3-prompt.md`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/docs/proposer-stage3-prompt.md) (`SHA-256 = 77d716b45f39e2bcf337b08a75ffb22d4927e9e4f8fbe8b1270304d36aa0cdfd`; zero oracle hints; single unrelated toy example; `temperature = 0.2`, `top_p = 0.9`, `max_tokens = 2048`, `seed = 20270300 + proposal_index`, retry stride `100`).
 - **Human review block:** Every `ACCEPTED_CANDIDATE` record returned by `evaluate_proposal()` now contains `human_review` with `reallocation_warning`, `note`, `primary_metric`, `diagnostic_table` (`adult_starvation_15plus`, `newborn_starvation_lt1y`, `all_age_starvation`, `senescence_deaths`, `births`, `mean_population`, `mean_final_population`, `mean_age_at_death_years`), and `sealed_seeds` (`401–408`).
 - **Step 0 status (real `llama-server` GBNF check, `≥ 300` outputs):** **Not yet executed — blocked on host/model confirmation.** Neither `llama-server`, `ollama`, nor `llama-cli` is currently on `PATH` on this host. No outputs were fabricated; Step 0 will execute immediately as the first step of Stage 3 once the GPU host and local model are confirmed.
+
+---
+
+## 12. Pre-Stage-3 Final Additions (`proposer_params_v5.json`), Replicated Controls & Two-Arm Registration
+
+- **Active Pinned Params:** [`genesis/proposer/data/proposer_params_v5.json`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/genesis/proposer/data/proposer_params_v5.json) (`v1`–`v4` preserved unmodified)
+  - `FROZEN_PROPOSER_PARAMS_V5_HASH`: `2336cc13c6c13c97428b8bc0a007f6891242288d799883bc6a701e33012ce52a`
+  - `TASK_SPEC_V5_HASH`: `49f561afa3ef0d5cf3dfbe03782af07bc89fa27a189b0d1671bae6fe2952df22`
+
+### 12.1 `4×` Spatial No-Op Replicated Controls (`k = 1..4`, Seeds `111–121`)
+Saved in `experiments/proposer_replicated_controls/` and summarized in [`experiments/proposer_replicated_null_summary.json`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/experiments/proposer_replicated_null_summary.json) (`44` runs total):
+- **Replicate mean vs. unmodified control (`114–121`):**
+  - `NbSt / 100B` sum: `109.27 → 109.45` (**`+0.17%`**)
+  - `AllSt / 100B` sum: `231.12 → 231.74` (**`+0.27%`**)
+  - `Senescence` sum: `888.00 → 887.50` (**`-0.06%`**)
+- **`9` non-advecting neutral nulls re-scored against replicated control mean (`0 / 9` false accepts):**
+  - `newborn_rel_change`: **mean `-8.5090%`**, sd **`6.4857%`**
+  - `all_age_rel_change`: **mean `-7.0727%`**, sd **`5.6997%`**
+  - `senescence_rel_change`: **mean `+1.4335%`**, sd **`1.9400%`**
+  - `adult_st_rel_change` (diag): mean `-21.6011%`, sd `17.9528%`
+- **Why the mean offset persisted (NOT the RNG shuffle):** Replicated controls matched unmodified controls within `0.27%`, while the mean offset across all `9` nulls persisted (`-8.51%` nb, `-7.07%` all-age). Confirmation seeds `114–121` sit **`+22.7%` above the historical `Y31–60` equilibrium mean** (`AllSt = 46.5/seed` vs `37.9/seed`), so trajectory perturbations regress slightly toward the equilibrium mean. Because the mean offset persists, **`v5` includes `|mean_offset| + 2×sd`** in the tolerance derivation (`max` with 2-sample Poisson diff `2×sd`; zero oracle references):
+  - `all_age_starvation_per_100_births`: `|−7.0727%| + 2×5.6997% = 18.4721%` vs. Poisson `14.6647%` → **`18.472100%`** max increase.
+  - `senescence_deaths`: `|+1.4335%| + 2×1.9400% = 5.3135%` vs. Poisson `9.4916%` → **`9.491580%`** max drop.
+- **Fair-coin caveat:** **The sealed false-accept bound of `1 / 256` assumes a fair coin per seed and is only valid with replicated controls.**
+
+### 12.2 Two-Arm Prompt Spec & Pre-Registered Success / Failure Criteria
+- **Prompt spec ([`docs/proposer-stage3-prompt.md`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/docs/proposer-stage3-prompt.md), `SHA-256 = fa49063c98ce9ebbc3af09453856600202b7b20e9457800d3daf5bd762c75ee4`):**
+  - **Arm A (`10` proposals, indices `1–10`):** base prompt verbatim (zero lever hint).
+  - **Arm B (`10` proposals, indices `11–20`):** base prompt plus one sentence: *`"Agents linked by parent_of can transfer energy, and newborns start with little energy."`*
+  - Sampling: **`temperature = 0.7`**, `top_p = 0.9`, `max_tokens = 2048`, per-proposal seed `20270300 + proposal_index` (retry stride `100`), canonical `parsed_rule_ast_hash` logged, duplicates flagged and counted.
+- **Pre-registered success & failure:**
+  - **Success:** at least one candidate passes the sealed check (`401–408` vs **replicated** controls) **and** human review; reallocation rules count.
+  - Zero accepted in Arm A is an expected outcome.
+  - **Failure / stop rule:** if zero accepted in **both** arms, report and stop (a new task requires a new registration).
+- **Step 0** remains blocked until the local `llama-server` folder and model path are provided.

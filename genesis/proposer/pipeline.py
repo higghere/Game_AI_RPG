@@ -15,6 +15,7 @@ from typing import Any, Callable, Dict, List, Optional
 
 from genesis.grl.ast import RuleDefinition, rule_to_canonical_dict
 from genesis.grl.serializer import GRLSerializer
+from genesis.persistence.hasher import compute_canonical_hash
 from genesis.proposer.evaluator import (
     gate_g5_existing_tests,
     gate_g6_non_vacuity,
@@ -171,13 +172,16 @@ def evaluate_proposal(
                 "sealed_seeds": proposer_params["evaluation"]["final_sealed_seeds"],
             }
 
+    canonical_rule = rule_to_canonical_dict(parsed_rule) if parsed_rule else None
+    ast_hash = compute_canonical_hash(canonical_rule) if canonical_rule else None
     return {
         "proposal_id": proposal_id,
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "task_spec_hash": compute_canonical_params_hash(proposer_params["task_spec"]),
         "proposer_params_hash": compute_canonical_params_hash(proposer_params),
         "baseline_params_hash": proposer_params["base_world"]["baseline_params_sha256"],
-        "parsed_rule_canonical": rule_to_canonical_dict(parsed_rule) if parsed_rule else None,
+        "parsed_rule_canonical": canonical_rule,
+        "parsed_rule_ast_hash": ast_hash,
         "serialized_rule_text": GRLSerializer().format_rule(parsed_rule) if parsed_rule else None,
         "gates": gates,
         "failing_gate": failing_gate,

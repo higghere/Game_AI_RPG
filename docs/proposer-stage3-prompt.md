@@ -1,26 +1,37 @@
-# GENESIS Phase 4 — Pre-Registered Stage 3 LLM Prompt & Sampling Specification
+# GENESIS Phase 4 — Pre-Registered Stage 3 LLM Prompt Arms & Sampling Spec (v2)
 
-**Status:** Pre-registered before any Stage 3 LLM call (zero oracle text, zero hints about provisioning, parent-child transfers, or target mechanics).  
-**Active Params Spec:** `genesis/proposer/data/proposer_params_v4.json`  
+**Status:** Pre-registered before any Stage 3 LLM call.  
+**Active Params Spec:** `genesis/proposer/data/proposer_params_v5.json`  
 **Transport:** Localhost HTTP (`127.0.0.1`) via Python stdlib `urllib.request` only. No internet, no API keys.
 
 ---
 
-## 1. Pre-Registered Sampling Parameters
+## 1. Pre-Registered Sampling & Deduplication Parameters
 
 | Parameter | Value | Notes |
 |:---|:---:|:---|
-| `temperature` | `0.2` | Low variance for deterministic AST synthesis |
+| `temperature` | **`0.7`** | Promotes structural diversity across proposals |
 | `top_p` | `0.9` | Nucleus cutoff |
 | `max_tokens` | `2048` | Generous cap for a single JSON AST rule |
 | `seed` | `20270300 + proposal_index` | `proposal_index ∈ [1, 20]`; retry `r ∈ [1, 3]` uses `seed + r * 100` |
 | `grammar` | `emit_gbnf(build_closed_grammar(world, params))` | Enforced token-by-token by local server |
-| `max_proposals` | `20` | Hard budget; all proposals logged |
+| `total_budget` | `20` proposals | **Arm A: `10` (`1–10`)**, **Arm B: `10` (`11–20`)** |
 | `max_correction_retries` | `3` | Fed strictly by structured error codes below |
+| `ast_hash_logging` | **Mandatory** | Canonical SHA-256 of `rule_to_canonical_dict(rule)` logged per attempt; **duplicates flagged and counted** |
 
 ---
 
-## 2. System Prompt (Exact Verbatim Text)
+## 2. Two Experimental Arms
+
+- **Arm A (`10` proposals, indices `1–10`):** Exact System Prompt + User Prompt Template below (zero lever hint, zero oracle text).
+- **Arm B (`10` proposals, indices `11–20`):** Exact System Prompt + User Prompt Template below, **plus one sentence** appended to the `TASK:` block describing the lever without prescribing the solution:
+  > `Agents linked by parent_of can transfer energy, and newborns start with little energy.`
+
+Zero accepted in Arm A is an expected outcome. If zero are accepted in **both** arms, report and stop (a new task needs a new registration).
+
+---
+
+## 3. System Prompt (Exact Verbatim Text — Shared by Arms A & B)
 
 ```text
 You are a declarative rule proposer for a deterministic discrete-tick simulation called GENESIS.
@@ -32,12 +43,13 @@ Your rule is evaluated strictly by automated safety, conservation, determinism, 
 
 ---
 
-## 3. User Prompt Template (Exact Verbatim Text)
+## 4. User Prompt Template (Arm A Base — Exact Verbatim Text)
 
 ```text
 TASK:
 Propose a single spatial-partitioned GRL rule (rule_id starting with "LLM_", priority in 30..79, target_selector.limit in 1..12) for the v4_2_1 20x20 simulation world.
-Goal: reduce newborn starvation deaths (deaths with age_ticks < 365 and cause starvation) per 100 births by at least 40% relative to the unmodified v4_2_1 baseline over a 30-year equilibrium window (Y31-60, branched from a Year-30 snapshot), with one-sided exact paired permutation p <= 0.01 across 8 confirmation seeds, without violating any safety, conservation, or guard metric.
+Goal: reduce newborn starvation deaths (deaths with age_ticks < 365 and cause starvation) per 100 births by at least 40% relative to the replicated v4_2_1 baseline over a 30-year equilibrium window (Y31-60, branched from a Year-30 snapshot), with one-sided exact paired permutation p <= 0.01 across 8 confirmation seeds, without violating any safety, conservation, or guard metric.
+{ARM_B_SENTENCE_SLOT}
 
 WORLD MECHANICS:
 - Grid: 20x20 cells (x in 0..19, y in 0..19), 1 tick = 1 simulated day, 365 ticks = 1 year.
@@ -108,9 +120,11 @@ UNRELATED TOY EXAMPLE (syntax illustration only — does NOT address the task):
 }
 ```
 
+*(For Arm A, `{ARM_B_SENTENCE_SLOT}` is empty. For Arm B, it is replaced with: `Agents linked by parent_of can transfer energy, and newborns start with little energy.`)*
+
 ---
 
-## 4. Correction Retry Template (Structured Reason Codes Only, Max `3` Retries)
+## 5. Correction Retry Template (Structured Reason Codes Only, Max `3` Retries)
 
 ```text
 VALIDATION_FAILED

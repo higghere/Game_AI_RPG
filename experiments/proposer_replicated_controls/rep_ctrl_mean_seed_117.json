@@ -1,0 +1,14 @@
+{
+  "adult_starvation_15plus": 5.0,
+  "all_starvation": 41.0,
+  "all_starvation_per_100_births_raw": 27152317,
+  "births": 151.0,
+  "births_mean_raw": 151000000,
+  "mean_age_at_death_ticks_raw": 12197909090,
+  "mean_population_raw": 175400000,
+  "n_replicates": 4,
+  "newborn_starvation": 23.0,
+  "newborn_starvation_per_100_births_raw": 15231788,
+  "seed": 117,
+  "senescence_deaths": 113.0
+}

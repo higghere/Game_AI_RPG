@@ -30,6 +30,7 @@ from genesis.proposer.params import (
     FROZEN_PROPOSER_PARAMS_V2_HASH,
     FROZEN_PROPOSER_PARAMS_V3_HASH,
     FROZEN_PROPOSER_PARAMS_V4_HASH,
+    FROZEN_PROPOSER_PARAMS_V5_HASH,
     compute_canonical_params_hash,
     load_proposer_params,
 )
@@ -80,9 +81,11 @@ class TestProposerStage2(unittest.TestCase):
         self.assertEqual(compute_canonical_params_hash(p3), FROZEN_PROPOSER_PARAMS_V3_HASH)
         p4 = load_proposer_params("v4", verify_hash=True)
         self.assertEqual(compute_canonical_params_hash(p4), FROZEN_PROPOSER_PARAMS_V4_HASH)
-        bad = copy.deepcopy(p4)
+        p5 = load_proposer_params("v5", verify_hash=True)
+        self.assertEqual(compute_canonical_params_hash(p5), FROZEN_PROPOSER_PARAMS_V5_HASH)
+        bad = copy.deepcopy(p5)
         bad["evaluation"]["primary_metric_min_relative_reduction_pct"] = "10.000000"
-        self.assertNotEqual(compute_canonical_params_hash(bad), FROZEN_PROPOSER_PARAMS_V4_HASH)
+        self.assertNotEqual(compute_canonical_params_hash(bad), FROZEN_PROPOSER_PARAMS_V5_HASH)
 
     def test_02_closed_grammar_enumerates_live_registries(self) -> None:
         w = WorldState(seed=1)

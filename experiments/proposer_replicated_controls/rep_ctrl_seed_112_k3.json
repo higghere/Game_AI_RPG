@@ -1,0 +1,17 @@
+{
+  "adult_starvation_15plus": 6,
+  "all_starvation": 18,
+  "all_starvation_per_100_births_raw": 12587412,
+  "births": 143,
+  "dehydration_deaths": 0,
+  "elapsed_seconds": 846.5,
+  "final_population": 177,
+  "k_noop_spatial_rules": 3,
+  "mean_age_at_death_ticks_raw": 13578955882,
+  "mean_population_raw": 172133333,
+  "newborn_starvation": 9,
+  "newborn_starvation_per_100_births_raw": 6293706,
+  "other_deaths": 0,
+  "seed": 112,
+  "senescence_deaths": 118
+}

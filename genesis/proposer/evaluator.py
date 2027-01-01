@@ -792,10 +792,57 @@ def run_window_from_snapshot(
 
 
 def ensure_control_run(seed: int, proposer_params: Dict[str, Any]) -> Dict[str, Any]:
-    """Load cached 30y control run from Year-30 snapshot, or compute & cache it once."""
-    ctrl_dir = Path(proposer_params["evaluation"]["control_cache_dir"])
+    """Load cached control run (4x replicated spatial no-op mean under v5, single unmodified under v1-v4)."""
+    ev = proposer_params["evaluation"]
+    if ev.get("control_mode") == "replicated_spatial_noop_mean":
+        rep_dir = Path(ev.get("control_replicate_cache_dir", "experiments/proposer_replicated_controls"))
+        mean_path = rep_dir / f"rep_ctrl_mean_seed_{seed}.json"
+        if mean_path.is_file():
+            return json.loads(mean_path.read_text(encoding="utf-8"))
+        # Generate missing 4x replicates on demand (e.g. for sealed seeds 401-408 when authorized)
+        k_lo, k_hi = (int(v) for v in ev.get("control_replicates_k_range", [1, 4]))
+        rep_dir.mkdir(parents=True, exist_ok=True)
+        parser = GRLParser()
+        rs = []
+        for k in range(k_lo, k_hi + 1):
+            rp = rep_dir / f"rep_ctrl_seed_{seed}_k{k}.json"
+            if rp.is_file():
+                r_obj = json.loads(rp.read_text(encoding="utf-8"))
+            else:
+                # Re-use single-run helper with k spatial no-op rules via local wrapper
+                dummy_rule = parser.parse_rule({
+                    "rule_id": f"LLM_CTRL_NOOP_SP_{k}", "name": f"Control No-Op {k}",
+                    "version": "1.0.0", "priority": 50, "spatial_partitioned": True,
+                    "target_selector": {"entity_type": "agent", "limit": 1},
+                    "preconditions": [{"op": "LITERAL", "type": "BOOLEAN", "value": False}], "effects": [],
+                })
+                r_obj = run_window_from_snapshot(seed, proposer_params, candidate_rule=dummy_rule)
+                rp.write_text(json.dumps(r_obj, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            rs.append(r_obj)
+        n_rep = len(rs)
+        mean_obj = {
+            "seed": seed,
+            "n_replicates": n_rep,
+            "births_mean_raw": (sum(r["births"] for r in rs) * 1_000_000) // n_rep,
+            "births": sum(r["births"] for r in rs) / n_rep,
+            "newborn_starvation": sum(r["newborn_starvation"] for r in rs) / n_rep,
+            "adult_starvation_15plus": sum(r["adult_starvation_15plus"] for r in rs) / n_rep,
+            "all_starvation": sum(r["all_starvation"] for r in rs) / n_rep,
+            "senescence_deaths": sum(r["senescence_deaths"] for r in rs) / n_rep,
+            "newborn_starvation_per_100_births_raw": sum(r["newborn_starvation_per_100_births_raw"] for r in rs) // n_rep,
+            "all_starvation_per_100_births_raw": sum(
+                r.get("all_starvation_per_100_births_raw", (int(r["all_starvation"]) * 100 * 1_000_000) // max(1, int(r["births"])))
+                for r in rs
+            ) // n_rep,
+            "mean_population_raw": sum(r["mean_population_raw"] for r in rs) // n_rep,
+            "mean_age_at_death_ticks_raw": sum(r["mean_age_at_death_ticks_raw"] for r in rs) // n_rep,
+        }
+        mean_path.write_text(json.dumps(mean_obj, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        return mean_obj
+
+    ctrl_dir = Path(ev["control_cache_dir"])
     ctrl_dir.mkdir(parents=True, exist_ok=True)
-    eval_years = int(proposer_params["evaluation"]["eval_years"])
+    eval_years = int(ev["eval_years"])
     ctrl_path = ctrl_dir / f"ctrl_v4_2_1_seed_{seed}_{eval_years}y.json"
     if ctrl_path.is_file():
         return json.loads(ctrl_path.read_text(encoding="utf-8"))

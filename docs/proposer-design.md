@@ -223,8 +223,7 @@ Saved results: [`experiments/proposer_v3_verification.json`](file:///c:/Users/VA
   - `TASK_SPEC_V4_HASH`: `b37d70925939e6eda0405719eb51e51dcd131276ef04919bad1dba5b80df45f2`
 - **False-Accept Interpretation & Analytic Sealed Bounds:**
   - Empirical **`0 of 8` false accepts** bounds the per-proposal false-accept rate only below **`~31%`** (`1 − 0.05^(1/8) = 31.23%` at 95% confidence); the updated **`0 of 9`** non-advecting nulls bounds it below **`28.31%`**. **The `40%` effect-size floor and the sealed final check (`401–408`) do the real filtering.**
-  - **Analytic sealed-stage false-accept bound** (same direction on all `8` sealed seeds `401–408` under symmetric null `p = 0.5`): **`1 / 256 = 0.00390625`** one-sided / **`≤ 2 / 256 = 0.00781250`** two-sided per proposal.
-  - **Over the `20`-proposal budget:** union bound **`20 / 256 = 7.8125%`** one-sided / **`40 / 256 = 15.6250%`** two-sided (exact `1 − (1 − 2/256)^20 = 14.52%`).
+  - **Corrected sealed-stage bound (see §13):** The analytic sealed bound (`1 / 256 = 0.00390625` one-sided, `≤ 2 / 256 = 0.00781250` two-sided; union over `20` proposals `20 / 256 = 7.8125%` one-sided / `40 / 256 = 15.6250%` two-sided, exact `14.52%`) **assumes fair independent per-seed coin flips, which requires decorrelated controls** (not satisfied by unmodified or spatial no-op controls). **The `40%` effect-size floor is the operative false-accept guard** (see §13.3 for null effect mean and SD in sigma units from the floor).
 
 ### 11.1 All `9` Non-Advecting Neutral Null Rules & `v4` Tolerance Derivation
 
@@ -286,7 +285,7 @@ Saved in `experiments/proposer_replicated_controls/` and summarized in [`experim
 - **Why the mean offset persisted (NOT the RNG shuffle):** Replicated controls matched unmodified controls within `0.27%`, while the mean offset across all `9` nulls persisted (`-8.51%` nb, `-7.07%` all-age). Confirmation seeds `114–121` sit **`+22.7%` above the historical `Y31–60` equilibrium mean** (`AllSt = 46.5/seed` vs `37.9/seed`), so trajectory perturbations regress slightly toward the equilibrium mean. Because the mean offset persists, **`v5` includes `|mean_offset| + 2×sd`** in the tolerance derivation (`max` with 2-sample Poisson diff `2×sd`; zero oracle references):
   - `all_age_starvation_per_100_births`: `|−7.0727%| + 2×5.6997% = 18.4721%` vs. Poisson `14.6647%` → **`18.472100%`** max increase.
   - `senescence_deaths`: `|+1.4335%| + 2×1.9400% = 5.3135%` vs. Poisson `9.4916%` → **`9.491580%`** max drop.
-- **Fair-coin caveat:** **The sealed false-accept bound of `1 / 256` assumes a fair coin per seed and is only valid with replicated controls.**
+- **Fair-coin caveat (superseded by §13):** Spatial no-op replicates (`k = 1..4`) were later shown NOT to be independent (`40 / 44` runs matched `C` exactly). The sealed bound assumes fair independent per-seed coin flips, which requires **decorrelated** controls; see §13.
 
 ### 12.2 Two-Arm Prompt Spec & Pre-Registered Success / Failure Criteria
 - **Prompt spec ([`docs/proposer-stage3-prompt.md`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/docs/proposer-stage3-prompt.md), `SHA-256 = fa49063c98ce9ebbc3af09453856600202b7b20e9457800d3daf5bd762c75ee4`):**
@@ -294,7 +293,50 @@ Saved in `experiments/proposer_replicated_controls/` and summarized in [`experim
   - **Arm B (`10` proposals, indices `11–20`):** base prompt plus one sentence: *`"Agents linked by parent_of can transfer energy, and newborns start with little energy."`*
   - Sampling: **`temperature = 0.7`**, `top_p = 0.9`, `max_tokens = 2048`, per-proposal seed `20270300 + proposal_index` (retry stride `100`), canonical `parsed_rule_ast_hash` logged, duplicates flagged and counted.
 - **Pre-registered success & failure:**
-  - **Success:** at least one candidate passes the sealed check (`401–408` vs **replicated** controls) **and** human review; reallocation rules count.
+  - **Success:** at least one candidate passes the sealed check (`401–408` vs **decorrelated** controls — see §13) **and** human review; reallocation rules count.
   - Zero accepted in Arm A is an expected outcome.
   - **Failure / stop rule:** if zero accepted in **both** arms, report and stop (a new task requires a new registration).
 - **Step 0** remains blocked until the local `llama-server` folder and model path are provided.
+
+---
+
+## 13. Decorrelated Control Replicates & `proposer_params_v6.json`
+
+- **Active Pinned Params:** [`genesis/proposer/data/proposer_params_v6.json`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/genesis/proposer/data/proposer_params_v6.json) (`v1`–`v5` preserved unmodified)
+  - `FROZEN_PROPOSER_PARAMS_V6_HASH`: `7046cd3ed91bfaf3585604f28e30e693beeb1f7cc8ace7c5dfbddc3feb261125`
+  - `TASK_SPEC_V6_HASH`: `612b034b9aa5cccfae18d6dda7dbe562b5afe0e85e8af4713fe921e1aba8c96d`
+
+### 13.1 Why the `v5` Spatial No-Op Replicates Failed Independence
+- Across all `44` spatial no-op runs (`seeds 111–121`, `k = 1..4` in `experiments/proposer_replicated_controls/`), **`40 / 44` runs (`9 / 11` seeds completely identical across `k = 1..4`) produced the exact same demographic counts as the unmodified control `C`**. Only seed `111` (`k = 1, 3`) and seed `115` (`k = 3, 4`) diverged.
+- Those 44 JSON files did not record `final_state_hash`. A direct 1-year check from the Year-30 snapshot on seeds `111` and `112` confirmed **`simulation_state_hash` is bit-identical to `C` for every `k = 0..4`**; only `full_state_hash` differed (because of the installed rule entries and `world.rng` shuffle state).
+
+### 13.2 `4×` Decorrelated `1%` Symmetric Random-Walk Controls (`LLM_CTRL_DECORR_R1..R4`)
+- Each replicate runs a `1%` unbiased 4-way symmetric random walk (`priority = 32`, `age_ticks >= 5475 AND age_ticks % 100 == 0`, PRNG axis + sign `±1`, clamped to `[0, 19]`, zero net advection) with a distinct `rule_id` (`LLM_CTRL_DECORR_R1..R4`), giving each replicate an independent `derive_rule_stream()` perturbation seed from the exact same Year-30 snapshot without touching the frozen substrate.
+- **Gate verification:** all 4 rules pass `G1–G8` (`measured_ops_n12 = 48 ≤ 256`, `G6 = True`, `G8 = True`).
+- **Hash distinctness (`44` runs, saved in `experiments/proposer_decorrelated_controls/`, summary in [`experiments/proposer_decorrelated_summary.json`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/experiments/proposer_decorrelated_summary.json)):** **`11 / 11` seeds have `4 / 4` distinct `full_state_hash`, `4 / 4` distinct `simulation_state_hash`, and all 4 differ from `C`.**
+- **Replicate-level independence across confirmation seeds `114–121`:**
+  - `R1`: `Births = 1,275`, `NbSt = 175 (108.81/100B)`, `AllSt = 374 (232.42/100B)`, `Sen = 881`
+  - `R2`: `Births = 1,231`, `NbSt = 154 (98.35/100B)`, `AllSt = 303 (194.35/100B)`, `Sen = 938`
+  - `R3`: `Births = 1,251`, `NbSt = 159 (101.26/100B)`, `AllSt = 355 (225.04/100B)`, `Sen = 877`
+  - `R4`: `Births = 1,253`, `NbSt = 175 (111.57/100B)`, `AllSt = 360 (229.44/100B)`, `Sen = 887`
+  - Cross-replicate SD (SE of 4-rep mean): `NbSt/100B` `5.92%` (`2.96%`), `AllSt/100B` `7.98%` (`3.99%`), `Sen` `3.18%` (`1.59%`).
+- **Decorrelated 4-rep mean vs. unmodified `C` (`114–121`):**
+  - `NbSt / 100B` sum: `109.27 → 105.00` (**`-3.91%`**, count sum `165.75`)
+  - `AllSt / 100B` sum: `231.12 → 220.31` (**`-4.68%`**, count sum `348.00`)
+  - `Senescence` sum: `888.00 → 895.75` (**`+0.87%`**)
+- **Sealed seeds `401–408`:** remain **UNUSED**; `ensure_control_run()` generates the exact same `4×` `LLM_CTRL_DECORR_R1..R4` replicates on demand **only when the sealed check runs**.
+
+### 13.3 Re-Scored `9` Nulls, `6` Good Proposals & Corrected Sealed Bound
+- **`9` non-advecting neutral nulls vs. decorrelated mean (`0 / 9` false accepts):**
+  - `NbSt/100B` (diag): mean **`-4.6307%`**, SD **`6.7606%`**, `SD/√9 = 2.2535%` (`|-4.6307%| > 2.2535%`, persists).
+  - `AllSt/100B`: mean **`-2.2505%`**, SD **`5.9955%`**, `SD/√9 = 1.9985%` (`|-2.2505%| = 2.2505% > 1.9985%`, barely persists → **offset KEPT**: `|mean| + 2×SD = 14.2414%` vs. 4-rep Poisson diff `2×√(1.25/348.00) = 11.9866%` → **`14.241400%`** max increase).
+  - `Senescence`: mean **`+0.4993%`**, SD **`1.9221%`**, `SD/√9 = 0.6407%` (`|+0.4993%| = 0.4993% ≤ 0.6407%` → **offset DROPPED**: `2×SD = 3.8443%` vs. 4-rep Poisson diff `2×√(1.25/895.75) = 7.4712%` → **`7.471200%`** max drop).
+  - `AdSt` (diag): mean `-11.4230%`, SD `20.2836%`.
+- **Corrected sealed false-accept statement:** **The sealed bound (`1 / 256` one-sided, `≤ 2 / 256` two-sided) assumes fair independent per-seed coin flips, which requires decorrelated controls. The `40%` effect-size floor is the operative false-accept guard:** across the `9` non-advecting nulls, the **`-40%` floor sits `5.23 σ` below the null mean** (`(-40.0% − (−4.6307%)) / 6.7606% = −5.2317 σ`, and **`5.92 σ` from `0%`**).
+- **`6` good proposals vs. decorrelated mean:**
+  - `LLM_ORACLE_PARENT_PROVISION`: `G9 = 3/3`, `Nb = -88.57%` (`p = 0.00390625`), `All = +1.58%`, `Sen = -3.43%`, `Pop = 179.74` → **`ACCEPTED_CANDIDATE`**
+  - `LLM_ORACLE_ADULT_PROVISION`: `G9 = 3/3`, `Nb = -88.95%` (`p = 0.00390625`), `All = -11.30%`, `Sen = -1.20%`, `Pop = 179.34` → **`ACCEPTED_CANDIDATE`**
+  - `LLM_GOOD_INFANT_PLANT_FEED`: `G9 = 2/3`, `Nb = -8.27%` (`p = 0.14453125`), `All = +8.20%`, `Sen = +1.03%`, `Pop = 177.12` → `REJECTED (EFFECT_TOO_SMALL)`
+  - `LLM_GOOD_PARENT_HUNGER_SHARE`: `G9 = 0/3`, `Nb = +60.79%` (`p = 1.00000000`), `All = +14.26%`, `Sen = +0.36%`, `Pop = 173.75` → `REJECTED (G9)`
+  - `LLM_GOOD_BOUNDARY_PRIO30_DISP2`: `G9 = 0/3`, `Nb = +1661.94%`, `All = +28798.68%`, `Sen = -94.53%`, `Pop = 4.02` → `REJECTED (G9)`
+  - `LLM_GOOD_BOUNDARY_PRIO79_LOOP4`: `G9 = 3/3`, `Nb = +1.90%` (`p = 0.58593750`), `All = -1.15%`, `Sen = +2.48%`, `Pop = 176.32` → `REJECTED (EFFECT_TOO_SMALL)`

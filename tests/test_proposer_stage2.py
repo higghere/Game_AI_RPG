@@ -31,6 +31,7 @@ from genesis.proposer.params import (
     FROZEN_PROPOSER_PARAMS_V3_HASH,
     FROZEN_PROPOSER_PARAMS_V4_HASH,
     FROZEN_PROPOSER_PARAMS_V5_HASH,
+    FROZEN_PROPOSER_PARAMS_V6_HASH,
     compute_canonical_params_hash,
     load_proposer_params,
 )
@@ -83,9 +84,12 @@ class TestProposerStage2(unittest.TestCase):
         self.assertEqual(compute_canonical_params_hash(p4), FROZEN_PROPOSER_PARAMS_V4_HASH)
         p5 = load_proposer_params("v5", verify_hash=True)
         self.assertEqual(compute_canonical_params_hash(p5), FROZEN_PROPOSER_PARAMS_V5_HASH)
-        bad = copy.deepcopy(p5)
+        p6 = load_proposer_params("v6", verify_hash=True)
+        self.assertEqual(compute_canonical_params_hash(p6), FROZEN_PROPOSER_PARAMS_V6_HASH)
+        self.assertEqual(p6["evaluation"]["control_mode"], "decorrelated_sym_walk_mean")
+        bad = copy.deepcopy(p6)
         bad["evaluation"]["primary_metric_min_relative_reduction_pct"] = "10.000000"
-        self.assertNotEqual(compute_canonical_params_hash(bad), FROZEN_PROPOSER_PARAMS_V5_HASH)
+        self.assertNotEqual(compute_canonical_params_hash(bad), FROZEN_PROPOSER_PARAMS_V6_HASH)
 
     def test_02_closed_grammar_enumerates_live_registries(self) -> None:
         w = WorldState(seed=1)
@@ -292,6 +296,24 @@ class TestProposerStage2(unittest.TestCase):
         self.assertEqual(res_mda["failing_code"], "CONFIRMATION_GUARD_FAILED")
         g10_mda = next(g for g in res_mda["gates"] if g["gate_id"] == "G10_PAIRED_CONFIRMATION_30Y_8SEEDS")
         self.assertIn("MEAN_DEATH_AGE_DROPPED_OVER_10PCT", g10_mda["details"]["guard_failures"])
+
+    def test_10_decorrelated_control_rules_distinct_and_pass_g1_g8(self) -> None:
+        from genesis.proposer.evaluator import make_decorrelated_control_rule
+
+        p6 = load_proposer_params("v6", verify_hash=True)
+        rule_ids = set()
+        for idx in (1, 2, 3, 4):
+            rd = make_decorrelated_control_rule(idx)
+            rule_ids.add(rd["rule_id"])
+            res = evaluate_proposal(rd["rule_id"], rd, p6, stop_after_gate="G8_DETERMINISM_AND_SAVE_RELOAD")
+            self.assertEqual(
+                res["verdict"],
+                "PASSED_TO_STOP_GATE",
+                msg=f"{rd['rule_id']} failed at {res['failing_gate']}:{res['failing_code']}",
+            )
+            g3 = next(g for g in res["gates"] if g["gate_id"] == "G3_STATIC_AND_MEASURED_OPS_N12")
+            self.assertLessEqual(g3["details"]["measured_ops"], 256)
+        self.assertEqual(len(rule_ids), 4)
 
 
 if __name__ == "__main__":

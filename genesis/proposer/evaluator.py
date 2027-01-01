@@ -791,10 +791,146 @@ def run_window_from_snapshot(
         }
 
 
+def make_decorrelated_control_rule(rep_index: int) -> Dict[str, Any]:
+    """Return a 1% unbiased 4-way symmetric random-walk control rule for replicate rep_index.
+
+    Distinct rule_id (LLM_CTRL_DECORR_R{i}) gives each replicate an independent
+    derive_rule_stream() PRNG perturbation seed without modifying the frozen substrate.
+    """
+    if rep_index < 1:
+        raise ValueError(f"rep_index must be >= 1, got {rep_index}")
+
+    def _li(v: int) -> Dict[str, Any]:
+        return {"op": "LITERAL", "type": "INT64", "value": str(v)}
+
+    def _gp(ent: str, prop: str) -> Dict[str, Any]:
+        return {"op": "GET_PROPERTY", "entity": ent, "property": prop}
+
+    def _bin(op: str, left: Dict[str, Any], right: Dict[str, Any]) -> Dict[str, Any]:
+        return {"op": op, "left": left, "right": right}
+
+    clamp_x_hi = {
+        "op": "IF",
+        "condition": _bin("GREATER_THAN", _gp("target", "cell_x"), _li(19)),
+        "then": [{"op": "SET_PROPERTY", "entity": "target", "property": "cell_x", "value": _li(19)}],
+        "else": [],
+    }
+    clamp_x_lo = {
+        "op": "IF",
+        "condition": _bin("LESS_THAN", _gp("target", "cell_x"), _li(0)),
+        "then": [{"op": "SET_PROPERTY", "entity": "target", "property": "cell_x", "value": _li(0)}],
+        "else": [],
+    }
+    clamp_y_hi = {
+        "op": "IF",
+        "condition": _bin("GREATER_THAN", _gp("target", "cell_y"), _li(19)),
+        "then": [{"op": "SET_PROPERTY", "entity": "target", "property": "cell_y", "value": _li(19)}],
+        "else": [],
+    }
+    clamp_y_lo = {
+        "op": "IF",
+        "condition": _bin("LESS_THAN", _gp("target", "cell_y"), _li(0)),
+        "then": [{"op": "SET_PROPERTY", "entity": "target", "property": "cell_y", "value": _li(0)}],
+        "else": [],
+    }
+    return {
+        "rule_id": f"LLM_CTRL_DECORR_R{rep_index}",
+        "name": f"Decorrelated Control 1% Symmetric 4-Way Walk R{rep_index}",
+        "version": "1.0.0",
+        "priority": 32,
+        "spatial_partitioned": True,
+        "target_selector": {
+            "entity_type": "agent",
+            "filter": _bin(
+                "AND",
+                _bin("GREATER_THAN_OR_EQUAL", _gp("target", "age_ticks"), _li(5475)),
+                _bin("EQUALS", _bin("MODULO", _gp("target", "age_ticks"), _li(100)), _li(0)),
+            ),
+            "limit": 2,
+        },
+        "preconditions": [],
+        "effects": [
+            {
+                "op": "IF",
+                "condition": _bin("EQUALS", {"op": "RANDOM_INT", "min": "0", "max": "1"}, _li(0)),
+                "then": [
+                    {
+                        "op": "IF",
+                        "condition": _bin("EQUALS", {"op": "RANDOM_INT", "min": "0", "max": "1"}, _li(0)),
+                        "then": [{"op": "ADJUST_PROPERTY", "entity": "target", "property": "cell_x", "delta": _li(1)}, clamp_x_hi],
+                        "else": [{"op": "ADJUST_PROPERTY", "entity": "target", "property": "cell_x", "delta": _li(-1)}, clamp_x_lo],
+                    }
+                ],
+                "else": [
+                    {
+                        "op": "IF",
+                        "condition": _bin("EQUALS", {"op": "RANDOM_INT", "min": "0", "max": "1"}, _li(0)),
+                        "then": [{"op": "ADJUST_PROPERTY", "entity": "target", "property": "cell_y", "delta": _li(1)}, clamp_y_hi],
+                        "else": [{"op": "ADJUST_PROPERTY", "entity": "target", "property": "cell_y", "delta": _li(-1)}, clamp_y_lo],
+                    }
+                ],
+            }
+        ],
+    }
+
+
+def _aggregate_control_replicates(seed: int, rs: List[Dict[str, Any]], control_mode: str) -> Dict[str, Any]:
+    n_rep = len(rs)
+    return {
+        "seed": seed,
+        "control_mode": control_mode,
+        "n_replicates": n_rep,
+        "births_mean_raw": (sum(int(r["births"]) for r in rs) * 1_000_000) // n_rep,
+        "births": sum(r["births"] for r in rs) / n_rep,
+        "newborn_starvation": sum(r["newborn_starvation"] for r in rs) / n_rep,
+        "adult_starvation_15plus": sum(r["adult_starvation_15plus"] for r in rs) / n_rep,
+        "all_starvation": sum(r["all_starvation"] for r in rs) / n_rep,
+        "senescence_deaths": sum(r["senescence_deaths"] for r in rs) / n_rep,
+        "newborn_starvation_per_100_births_raw": sum(int(r["newborn_starvation_per_100_births_raw"]) for r in rs) // n_rep,
+        "all_starvation_per_100_births_raw": sum(
+            int(r.get("all_starvation_per_100_births_raw", (int(r["all_starvation"]) * 100 * 1_000_000) // max(1, int(r["births"]))))
+            for r in rs
+        ) // n_rep,
+        "mean_population_raw": sum(int(r["mean_population_raw"]) for r in rs) // n_rep,
+        "mean_age_at_death_ticks_raw": sum(int(r["mean_age_at_death_ticks_raw"]) for r in rs) // n_rep,
+        "replicate_full_state_hashes": [r.get("full_state_hash") for r in rs],
+        "replicate_simulation_state_hashes": [r.get("simulation_state_hash") for r in rs],
+        "n_distinct_full_state_hashes": len({r.get("full_state_hash") for r in rs if r.get("full_state_hash")}),
+        "n_distinct_simulation_state_hashes": len({r.get("simulation_state_hash") for r in rs if r.get("simulation_state_hash")}),
+    }
+
+
 def ensure_control_run(seed: int, proposer_params: Dict[str, Any]) -> Dict[str, Any]:
-    """Load cached control run (4x replicated spatial no-op mean under v5, single unmodified under v1-v4)."""
+    """Load cached control run (4x decorrelated 1% walk under v6, 4x spatial no-op under v5, single unmodified under v1-v4)."""
     ev = proposer_params["evaluation"]
-    if ev.get("control_mode") == "replicated_spatial_noop_mean":
+    mode = ev.get("control_mode")
+    if mode == "decorrelated_sym_walk_mean":
+        rep_dir = Path(ev.get("control_replicate_cache_dir", "experiments/proposer_decorrelated_controls"))
+        mean_path = rep_dir / f"decorr_ctrl_mean_seed_{seed}.json"
+        if mean_path.is_file():
+            return json.loads(mean_path.read_text(encoding="utf-8"))
+        # Generate missing 4x decorrelated replicates on demand (e.g. for sealed seeds 401-408 ONLY when sealed check runs)
+        r_lo, r_hi = (int(v) for v in ev.get("control_replicates_range", [1, 4]))
+        rep_dir.mkdir(parents=True, exist_ok=True)
+        parser = GRLParser()
+        rs = []
+        for idx in range(r_lo, r_hi + 1):
+            rp = rep_dir / f"decorr_ctrl_seed_{seed}_r{idx}.json"
+            if rp.is_file():
+                r_obj = json.loads(rp.read_text(encoding="utf-8"))
+            else:
+                rule = parser.parse_rule(make_decorrelated_control_rule(idx))
+                r_obj = run_window_from_snapshot(seed, proposer_params, candidate_rule=rule)
+                r_obj["replicate_index"] = idx
+                r_obj["perturbation_rule_id"] = rule.rule_id
+                r_obj["all_starvation_per_100_births_raw"] = (int(r_obj["all_starvation"]) * 100 * 1_000_000) // max(1, int(r_obj["births"]))
+                rp.write_text(json.dumps(r_obj, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            rs.append(r_obj)
+        mean_obj = _aggregate_control_replicates(seed, rs, mode)
+        mean_path.write_text(json.dumps(mean_obj, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        return mean_obj
+
+    if mode == "replicated_spatial_noop_mean":
         rep_dir = Path(ev.get("control_replicate_cache_dir", "experiments/proposer_replicated_controls"))
         mean_path = rep_dir / f"rep_ctrl_mean_seed_{seed}.json"
         if mean_path.is_file():
@@ -819,24 +955,7 @@ def ensure_control_run(seed: int, proposer_params: Dict[str, Any]) -> Dict[str, 
                 r_obj = run_window_from_snapshot(seed, proposer_params, candidate_rule=dummy_rule)
                 rp.write_text(json.dumps(r_obj, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             rs.append(r_obj)
-        n_rep = len(rs)
-        mean_obj = {
-            "seed": seed,
-            "n_replicates": n_rep,
-            "births_mean_raw": (sum(r["births"] for r in rs) * 1_000_000) // n_rep,
-            "births": sum(r["births"] for r in rs) / n_rep,
-            "newborn_starvation": sum(r["newborn_starvation"] for r in rs) / n_rep,
-            "adult_starvation_15plus": sum(r["adult_starvation_15plus"] for r in rs) / n_rep,
-            "all_starvation": sum(r["all_starvation"] for r in rs) / n_rep,
-            "senescence_deaths": sum(r["senescence_deaths"] for r in rs) / n_rep,
-            "newborn_starvation_per_100_births_raw": sum(r["newborn_starvation_per_100_births_raw"] for r in rs) // n_rep,
-            "all_starvation_per_100_births_raw": sum(
-                r.get("all_starvation_per_100_births_raw", (int(r["all_starvation"]) * 100 * 1_000_000) // max(1, int(r["births"])))
-                for r in rs
-            ) // n_rep,
-            "mean_population_raw": sum(r["mean_population_raw"] for r in rs) // n_rep,
-            "mean_age_at_death_ticks_raw": sum(r["mean_age_at_death_ticks_raw"] for r in rs) // n_rep,
-        }
+        mean_obj = _aggregate_control_replicates(seed, rs, mode)
         mean_path.write_text(json.dumps(mean_obj, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         return mean_obj
 

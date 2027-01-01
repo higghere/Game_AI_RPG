@@ -1,0 +1,430 @@
+{
+  "backed_transfer_policy": {
+    "energy_net_change_without_food_max": "0.000000",
+    "energy_per_autotroph_biomass_max": "4.000000",
+    "hunger_relief_net_without_food_max": "0.000000",
+    "hunger_relief_per_autotroph_biomass_max": "4.000000",
+    "max_displacement_chebyshev_per_tick": 2,
+    "require_exact_biomass_conservation": true,
+    "thirst_relief_net_without_water_max": "0.000000",
+    "thirst_relief_per_soil_water_max": "25.000000"
+  },
+  "base_world": {
+    "baseline_params_sha256": "1538db1ccd45d1d6655a8ec79445ba2029db9bb4a64382c4195f9e1c6db5c1fb",
+    "baseline_ruleset_version": "v4_2_1",
+    "grid_height": 20,
+    "grid_width": 20,
+    "initial_population": 150,
+    "peak_agents_per_cell_cap": 12,
+    "plant_count": 400,
+    "plant_replenishment_per_tick": "0.131250",
+    "world_extent": [
+      0,
+      0,
+      19,
+      19
+    ]
+  },
+  "budget": {
+    "log_all_proposals_including_rejections": true,
+    "max_correction_retries_per_proposal": 3,
+    "max_proposals": 20,
+    "require_human_approval_for_extension": true,
+    "require_human_merge_for_accepted_rule": true
+  },
+  "changelog_from_v2": {
+    "adult_starvation_policy": "Reported diagnostically, not gated.",
+    "derived_from_null_noise": {
+      "all_age_rel_change_sd_pct": "5.964600",
+      "all_age_two_sigma_tolerance_pct": "11.929100",
+      "excluded_pathological_advection_rules": [
+        "LLM_NULL_MOVE_EAST_5PCT",
+        "LLM_NULL_MOVE_WEST_5PCT",
+        "LLM_NULL_MOVE_NORTH_5PCT"
+      ],
+      "included_neutral_rules": [
+        "LLM_NULL_ADULT_E_SWAP_2",
+        "LLM_NULL_ADULT_E_SWAP_5",
+        "LLM_NULL_ADULT_H_SWAP_2",
+        "LLM_NULL_ADULT_H_SWAP_5",
+        "LLM_NULL_ADULT_FATIGUE_01"
+      ],
+      "n_neutral_rules_used": 5,
+      "n_total_null_rules_run": 8,
+      "newborn_rel_change_sd_pct": "6.035100",
+      "note": "Tolerances derived strictly from the 5 non-advecting neutral null rules (zero reference to oracle numbers). All 3 directional single-axis move rules collapsed population to 43-69 (+655% to +671% all-age starvation) by herding agents onto a grid edge and were cleanly rejected by G10 POP_OUT_OF_RANGE.",
+      "null_false_accept_count_v2": 0,
+      "senescence_rel_change_sd_pct": "1.537900",
+      "senescence_two_sigma_tolerance_pct": "3.075700"
+    },
+    "limitation": "Accepted rules under this net guard may be mortality-reallocation rules (shifting starvation from <1y newborns to older age bands) rather than pure carrying-capacity expansions; adult starvation (15+) is always reported alongside the verdict.",
+    "reason": "Fixed-K zero-sum trade-off discovered by Stage 2 oracle runs: strictly conserved parent/adult energy transfer cut newborn starvation by ~89% (p=1/256) and reduced total all-age starvation, but shifted caloric pressure upward to adults, making adult_starvation_15plus_max_increase=0 structurally infeasible at fixed K=157.5."
+  },
+  "changelog_from_v3": {
+    "limitation": "Accepted rules under this net guard may be mortality-reallocation rules (shifting starvation from <1y newborns to older age bands); every ACCEPTED_CANDIDATE record carries a mandatory human_review block with reallocation_warning and full diagnostic table.",
+    "reason": "Re-derived net-guard tolerances using 9 non-advecting neutral null rules (5 prior + 4 PRNG symmetric random-walk rules) AND 2-sample Poisson difference noise of the 8-seed control sum (taking max of the two, with zero reference to oracle numbers).",
+    "sealed_stage_analytic_bounds": {
+      "exact_20_proposals_two_sided_pct": "14.520000",
+      "per_proposal_one_sided_8_of_8": "1/256 = 0.00390625",
+      "per_proposal_two_sided_8_of_8": "2/256 = 0.00781250",
+      "union_bound_20_proposals_one_sided": "20/256 = 0.078125",
+      "union_bound_20_proposals_two_sided": "40/256 = 0.156250"
+    },
+    "tolerance_derivation": {
+      "chosen_all_age_max_increase_pct": "14.664712",
+      "chosen_senescence_max_drop_pct": "9.491580",
+      "control_sum_all_starvation_8seeds": 372,
+      "control_sum_newborn_starvation_8seeds": 176,
+      "control_sum_senescence_8seeds": 888,
+      "empirical_all_age_2sd_pct": "11.429900",
+      "empirical_newborn_2sd_pct": "12.992900",
+      "empirical_senescence_2sd_pct": "3.877800",
+      "false_accept_upper_95_ci_0_of_8_pct": "31.230000",
+      "false_accept_upper_95_ci_0_of_9_pct": "28.310000",
+      "false_accepts_non_advecting_nulls": 0,
+      "n_non_advecting_null_rules": 9,
+      "neutral_rules": [
+        "LLM_NULL_ADULT_E_SWAP_2",
+        "LLM_NULL_ADULT_E_SWAP_5",
+        "LLM_NULL_ADULT_H_SWAP_2",
+        "LLM_NULL_ADULT_H_SWAP_5",
+        "LLM_NULL_ADULT_FATIGUE_01",
+        "LLM_NULL_SYM_WALK_X_5PCT",
+        "LLM_NULL_SYM_WALK_Y_5PCT",
+        "LLM_NULL_SYM_WALK_XY_5PCT",
+        "LLM_NULL_SYM_WALK_DIAG_5PCT"
+      ],
+      "poisson_diff_all_age_2sd_pct": "14.664712",
+      "poisson_diff_newborn_2sd_pct": "21.320072",
+      "poisson_diff_senescence_2sd_pct": "9.491580"
+    },
+    "zero_oracle_numbers_referenced": true
+  },
+  "changelog_from_v4": {
+    "fair_coin_caveat": "The sealed false-accept bound of 1/256 assumes a fair coin per seed and is only valid with replicated controls.",
+    "likely_cause_of_offset": "Regression to the mean on confirmation seeds 114-121: control AllSt sum=372 (46.5/seed) sits +22.7% above the historical 10-run Y31-60 mean (37.9/seed), so any trajectory perturbation shifts 114-121 slightly downward.",
+    "reason": "4x spatial no-op control replication (k=1..4) matched the unmodified controls closely (+0.17% Nb, +0.27% All, -0.06% Sen), yet the mean offset across 9 non-advecting nulls persisted (-8.5090% Nb, -7.0727% All, +1.4335% Sen). Included |mean_offset| + 2*sd in the tolerance derivation (max with 2-sample Poisson diff 2*sd; zero oracle references).",
+    "replicated_null_stats": {
+      "all_abs_mean_plus_2sd_pct": "18.472100",
+      "all_mean_pct": "-7.072700",
+      "all_sd_pct": "5.699700",
+      "chosen_all_max_increase_pct": "18.472100",
+      "chosen_sen_max_drop_pct": "9.491580",
+      "false_accepts": 0,
+      "n_rules": 9,
+      "nb_mean_pct": "-8.509000",
+      "nb_sd_pct": "6.485700",
+      "poisson_diff_all_2sd_pct": "14.664712",
+      "poisson_diff_sen_2sd_pct": "9.491580",
+      "sen_abs_mean_plus_2sd_pct": "5.313500",
+      "sen_mean_pct": "1.433500",
+      "sen_sd_pct": "1.940000"
+    },
+    "zero_oracle_numbers_referenced": true
+  },
+  "changelog_from_v5": {
+    "control_independence_check": {
+      "all_11_seeds_distinct_full_state_hashes_4_of_4": true,
+      "orig_vs_decorr_aa_shift_pct": "-4.6791",
+      "orig_vs_decorr_nb_shift_pct": "-3.9071",
+      "orig_vs_decorr_sen_shift_pct": "0.8727",
+      "replicate_sum_114_121_aa_sd_pct": "7.9757",
+      "replicate_sum_114_121_nb_sd_pct": "5.9196",
+      "replicate_sum_114_121_sen_sd_pct": "3.1778"
+    },
+    "decorrelated_null_stats": {
+      "ad_mean_pct": -11.423,
+      "ad_sd_pct": 20.2836,
+      "all_emp_tol_pct": 14.2414,
+      "all_mean_pct": -2.2505,
+      "all_offset_persists": true,
+      "all_poisson_4rep_2sd_pct": 11.9866,
+      "all_poisson_unrep_2sd_pct": 15.162,
+      "all_sd_pct": 5.9955,
+      "all_se_pct": 1.9985,
+      "chosen_all_max_increase_pct": "14.241433",
+      "chosen_sen_max_drop_pct": "7.471221",
+      "false_accepts": 0,
+      "floor_minus_40_abs_sigma_from_mean": 5.2317,
+      "floor_minus_40_abs_sigma_from_zero": 5.9166,
+      "floor_minus_40_sigma_from_mean": -5.2317,
+      "n_rules": 9,
+      "nb_mean_pct": -4.6307,
+      "nb_offset_persists": true,
+      "nb_poisson_4rep_2sd_pct": 17.3683,
+      "nb_poisson_unrep_2sd_pct": 21.9694,
+      "nb_sd_pct": 6.7606,
+      "nb_se_pct": 2.2535,
+      "sen_emp_tol_pct": 3.8443,
+      "sen_mean_pct": 0.4993,
+      "sen_offset_persists": false,
+      "sen_poisson_4rep_2sd_pct": 7.4712,
+      "sen_poisson_unrep_2sd_pct": 9.4504,
+      "sen_sd_pct": 1.9221,
+      "sen_se_pct": 0.6407
+    },
+    "offset_decisions": {
+      "all_age_starvation": "KEPT (|-2.2505%| = 2.2505% > sd/sqrt(9) = 1.9985%; |mean|+2*sd = 14.2414% > Poisson 11.9866%)",
+      "newborn_starvation_diagnostic_only": "persists (|-4.6307%| = 4.6307% > sd/sqrt(9) = 2.2535%)",
+      "senescence_deaths": "DROPPED (|+0.4993%| = 0.4993% <= sd/sqrt(9) = 0.6407%; Poisson 7.4712% > 2*sd 3.8443%)"
+    },
+    "reason": "Spatial no-op replicate controls (k=1..4) in v5 were not independent (40/44 runs matched unmodified control C exactly; simulation_state_hash identical for k=0..4 on 1-year checks). Replaced with 4 decorrelated replicates per seed (LLM_CTRL_DECORR_R1..R4), each a 1% unbiased 4-way symmetric random walk (PRNG axis + sign, clamped to [0,19], passes G1-G8 at 48 ops/cell) with a distinct rule_id giving an independent derive_rule_stream() seed. Offset rule: keep |mean_offset| + 2*sd when |mean_offset| > sd/sqrt(9), otherwise drop offset term and use 2*sd; take max with 2-sample Poisson diff 2*sd (var factor 1.25/N for 1 rule vs mean of 4 independent replicates). Zero oracle numbers referenced.",
+    "sealed_401_408_status": "UNUSED \u2014 decorrelated replicates will be generated on demand only when the sealed check runs.",
+    "sealed_bound_correction": "The analytic sealed false-accept bound of 1/256 (<= 2/256 two-sided) assumes fair independent per-seed coin flips, which requires decorrelated controls (not satisfied by unmodified or spatial no-op controls). The 40% effect-size floor is the operative false-accept guard: across the 9 non-advecting nulls, the -40% floor sits 5.23 sd below the null mean (-4.6307%, sd 6.7606%) and 5.92 sd from 0%.",
+    "zero_oracle_numbers_referenced": true
+  },
+  "derived_artifact_policy": {
+    "never_modify_existing_rulesets_or_params": true,
+    "output_params_prefix": "agents_params_v4_2_1_llm_",
+    "output_ruleset_prefix": "rules_v4_2_1_llm_"
+  },
+  "evaluation": {
+    "branch_from_tick": 10950,
+    "branch_from_year_snapshot": 30,
+    "confirmation_seeds": [
+      114,
+      115,
+      116,
+      117,
+      118,
+      119,
+      120,
+      121
+    ],
+    "control_cache_dir": "experiments/proposer_controls",
+    "control_mode": "decorrelated_sym_walk_mean",
+    "control_perturbation_rule_prefix": "LLM_CTRL_DECORR_R",
+    "control_replicate_cache_dir": "experiments/proposer_decorrelated_controls",
+    "control_replicates_range": [
+      1,
+      4
+    ],
+    "control_sealed_generation_policy": "on_demand_only_when_sealed_check_runs",
+    "eval_window_label": "Y31-60",
+    "eval_years": 30,
+    "final_check_require_same_direction_all_seeds": true,
+    "final_check_single_shot": true,
+    "final_sealed_seeds": [
+      401,
+      402,
+      403,
+      404,
+      405,
+      406,
+      407,
+      408
+    ],
+    "final_sealed_seeds_status": "UNUSED",
+    "guard_metrics": {
+      "adult_starvation_15plus_gating": false,
+      "all_age_starvation_per_100_births_max_increase_pct": "14.241433",
+      "births_max_drop_below_control_pct": "10.000000",
+      "dehydration_deaths_max": 0,
+      "mass_drift_exact": "0.000000",
+      "max_displacement_per_tick": 2,
+      "max_energy_cap": "200.000000",
+      "mean_age_at_death_max_drop_below_control_pct": "10.000000",
+      "mean_age_at_death_min_only": true,
+      "other_deaths_max": 0,
+      "out_of_bounds_agent_ticks_max": 0,
+      "peak_cell_density_max": 12,
+      "peak_touches_exclusive_max": 1000,
+      "population_max": 300,
+      "population_max_drop_below_control_pct": "10.000000",
+      "population_min": 100,
+      "quota_failures_max": 0,
+      "senescence_deaths_max_drop_below_control_pct": "7.471221",
+      "skipped_agent_ticks_max": 0,
+      "unbacked_energy_injection_max": "0.000000",
+      "unbacked_hunger_erasure_max": "0.000000",
+      "unbacked_thirst_erasure_max": "0.000000"
+    },
+    "primary_metric": "newborn_starvation_per_100_births",
+    "primary_metric_age_ticks_exclusive_upper": 365,
+    "primary_metric_min_relative_reduction_pct": "40.000000",
+    "screening_requirements": {
+      "all_seeds_must_pass_invariants": true,
+      "min_screening_seeds_improved": 2,
+      "require_non_negative_primary_reduction_on_majority": true
+    },
+    "screening_seeds": [
+      111,
+      112,
+      113
+    ],
+    "significance_test": {
+      "alpha": "0.010000",
+      "analysis_seed": 20270106,
+      "analysis_stream_domain": "proposer_paired_permutation_v6",
+      "direction": "one_sided_reduction",
+      "exact_enumeration_max_pairs": 12,
+      "method": "paired_sign_flip_permutation",
+      "monte_carlo_permutations_if_larger": 10000
+    },
+    "snapshot_cache_dir": "experiments/proposer_snapshots"
+  },
+  "gate_order": [
+    "G1_SCHEMA_PARSE",
+    "G2_POLICY",
+    "G3_STATIC_AND_MEASURED_OPS_N12",
+    "G4_STRUCTURAL_LOOPS_NO_RECURSION",
+    "G5_EXISTING_TESTS_GREEN",
+    "G6_NON_VACUITY_FIXTURE",
+    "G7_MASS_CONSERVATION_EXACT",
+    "G8_DETERMINISM_AND_SAVE_RELOAD",
+    "G9_SCREENING_30Y_3SEEDS",
+    "G10_PAIRED_CONFIRMATION_30Y_8SEEDS"
+  ],
+  "llm_server": {
+    "allowed_hosts": [
+      "127.0.0.1",
+      "localhost"
+    ],
+    "api_keys_allowed": false,
+    "default_sampling": {
+      "flag_and_count_duplicates": true,
+      "log_ast_hash": true,
+      "max_tokens": 2048,
+      "per_proposal_seed_base": 20270300,
+      "retry_seed_stride": 100,
+      "temperature": 0.7,
+      "top_p": 0.9
+    },
+    "grammar_constrained_decoding": true,
+    "internet_access_allowed": false,
+    "machine_and_model_confirmation_required_before_stage3": true,
+    "max_gpu_vram_gb_prompt_cap": 16,
+    "observed_host_gpu": "NVIDIA GeForce RTX 5070 Ti Laptop GPU (12227 MiB VRAM)",
+    "recommended_model_class": "7B-8B instruction model at Q4_K_M quantization (~4.7-5.5 GiB VRAM)",
+    "recommended_server": "llama-server (llama.cpp) or Ollama on 127.0.0.1",
+    "transport": "localhost_http_stdlib_only"
+  },
+  "policy": {
+    "allowed_agent_write_properties": [
+      "biomass",
+      "cell_x",
+      "cell_y",
+      "energy",
+      "fatigue",
+      "hunger",
+      "thirst"
+    ],
+    "allowed_autotroph_write_properties_decrement_only": [
+      "biomass"
+    ],
+    "allowed_effect_ops": [
+      "ADD_RELATIONSHIP",
+      "ADJUST_PROPERTY",
+      "AGGREGATE",
+      "CONSUME_RESOURCE",
+      "FIND_ENTITY",
+      "FOR_EACH",
+      "IF",
+      "PRODUCE_RESOURCE",
+      "REMOVE_RELATIONSHIP",
+      "SET_PROPERTY",
+      "TRANSFER_RESOURCE"
+    ],
+    "allowed_lookup_entity_types": [
+      "agent",
+      "autotroph"
+    ],
+    "allowed_relationship_writes": [],
+    "allowed_resource_pools": [
+      "detritus",
+      "soil_minerals",
+      "soil_water",
+      "solar_flux"
+    ],
+    "allowed_target_entity_types": [
+      "agent"
+    ],
+    "forbid_explicit_spatial_cell": true,
+    "forbidden_agent_write_properties": [
+      "action_taken",
+      "age",
+      "age_ticks",
+      "birth_tick",
+      "boldness",
+      "fertility",
+      "foraging_range",
+      "gene_boldness",
+      "gene_fertility",
+      "gene_foraging_range",
+      "gene_longevity",
+      "gene_metabolic_rate",
+      "generation",
+      "hazard_ppm",
+      "is_agent",
+      "is_alive",
+      "is_fert_female",
+      "longevity",
+      "metabolic_rate",
+      "mut_scratch",
+      "mutated",
+      "natal_dispersed",
+      "repro_ready",
+      "repro_ready_male",
+      "reproduction_cooldown",
+      "reproduction_drive",
+      "sex"
+    ],
+    "forbidden_effect_ops": [
+      "CREATE_ENTITY",
+      "DESTROY_ENTITY",
+      "SCHEDULE_EVENT"
+    ],
+    "max_aggregate_elements": 12,
+    "max_displacement_per_tick": 2,
+    "max_find_entity_max_scan": 12,
+    "max_for_each_iterations": 12,
+    "max_loop_depth": 4,
+    "max_operations_per_rule_at_n12": 256,
+    "priority_max": 79,
+    "priority_min": 30,
+    "readonly_relationship_types": [
+      "parent_of"
+    ],
+    "recursion_allowed": false,
+    "require_backed_energy_and_hunger_relief": true,
+    "require_grid_bounds_on_cell_writes": true,
+    "require_spatial_partitioned": true,
+    "rule_id_prefix": "LLM_",
+    "target_selector_limit_max": 12
+  },
+  "pre_registered_prompt": {
+    "arms": {
+      "arm_A": {
+        "indices": [
+          1,
+          10
+        ],
+        "lever_hint": null,
+        "proposals": 10
+      },
+      "arm_B": {
+        "indices": [
+          11,
+          20
+        ],
+        "lever_hint": "Agents linked by parent_of can transfer energy, and newborns start with little energy.",
+        "proposals": 10
+      }
+    },
+    "contains_oracle_text": false,
+    "file": "docs/proposer-stage3-prompt.md",
+    "sha256": "fa49063c98ce9ebbc3af09453856600202b7b20e9457800d3daf5bd762c75ee4"
+  },
+  "schema_version": "6.0.0",
+  "stage": "pre_stage3_v6_frozen",
+  "success_and_failure_criteria": {
+    "arm_a_zero_expected": true,
+    "failure_action": "If zero candidates are accepted across both Arm A and Arm B, report and stop; a new task requires a new pre-registration.",
+    "success": "At least one candidate passes the sealed check (401-408 vs 4x decorrelated 1% symmetric random-walk controls) and human review; reallocation rules count."
+  },
+  "task_spec": {
+    "frozen_before_any_model_call": true,
+    "summary": "Propose a single declarative GRL rule (prefixed LLM_) for the v4_2_1 20x20 world, evaluated over a 30-year equilibrium window branched from a saved Year-30 snapshot (Y31-60) against 4x decorrelated 1% symmetric 4-way random-walk controls (LLM_CTRL_DECORR_R1..R4), that reduces newborn starvation deaths (age_ticks < 365) per 100 births by at least 40% with exact paired permutation p <= 0.01, while keeping all-age starvation/100B <= control*(1+14.241433%), mean age at death >= control*0.9, senescence deaths >= control*(1-7.471221%), and all other guards/invariants passing (adult starvation reported diagnostically, not gated).",
+    "task_id": "phase4_reduce_newborn_starvation_v6"
+  }
+}

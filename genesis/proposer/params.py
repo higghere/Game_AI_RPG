@@ -18,6 +18,10 @@ FROZEN_PROPOSER_PARAMS_V1_HASH: str = (
     "51156d13253c1f1091b82720f44ddfd057a88658c9e9c6f7c1295f14ad21089a"
 )
 
+FROZEN_PROPOSER_PARAMS_V2_HASH: str = (
+    "16f5489a8166c0c75f1de32065a13d98868f8997f36a7aeacd8d74973104c843"
+)
+
 _CACHED_PARAMS: Dict[str, Dict[str, Any]] = {}
 
 
@@ -27,7 +31,7 @@ def compute_canonical_params_hash(params_dict: Dict[str, Any]) -> str:
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
-def load_proposer_params(version: str = "v1", verify_hash: bool = True) -> Dict[str, Any]:
+def load_proposer_params(version: str = "v2", verify_hash: bool = True) -> Dict[str, Any]:
     """Load, optionally hash-verify, and return the proposer parameters dictionary."""
     if verify_hash and version in _CACHED_PARAMS:
         return _CACHED_PARAMS[version]
@@ -40,7 +44,11 @@ def load_proposer_params(version: str = "v1", verify_hash: bool = True) -> Dict[
         data = json.load(f)
 
     if verify_hash:
-        expected = FROZEN_PROPOSER_PARAMS_V1_HASH if version == "v1" else None
+        expected = (
+            FROZEN_PROPOSER_PARAMS_V1_HASH if version == "v1"
+            else FROZEN_PROPOSER_PARAMS_V2_HASH if version == "v2"
+            else None
+        )
         computed = compute_canonical_params_hash(data)
         if expected is not None and computed != expected:
             raise ValueError(

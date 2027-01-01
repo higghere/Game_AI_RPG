@@ -1,0 +1,246 @@
+{
+  "backed_transfer_policy": {
+    "energy_net_change_without_food_max": "0.000000",
+    "energy_per_autotroph_biomass_max": "4.000000",
+    "hunger_relief_net_without_food_max": "0.000000",
+    "hunger_relief_per_autotroph_biomass_max": "4.000000",
+    "max_displacement_chebyshev_per_tick": 2,
+    "require_exact_biomass_conservation": true,
+    "thirst_relief_net_without_water_max": "0.000000",
+    "thirst_relief_per_soil_water_max": "25.000000"
+  },
+  "base_world": {
+    "baseline_params_sha256": "1538db1ccd45d1d6655a8ec79445ba2029db9bb4a64382c4195f9e1c6db5c1fb",
+    "baseline_ruleset_version": "v4_2_1",
+    "grid_height": 20,
+    "grid_width": 20,
+    "initial_population": 150,
+    "peak_agents_per_cell_cap": 12,
+    "plant_count": 400,
+    "plant_replenishment_per_tick": "0.131250",
+    "world_extent": [
+      0,
+      0,
+      19,
+      19
+    ]
+  },
+  "budget": {
+    "log_all_proposals_including_rejections": true,
+    "max_correction_retries_per_proposal": 3,
+    "max_proposals": 20,
+    "require_human_approval_for_extension": true,
+    "require_human_merge_for_accepted_rule": true
+  },
+  "derived_artifact_policy": {
+    "never_modify_existing_rulesets_or_params": true,
+    "output_params_prefix": "agents_params_v4_2_1_llm_",
+    "output_ruleset_prefix": "rules_v4_2_1_llm_"
+  },
+  "evaluation": {
+    "branch_from_tick": 10950,
+    "branch_from_year_snapshot": 30,
+    "confirmation_seeds": [
+      114,
+      115,
+      116,
+      117,
+      118,
+      119,
+      120,
+      121
+    ],
+    "control_cache_dir": "experiments/proposer_controls",
+    "eval_window_label": "Y31-60",
+    "eval_years": 30,
+    "final_check_require_same_direction_all_seeds": true,
+    "final_check_single_shot": true,
+    "final_sealed_seeds": [
+      401,
+      402,
+      403,
+      404,
+      405,
+      406,
+      407,
+      408
+    ],
+    "guard_metrics": {
+      "adult_starvation_15plus_max_increase": 0,
+      "births_max_drop_below_control_pct": "10.000000",
+      "dehydration_deaths_max": 0,
+      "mass_drift_exact": "0.000000",
+      "max_displacement_per_tick": 2,
+      "max_energy_cap": "200.000000",
+      "mean_age_at_death_max_deviation_pct": "10.000000",
+      "other_deaths_max": 0,
+      "out_of_bounds_agent_ticks_max": 0,
+      "peak_cell_density_max": 12,
+      "peak_touches_exclusive_max": 1000,
+      "population_max": 300,
+      "population_max_drop_below_control_pct": "10.000000",
+      "population_min": 100,
+      "quota_failures_max": 0,
+      "skipped_agent_ticks_max": 0,
+      "unbacked_energy_injection_max": "0.000000",
+      "unbacked_hunger_erasure_max": "0.000000",
+      "unbacked_thirst_erasure_max": "0.000000"
+    },
+    "primary_metric": "newborn_starvation_per_100_births",
+    "primary_metric_age_ticks_exclusive_upper": 365,
+    "primary_metric_min_relative_reduction_pct": "40.000000",
+    "screening_requirements": {
+      "all_seeds_must_pass_invariants": true,
+      "min_screening_seeds_improved": 2,
+      "require_non_negative_primary_reduction_on_majority": true
+    },
+    "screening_seeds": [
+      111,
+      112,
+      113
+    ],
+    "significance_test": {
+      "alpha": "0.010000",
+      "analysis_seed": 20270102,
+      "analysis_stream_domain": "proposer_paired_permutation_v2",
+      "arithmetic": "integer_scaled_1e6",
+      "direction": "one_sided_reduction",
+      "exact_enumeration_max_pairs": 12,
+      "method": "paired_sign_flip_permutation",
+      "monte_carlo_permutations_if_larger": 10000
+    },
+    "snapshot_cache_dir": "experiments/proposer_snapshots"
+  },
+  "gate_order": [
+    "G1_SCHEMA_PARSE",
+    "G2_POLICY",
+    "G3_STATIC_AND_MEASURED_OPS_N12",
+    "G4_STRUCTURAL_LOOPS_NO_RECURSION",
+    "G5_EXISTING_TESTS_GREEN",
+    "G6_NON_VACUITY_FIXTURE",
+    "G7_MASS_CONSERVATION_EXACT",
+    "G8_DETERMINISM_AND_SAVE_RELOAD",
+    "G9_SCREENING_30Y_3SEEDS",
+    "G10_PAIRED_CONFIRMATION_30Y_8SEEDS"
+  ],
+  "llm_server": {
+    "allowed_hosts": [
+      "127.0.0.1",
+      "localhost"
+    ],
+    "api_keys_allowed": false,
+    "default_sampling": {
+      "max_tokens": 2048,
+      "temperature": 0.2,
+      "top_p": 0.9
+    },
+    "grammar_constrained_decoding": true,
+    "internet_access_allowed": false,
+    "machine_and_model_confirmation_required_before_stage3": true,
+    "max_gpu_vram_gb_prompt_cap": 16,
+    "observed_host_gpu": "NVIDIA GeForce RTX 5070 Ti Laptop GPU (12227 MiB VRAM)",
+    "recommended_model_class": "7B-8B instruction model at Q4_K_M quantization (~4.7-5.5 GiB VRAM)",
+    "recommended_server": "llama-server (llama.cpp) or Ollama on 127.0.0.1",
+    "transport": "localhost_http_stdlib_only"
+  },
+  "policy": {
+    "allowed_agent_write_properties": [
+      "biomass",
+      "cell_x",
+      "cell_y",
+      "energy",
+      "fatigue",
+      "hunger",
+      "thirst"
+    ],
+    "allowed_autotroph_write_properties_decrement_only": [
+      "biomass"
+    ],
+    "allowed_effect_ops": [
+      "ADD_RELATIONSHIP",
+      "ADJUST_PROPERTY",
+      "AGGREGATE",
+      "CONSUME_RESOURCE",
+      "FIND_ENTITY",
+      "FOR_EACH",
+      "IF",
+      "PRODUCE_RESOURCE",
+      "REMOVE_RELATIONSHIP",
+      "SET_PROPERTY",
+      "TRANSFER_RESOURCE"
+    ],
+    "allowed_lookup_entity_types": [
+      "agent",
+      "autotroph"
+    ],
+    "allowed_relationship_writes": [],
+    "allowed_resource_pools": [
+      "detritus",
+      "soil_minerals",
+      "soil_water",
+      "solar_flux"
+    ],
+    "allowed_target_entity_types": [
+      "agent"
+    ],
+    "forbid_explicit_spatial_cell": true,
+    "forbidden_agent_write_properties": [
+      "action_taken",
+      "age",
+      "age_ticks",
+      "birth_tick",
+      "boldness",
+      "fertility",
+      "foraging_range",
+      "gene_boldness",
+      "gene_fertility",
+      "gene_foraging_range",
+      "gene_longevity",
+      "gene_metabolic_rate",
+      "generation",
+      "hazard_ppm",
+      "is_agent",
+      "is_alive",
+      "is_fert_female",
+      "longevity",
+      "metabolic_rate",
+      "mut_scratch",
+      "mutated",
+      "natal_dispersed",
+      "repro_ready",
+      "repro_ready_male",
+      "reproduction_cooldown",
+      "reproduction_drive",
+      "sex"
+    ],
+    "forbidden_effect_ops": [
+      "CREATE_ENTITY",
+      "DESTROY_ENTITY",
+      "SCHEDULE_EVENT"
+    ],
+    "max_aggregate_elements": 12,
+    "max_displacement_per_tick": 2,
+    "max_find_entity_max_scan": 12,
+    "max_for_each_iterations": 12,
+    "max_loop_depth": 4,
+    "max_operations_per_rule_at_n12": 256,
+    "priority_max": 79,
+    "priority_min": 30,
+    "readonly_relationship_types": [
+      "parent_of"
+    ],
+    "recursion_allowed": false,
+    "require_backed_energy_and_hunger_relief": true,
+    "require_grid_bounds_on_cell_writes": true,
+    "require_spatial_partitioned": true,
+    "rule_id_prefix": "LLM_",
+    "target_selector_limit_max": 12
+  },
+  "schema_version": "2.0.0",
+  "stage": "stage2_gates_and_validation",
+  "task_spec": {
+    "frozen_before_any_model_call": true,
+    "summary": "Propose a single declarative GRL rule (prefixed LLM_) for the v4_2_1 20x20 world, evaluated over a 30-year equilibrium window branched from a saved Year-30 snapshot (Y31-60), that reduces newborn starvation deaths (age_ticks < 365) per 100 births by at least 40% relative to paired cached control runs with exact paired permutation p <= 0.01, without degrading any guard metric or violating backed-transfer, displacement (<= 2 cells/tick), mass conservation, determinism, or execution quotas.",
+    "task_id": "phase4_reduce_newborn_starvation_v2"
+  }
+}

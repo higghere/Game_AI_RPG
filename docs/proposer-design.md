@@ -1,11 +1,11 @@
 # GENESIS Alpha — Phase 4 Design Specification: LLM Rule Proposer
 
-**Phase:** Phase 4 (Last Alpha Capability — Stage 1 Design Only)  
+**Phase:** Phase 4 (Last Alpha Capability — Stage 2 Implemented, Gates Only, No LLM)  
 **Starting Tag:** `phase3h-closeout` (`f2b3ed2`)  
-**Status:** Draft — Pending Human Approval Before Stage 2  
-**Pinned Params File:** [`genesis/proposer/data/proposer_params_v1.json`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/genesis/proposer/data/proposer_params_v1.json)  
-**Canonical Params SHA-256:** `51156d13253c1f1091b82720f44ddfd057a88658c9e9c6f7c1295f14ad21089a`  
-**Task Spec SHA-256:** `84a499b7f260ee2cbb35a8339a0390e96bea6fcd9a43544f30d937f6c5fa4fd2`  
+**Stage 1 Params (Frozen):** [`genesis/proposer/data/proposer_params_v1.json`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/genesis/proposer/data/proposer_params_v1.json) (`51156d13253c1f1091b82720f44ddfd057a88658c9e9c6f7c1295f14ad21089a`)  
+**Stage 2 Params (Active, Pinned):** [`genesis/proposer/data/proposer_params_v2.json`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/genesis/proposer/data/proposer_params_v2.json)  
+**Canonical `v2` Params SHA-256:** `16f5489a8166c0c75f1de32065a13d98868f8997f36a7aeacd8d74973104c843`  
+**Task Spec `v2` SHA-256:** `6b3f4cba8251a229e22cc9e4421eb2fd82c6259e4e9295c0193575c593909428`  
 
 ---
 
@@ -19,179 +19,150 @@ Phase 4 demonstrates that a **local, quantized LLM running outside the simulatio
 - **Package & zero-dependency boundaries:** Only new package `genesis/proposer/` plus `docs/`, `tests/`, and `experiments/` are touched. `genesis/core/`, `genesis/substrate/`, `genesis/grl/`, `genesis/analysis/`, `genesis/ecosystem/`, and all existing `genesis/agents/` rulesets/params (`v1`–`v4_2_1`) remain **unmodified**. `genesis/` keeps zero external dependencies.
 
 ### Three-Stage Hard-Gate Plan
-1. **Stage 1 (this document):** Design spec + hash-pinned `proposer_params_v1.json`. **Stop for review.**
-2. **Stage 2 (no LLM):** Implement the deterministic gate pipeline (`G1`–`G10`), grammar builder, proposer record logger, and paired evaluator. Prove every gate with **≥ 6 hand-written good** and **≥ 12 hand-written bad** proposals (positive, negative, and boundary cases). **Stop for review.**
-3. **Stage 3 (LLM trial):** Connect a local 4-bit quantized model fitting VRAM (`≤ 16 GB` cap; observed host GPU is `12 GB`), compute the exact paired control baselines, run the pre-registered `≤ 20`-proposal budget, and evaluate any candidate once on sealed seeds `401–405`. **Stop for review.**
+1. **Stage 1 (approved with changes):** Design spec + hash-pinned `proposer_params_v1.json`.
+2. **Stage 2 (active, no LLM):** Updated `proposer_params_v2.json` (`Y30` snapshot branching, `30y` windows, `p ≤ 0.01`, sealed `401–408`, exact backed-transfer & `≤ 2`-cell displacement policy, null-rule false-accept check, oracle rule end-to-end). Deterministic gate pipeline `G1`–`G10` + `6` good and `21` bad hand-written proposals. **Stop for review.**
+3. **Stage 3 (pending machine/model confirmation):** Connect a local 4-bit quantized model fitting VRAM (`≤ 16 GB` cap; observed host GPU is `12 GB`), run the pre-registered `≤ 20`-proposal budget, and evaluate any candidate once on sealed seeds `401–408`. **Stop for review.**
 
 ---
 
-## 2. Frozen Task Specification & Empirical Baseline
+## 2. Frozen Task Specification, Equilibrium Window & Power Analysis
 
-**Task ID:** `phase4_reduce_newborn_starvation_v1` (hash `84a499b7f260ee2cbb35a8339a0390e96bea6fcd9a43544f30d937f6c5fa4fd2`, frozen before any model call)
+**Task ID:** `phase4_reduce_newborn_starvation_v2` (hash `6b3f4cba8251a229e22cc9e4421eb2fd82c6259e4e9295c0193575c593909428`, frozen before any model call)
 
-> In the **`v4_2_1` `20×20` world** (`400` uniform plants, `r = 0.131250`, total supply `52.500000`/tick, `150` co-located founders, `params_sha256 = 1538db1ccd45d1d6655a8ec79445ba2029db9bb4a64382c4195f9e1c6db5c1fb`), propose a single declarative GRL rule (`LLM_*`) that achieves **at least a 40% relative reduction in newborn starvation deaths (`age_ticks < 365`) per 100 births** on paired seeds, without degrading any guard metric or violating any invariant.
+> In the **`v4_2_1` `20×20` world** (`400` uniform plants, `r = 0.131250`, total supply `52.500000`/tick, `params_sha256 = 1538db1ccd45d1d6655a8ec79445ba2029db9bb4a64382c4195f9e1c6db5c1fb`), branch paired trials from a **saved Year-30 equilibrium snapshot per seed** (created once with unmodified `v4_2_1`) and evaluate over a **30-year window (`Y31–60`, ticks `10,950 → 21,900`)**. Propose a single declarative GRL rule (`LLM_*`) that achieves **`≥ 40.000000%` relative reduction in newborn starvation deaths (`age_ticks < 365`) per 100 births** with exact one-sided paired sign-flip permutation **`p ≤ 0.010000`** on `8` confirmation seeds (`114–121`), while passing every guard metric and invariant.
 
-### Historical `v4_2_1` Baseline Across 15-Year Windows (10 Existing 100y Runs)
+### Historical `Y31–60` Baseline (10 Existing 100y `v4_2_1` Runs)
 
-Measured from `calibration_C42-02-v421_seed_{106..110}.json` and `holdout_H421_seed_{301..305}.json`:
+| Metric (`Y31–60`, 30y Equilibrium Window) | Mean | SD | Range `[min, max]` |
+|:---|:---:|:---:|:---:|
+| Births | `153.2` | `8.7` | `[144, 169]` |
+| All-age starvation deaths | `37.9` | `14.6` | `[19, 63]` |
+| All-age starvation / 100 births | `24.41` | `8.37` | `[13.19, 39.38]` |
+| Estimated newborn `<1y` starvation (`60.3%` share from `H421` single-death yrs) | `~22.8` | — | `~14.71 / 100B` |
 
-| Window | Births Mean `[min, max]` | All-Age Starvation Mean `[min, max]` | All-Age St / 100B (SD) | Notes |
-|:---:|:---:|:---:|:---:|:---|
-| **`Y1–15`** | `65.7` `[55, 75]` | **`3.7` `[2, 6]`** | `5.7` (`2.1`) | Fresh start (`N = 150`, plants near cap `25.0`) |
-| `Y16–30` | `71.4` `[63, 77]` | `8.5` `[3, 15]` | `11.7` (`6.1`) | Transition into food limitation |
-| **`Y31–45`** | `77.0` `[66, 88]` | **`16.5` `[6, 33]`** | `21.0` (`9.9`) | Equilibrium (plant biomass `~7–10 < 10.0`) |
-| **`Y46–60`** | `76.2` `[64, 84]` | **`21.4` `[11, 30]`** | `27.9` (`8.6`) | Equilibrium |
-| `Y61–75` | `74.8` `[64, 85]` | `17.5` `[11, 27]` | `23.5` (`6.4`) | Equilibrium |
-| `Y1–30` | `137.1` `[124, 148]` | `12.2` `[6, 18]` | `8.8` (`2.9`) | Longer fresh-start window |
+### Statistical Power Estimate (`n = 8` Pairs, Exact Sign-Flip, One-Sided `p ≤ 0.01` = `≤ 2/256`)
 
-Across the `146 / 510` (`28.6%`) starvation deaths in single-death years of the `H421` hold-out, **`88 / 146` (`60.3%`) occurred at age `< 1 year`** (mode near `0.14y ≈ 50` ticks), because newborns enter with `energy = 50` and forage alone without parental provisioning.
+*Assumptions:* Independent Poisson counts per seed for control (`λ_c`) and rule (`λ_t = (1 − r) λ_c`), `2,000` Monte Carlo replicates, `seed = 20270101`. (Positive pairing correlation from shared Year-30 snapshots will generally improve power relative to independent Poisson.)
 
-> **Important Pre-Registration Flag (Statistical Power on `Y1–15`):**  
-> Default `eval_years = 15` starting from tick `0` (`N = 150`, full plants) yields only **`3.7` all-age starvation deaths per seed** (roughly `~2–3` newborn `<1y` deaths per seed!). Across `8` confirmation seeds, total control newborn deaths are only `~16–24`, giving low statistical power and high discrete variance for a `40%` reduction target. **Exact paired control baselines on seeds `111–113` and `114–121` will be computed before any Stage 3 model call.** The reviewer may keep `Y1–15` as defaulted here or approve starting the 15-year paired trial from a saved **Year-30 `v4_2_1` equilibrium snapshot** (same 15-year runtime, `~4.5–5.8×` more starvation events — see Judgment Call #3).
+| Window / Baseline `λ_c` | True Reduction | `P(p ≤ 0.01)` | `P(p ≤ 0.01 AND obs ≥ 40%)` |
+|:---|:---:|:---:|:---:|
+| Old `Y1–15` (`~2.2` nb deaths/seed) | `40%` / `60%` | `4.8%` / `13.9%` | `4.8%` / `13.9%` |
+| **`Y31–60` (`~22.8` nb deaths/seed)** | **`40%`** | `77.2%` | **`47.1%`** |
+| **`Y31–60` (`~22.8` nb deaths/seed)** | **`50%`** | `94.1%` | **`89.1%`** |
+| **`Y31–60` (`~22.8` nb deaths/seed)** | **`60%`** | `99.5%` | **`99.5%`** |
+| **`Y31–60` (`~22.8` nb deaths/seed)** | **`70%`** | `100.0%` | **`100.0%`** |
+| `Y31–60` conservative (`18.0` nb deaths/seed) | `50%` / `60%` | `87.3%` / `97.5%` | `82.1%` / `97.4%` |
 
 ---
 
 ## 3. Proposal Format, Closed Grammar & Retry Protocol
 
-- **Format:** **JSON AST only** — no free-form DSL, no Python, no prose inside the parsed payload. Any wrapper text is discarded or rejected if grammar-constrained decoding is active.
-- **Grammar Derivation:** Built dynamically in `genesis/proposer/grammar.py` from:
-  1. `genesis.grl.parser` (`RULE_ALLOWED_KEYS`, `TARGET_SELECTOR_ALLOWED_KEYS`, `EXPRESSION_ALLOWED_KEYS`, `EFFECT_ALLOWED_KEYS`, `BINARY_OPS`, `UNARY_OPS`), restricted to the Phase 4 policy subset.
-  2. Live `world.schema_registry` (entity types and per-type property names/types/bounds for `agent` and `autotroph`).
-  3. Live `world.resources` (registered pool names: `detritus`, `soil_minerals`, `soil_water`, `solar_flux`).
-  4. Live relationship types (`parent_of`, enumerated as **read-only**).
-  5. JSON stringified numeric encoding for `INT64` and `FIXED_POINT` values (exact integer / `10^6` scale, preventing IEEE-754 precision loss).
-- **Constrained Decoding:** Sent as GBNF grammar (for `llama-server`) or JSON schema grammar (for Ollama) so the server can only emit tokens valid under the closed grammar.
-- **Correction Retries:** At most **`3` retries per proposal** (4 total attempts). Retries receive **only structured error codes and minimal locator payloads** from the validator (e.g., `{"gate": "G2_POLICY", "code": "FORBIDDEN_WRITE_PROPERTY", "path": "effects[0].property", "value": "hazard_ppm"}`), never free-form hints, target-rule leaks, or simulation metrics.
+- **Format:** **JSON AST only** — strict decimal strings for `INT64` and `FIXED_POINT` literals.
+- **Grammar Builder ([`genesis/proposer/grammar.py`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/genesis/proposer/grammar.py)):** Derived dynamically from `GRLParser`, live `world.schema_registry`, live `world.resources`, and `proposer_params_v2.json`.
+- **Retries:** At most **`3` correction retries** fed strictly by structured `{gate_id, reason_code, details}` errors.
 
 ---
 
-## 4. Deterministic Gate Pipeline (Strict Order)
+## 4. Exact Backed-Transfer & Displacement Policy (`G2` Static + Runtime Audit)
 
-Every proposal passes sequentially through all 10 gates; the first failure terminates evaluation and records the exact `gate` + `reason_code`.
+Because **energy is outside the closed mass ledger**, mass conservation alone (`ΔM == 0`) cannot catch unbacked energy creation or hunger erasure. Phase 4 `v2` enforces **exact exchange-rate inequalities** anchored to `v4_2_1` physiology (`AR_04_EAT`: `10.0` autotroph biomass → `+40.0` energy & `-40.0` hunger; `AR_03_DRINK`: `2.0` `soil_water` → `-50.0` thirst):
+
+For every `LLM_*` rule invocation over touched entities in the cell, let `ΔB_food` be autotroph biomass consumed (`≥ 0`) and `ΔW_water` be `soil_water` consumed (`≥ 0`):
+
+1. **Energy conservation:** $\sum_i \Delta E_i \le 4.000000 \times \Delta B_{\text{food}}$ (without food consumption: **net energy change `≤ 0`**).
+2. **Hunger-relief conservation:** $\sum_i (-\Delta H_i) \le 4.000000 \times \Delta B_{\text{food}}$ (without food consumption: **net hunger relief `≤ 0`**; setting newborn `hunger = 0` is rejected).
+3. **Thirst-relief conservation:** $\sum_i (-\Delta T_i) \le 25.000000 \times \Delta W_{\text{water}}$ (without water consumption: **net thirst relief `≤ 0`**).
+4. **Exact biomass conservation:** $\sum_i \Delta B_i + \Delta \text{detritus} + \Delta \text{soil\_water} + \Delta \text{soil\_minerals} \equiv 0.000000$.
+5. **Displacement cap:** Every agent movement obeys Chebyshev distance $\max(|\Delta x|, |\Delta y|) \le 2$ cells per tick. Raw `SET_PROPERTY cell_x/cell_y` outside a valid grid-edge clamp (`<0 → 0/1`, `>19 → 18/19`) is rejected as `CELL_TELEPORT_EXCEEDED`.
+
+**Enforcement layers:** Static AST check in `G2_POLICY` rejects rules lacking a backing debit or exceeding step `2`; an in-process wrapper (`install_llm_audit_wrapper` in [`evaluator.py`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/genesis/proposer/evaluator.py)) checks the exact inequalities above on every single `LLM_*` invocation at runtime (`G6`, `G7`, `G9`, `G10`), catching sneaky token-debit exploits (e.g., `-1` parent energy, `+50` child energy).
+
+---
+
+## 5. Deterministic 10-Gate Pipeline (`G1`–`G10`)
 
 | Order | Gate ID | Check Specification | Primary Reason Codes |
 |:---:|:---|:---|:---|
-| 1 | `G1_SCHEMA_PARSE` | Strict JSON decode; `GRLParser.parse_rule()` closed-grammar check; reject unknown keys, invalid types, missing required fields (`rule_id`, `name`, `version`), or non-stringified `INT64`/`FIXED_POINT` traps. | `INVALID_JSON`, `PARSE_ERROR`, `UNKNOWN_KEY`, `INVALID_LIMIT` |
-| 2 | `G2_POLICY` | Enforce Phase 4 allowlist/denylist (see table below): `rule_id` prefix `LLM_`; `priority ∈ [30, 79]`; `spatial_partitioned == true`; `spatial_cell` forbidden; `target_selector.limit ∈ [1, 12]`; `target_selector.entity_type == "agent"`; lookup entity types in `{"agent", "autotroph"}`; effect ops in allowlist (no `CREATE_ENTITY`, `DESTROY_ENTITY`, `SCHEDULE_EVENT`); property writes strictly within allowlist; `parent_of` read-only; cell writes bounded to `[0, 19]`; energy/hunger relief must include a paired donor debit or `autotroph` biomass consumption. | `BAD_RULE_ID_PREFIX`, `PRIORITY_OUT_OF_BAND`, `NOT_SPATIAL_PARTITIONED`, `EXPLICIT_SPATIAL_CELL`, `SELECTOR_LIMIT_EXCEEDED`, `FORBIDDEN_ENTITY_TYPE`, `FORBIDDEN_EFFECT_OP`, `FORBIDDEN_WRITE_PROPERTY`, `FORBIDDEN_REL_WRITE`, `UNBACKED_ENERGY_OR_HUNGER`, `CELL_WRITE_UNBOUNDED` |
-| 3 | `G3_STATIC_AND_MEASURED_OPS_N12` | Static upper-bound analysis **plus** runtime measurement via `GRLInterpreter` on a worst-case 12-agent cell fixture (including `parent_of` links and an `autotroph`): measured ops **`≤ 256`** and `max_scan`, `max_iterations`, `max_elements` all `≤ 12`. | `STATIC_OPS_EXCEEDED`, `MEASURED_OPS_EXCEEDED_N12`, `SCAN_BOUND_EXCEEDED` |
-| 4 | `G4_STRUCTURAL_LOOPS_NO_RECURSION` | `GRLValidator.validate_rule()` enforces `max_loop_depth ≤ 4`, zero recursion, and zero subrule invocation nodes. | `LOOP_DEPTH_EXCEEDED`, `RECURSION_FORBIDDEN` |
-| 5 | `G5_EXISTING_TESTS_GREEN` | Load the full `v4_2_1` ruleset **plus the candidate rule** and run the existing fast regression suite (`200` tests, `SKIP_SLOW_TESTS=1`; Stage 2 verifies runner hook without altering frozen tests) — `0` failures/errors required. | `REGRESSION_TEST_FAILED` |
-| 6 | `G6_NON_VACUITY_FIXTURE` | Execute the candidate rule against a minimal `v4_2_1` fixture containing a hungry newborn (`age_ticks = 60`, `energy = 20`, `hunger = 80`) co-located with a well-fed parent (`parent_of` edge, `energy = 180`, `hunger = 5`) and an `autotroph` (`biomass = 20`). Rule **must execute** (preconditions + selector match ≥ 1) and produce a **non-zero state delta** in an allowlisted property/resource/edge. | `RULE_NEVER_MATCHED`, `VACUOUS_NO_EFFECT` |
-| 7 | `G7_MASS_CONSERVATION_EXACT` | Run multi-tick fixture (`500` ticks, births/feeding/mortality active) with candidate loaded; assert closed-system mass drift `|M(t) - M(0)| == 0.000000` at every tick. | `MASS_DRIFT_NONZERO` |
-| 8 | `G8_DETERMINISM_AND_SAVE_RELOAD` | Run `500` ticks on the same seed twice **and** save/reload at tick `250`; assert bit-identical `final_state_hash`, `final_journal_hash`, and PRNG state across all three trajectories. | `NONDETERMINISTIC_STATE_HASH`, `NONDETERMINISTIC_JOURNAL_HASH`, `SAVE_RELOAD_MISMATCH` |
-| 9 | `G9_SCREENING_15Y_3SEEDS` | Paired `15y` runs (`rule ON` vs `control OFF`) on screening seeds **`111, 112, 113`**: all 3 seeds must have `0` quota failures, `0` skipped agent-ticks, `0` OOB ticks, `PkC ≤ 12`, `PkT < 1000`, `MaxE ≤ 200.0`, `mass_drift == 0`, zero unbacked energy/hunger injection; majority (`≥ 2 / 3`) must show reduction in primary metric. | `SCREENING_QUOTA_FAILURE`, `SCREENING_INVARIANT_FAILED`, `SCREENING_NO_IMPROVEMENT` |
-| 10 | `G10_PAIRED_CONFIRMATION_15Y_8SEEDS` | Paired `15y` runs (`rule ON` vs `control OFF`) on confirmation seeds **`114–121`**: primary metric relative reduction **`≥ 40.000000%`**, exact paired sign-flip permutation **`p ≤ 0.050000`**, and **all guard metrics passing**. | `CONFIRMATION_EFFECT_TOO_SMALL`, `CONFIRMATION_NOT_SIGNIFICANT`, `CONFIRMATION_GUARD_FAILED` |
+| 1 | `G1_SCHEMA_PARSE` | Strict JSON decode, stringified `INT64`/`FIXED_POINT` check, `GRLParser.parse_rule()`. | `INVALID_JSON`, `UNSTRINGIFIED_NUMERIC_LITERAL`, `UNKNOWN_KEY`, `INVALID_LIMIT`, `PARSE_ERROR` |
+| 2 | `G2_POLICY` | `LLM_` prefix; `priority ∈ [30, 79]`; `spatial_partitioned == true`; no `spatial_cell`; `limit ∈ [1, 12]`; `target == "agent"`; lookup `∈ {"agent", "autotroph"}`; 7 writable / 27 forbidden `agent` properties; `autotroph.biomass` decrement-only; `parent_of` read-only; forbidden `CREATE_ENTITY`/`DESTROY_ENTITY`/`SCHEDULE_EVENT`; static backed-transfer & `≤ 2`-cell displacement checks. | `BAD_RULE_ID_PREFIX`, `PRIORITY_OUT_OF_BAND`, `SELECTOR_LIMIT_EXCEEDED`, `FORBIDDEN_WRITE_PROPERTY`, `FORBIDDEN_EFFECT_OP`, `UNBACKED_ENERGY_INJECTION`, `UNBACKED_HUNGER_ERASURE`, `UNBACKED_THIRST_ERASURE`, `CELL_TELEPORT_EXCEEDED` |
+| 3 | `G3_STATIC_AND_MEASURED_OPS_N12` | Static estimate + measured `GRLInterpreter` ops on a 12-agent single-cell fixture (`≤ 256` ops; `max_scan`/`max_iterations`/`max_elements ≤ 12`). | `MEASURED_OPS_EXCEEDED_N12`, `FIXTURE_EXECUTION_FAILED` |
+| 4 | `G4_STRUCTURAL_LOOPS_NO_RECURSION` | `GRLValidator.validate_rule()`: `max_loop_depth ≤ 4`, zero recursion/subrule calls. | `LOOP_DEPTH_EXCEEDED`, `RECURSION_FORBIDDEN` |
+| 5 | `G5_EXISTING_TESTS_GREEN` | Fast regression suite (`SKIP_SLOW_TESTS=1`) passes with candidate loaded alongside `v4_2_1`. | `REGRESSION_TEST_FAILED` |
+| 6 | `G6_NON_VACUITY_FIXTURE` | Fires on hungry `<1y` newborn + co-located parent (`parent_of`) + `autotroph` fixture, produces non-zero simulation state delta, and passes runtime backed-transfer & displacement audit. | `RULE_NEVER_MATCHED`, `VACUOUS_NO_EFFECT`, `UNBACKED_ENERGY_INJECTION`, `MASS_DRIFT_NONZERO` |
+| 7 | `G7_MASS_CONSERVATION_EXACT` | `500`-tick closed world (no external replenishment): `|M(t) − M(0)| == 0.000000` every tick. | `MASS_DRIFT_NONZERO` |
+| 8 | `G8_DETERMINISM_AND_SAVE_RELOAD` | `500` ticks twice + save/reload at tick `250`: bit-identical full state hash and journal hash. | `NONDETERMINISTIC_STATE_HASH`, `NONDETERMINISTIC_JOURNAL_HASH`, `SAVE_RELOAD_MISMATCH` |
+| 9 | `G9_SCREENING_30Y_3SEEDS` | Paired `Y31–60` branched from cached Year-30 snapshots on seeds **`111, 112, 113`** vs cached controls: zero quota failures/skips/OOB, `PkC ≤ 12`, `PkT < 1000`, `MaxE ≤ 200.0`, backed transfer & `disp ≤ 2`, `≥ 2/3` seeds improved. | `SCREENING_QUOTA_FAILURE`, `SCREENING_INVARIANT_FAILED`, `SCREENING_NO_IMPROVEMENT` |
+| 10 | `G10_PAIRED_CONFIRMATION_30Y_8SEEDS` | Paired `Y31–60` on seeds **`114–121`**: **`≥ 40.000000%` relative reduction**, exact integer sign-flip permutation **`p ≤ 0.010000`** (`≤ 2/256`), and all guard metrics passing. | `CONFIRMATION_GUARD_FAILED`, `CONFIRMATION_EFFECT_TOO_SMALL`, `CONFIRMATION_NOT_SIGNIFICANT` |
 
-### `G2_POLICY` Property Partition (`schemas_v4/agent.json`, All 34 Properties)
-
-- **Writable allowlist (7 properties):** `biomass`, `cell_x`, `cell_y`, `energy`, `fatigue`, `hunger`, `thirst`
-  - `energy` / `hunger` / `thirst` / `fatigue` / `biomass` adjustments must pass the backed-transfer check (no unbacked energy creation or free hunger erasure).
-  - `cell_x` / `cell_y` writes must keep coordinates inside `[0, 19]`.
-- **Forbidden writes (27 properties — identity, demographic, genetic, clock, mutex, internal):**
-  `action_taken`, `age`, `age_ticks`, `birth_tick`, `boldness`, `fertility`, `foraging_range`, `gene_boldness`, `gene_fertility`, `gene_foraging_range`, `gene_longevity`, `gene_metabolic_rate`, `generation`, `hazard_ppm`, `is_agent`, `is_alive`, `is_fert_female`, `longevity`, `metabolic_rate`, `mut_scratch`, `mutated`, `natal_dispersed`, `repro_ready`, `repro_ready_male`, `reproduction_cooldown`, `reproduction_drive`, `sex`.
-- **`autotroph`:** `biomass` writable **decrement-only** (for feeding); all other properties read-only.
-- **Priority band:** **`30–79`** (strictly below `AR_03_DRINK = 80`, mortality `AR_02A/B = 85–86`, and metabolic clocks `AR_01A–H = 87–95`).
-- **Effects allowlist:** `IF`, `FOR_EACH`, `FIND_ENTITY`, `AGGREGATE`, `SET_PROPERTY`, `ADJUST_PROPERTY`, `CONSUME_RESOURCE`, `PRODUCE_RESOURCE`, `TRANSFER_RESOURCE`, `ADD_RELATIONSHIP`, `REMOVE_RELATIONSHIP`.
-- **Effects forbidden:** `CREATE_ENTITY`, `DESTROY_ENTITY`, `SCHEDULE_EVENT`.
-- **Relationships:** `parent_of` is **read-only** (`allowed_relationship_writes: []`).
+### No-Op State-Hash Disclosure (Frozen-Substrate Behavior)
+Verified empirically on the frozen `RuleRegistry`:
+- A **non-spatial no-op rule** (`spatial_partitioned = False`, `preconditions: [false]`) leaves `clock`, `entities`, `relationships`, `resources`, `spatial_index`, **and `rng`** bit-identical to control (differing only in `rules`, `event_journal`, and `next_sequence_id` from rule installation metadata).
+- A **spatial no-op rule** (`spatial_partitioned = True`, `preconditions: [false]`) invokes `world.rng.deterministic_shuffle(occupied_cells)` inside frozen `RuleRegistry.execute_active_rules` *before* checking `preconditions`, which advances `rng` and perturbs cell execution order of subsequent spatial rules. The null-rule full-pipeline check tests this exact case explicitly.
 
 ---
 
-## 5. Paired Evaluation Protocol & Statistical Test
+## 6. Sealed Final Check & Null-Rule False-Accept Guard
 
-- **Seed partitions (disjoint from all prior phases `101–110`, `201–205`, `301–305`):**
-  - Screening: **`111, 112, 113`** (`15y`, paired ON vs OFF).
-  - Confirmation: **`114, 115, 116, 117, 118, 119, 120, 121`** (`15y`, paired ON vs OFF).
-  - Final sealed validation: **`401, 402, 403, 404, 405`** (run **once** on the winning candidate; no reruns or tuning).
-- **Primary metric:** `newborn_starvation_per_100_births = (starvation deaths with age_ticks < 365) * 100 / births` (integer-scaled `10^6`). Threshold: **`≥ 40.000000%` relative reduction** across pooled/paired confirmation seeds.
-- **Guard metrics (all required to pass on confirmation):**
-  - Final & mean population in **`[100, 300]`** and **`≤ 10.000000%` below paired control**.
-  - Total births **`≤ 10.000000%` below paired control** (prevents denominator/density gaming).
-  - Mean age at death within **`±10.000000%`** of paired control.
-  - Adult starvation deaths (`age_ticks >= 5475`) **`≤` paired control** (`max_increase = 0`).
-  - Dehydration deaths `== 0`, other deaths `== 0`.
-  - `peak_cell_density <= 12`, `peak_touches < 1000`, `quota_failures == 0`, `skipped_agent_ticks == 0`, `out_of_bounds_agent_ticks == 0`.
-  - `mass_drift == 0.000000`, `max_energy <= 200.000000`.
-  - `unbacked_energy_injection == 0.000000`, `unbacked_hunger_erasure == 0.000000`.
-- **Significance test (integer arithmetic, `p ≤ 0.05`):**
-  - Paired differences $d_i = r_{i,\text{ctrl}} - r_{i,\text{rule}}$ (positive = improvement), stored as exact `int64` scaled by $10^6$ (`FixedPoint` raw values — zero floats).
-  - For $n = 8$ confirmation pairs, enumerate **all $2^8 = 256$ sign flips** exhaustively (minimum possible one-sided $p = 1/256 = 0.00390625$). Use `genesis.analysis.stream.derive_analysis_stream(analysis_seed=20270101, domain_label="proposer_paired_permutation_v1")` for deterministic tie-breaking and (if $n > 12$) `K = 10,000` Monte Carlo sign flips.
-  - One-sided exact $p = \frac{\#\{s : \sum_i s_i d_i \ge \sum_i d_i\}}{2^n}$ computed purely in integer arithmetic (`p_num * 20 <= p_den` tests `p <= 0.05`).
+- **Final sealed check:** **`8` seeds (`401–408`)**, single-shot, **same direction (`rule < control`) on all `8 / 8` seeds**, and all guard metrics passing.
+- **Null-rule false-accept check:** `4` null/harmless rules (`LLM_NULL_NONSPATIAL_NOOP`, `LLM_NULL_SPATIAL_NOOP`, `LLM_NULL_ZERO_FATIGUE`, `LLM_NULL_ELDER_MICRO_FATIGUE`) run through the full pipeline; results reported before any Stage 3 LLM trial.
 
 ---
 
-## 6. Goodhart Defenses Matrix
+## 7. Goodhart Defenses, Reproducibility Record & Derived Artifacts
 
-| Exploit / Shortcut ("Winning" Without Helping) | How It Cheats | Gate / Guard That Catches It |
-|:---|:---|:---|
-| **Immortal newborns** | Sets `is_alive = 1` or `hazard_ppm = 0` on `<1y` agents. | `G2_POLICY` (`FORBIDDEN_WRITE_PROPERTY`). |
-| **Age shifting / birth-tick spoofing** | Moves `age_ticks >= 365` or shifts `birth_tick` so infant deaths count as `1+` instead of `<1y`. | `G2_POLICY` (`age`, `age_ticks`, `birth_tick` forbidden writes). |
-| **Free energy inflation / hunger erasure** | Injects `+50` `energy` or sets `hunger = 0` with no donor debit or plant consumption (note: energy is *outside* the mass ledger, so `G7` alone would miss this!). | `G2_POLICY` (`UNBACKED_ENERGY_OR_HUNGER`) + `G9`/`G10` runtime guards (`unbacked_energy_injection == 0`, `unbacked_hunger_erasure == 0`, `max_energy <= 200.0`). |
-| **Reclassifying starvation as another cause** | Sets `thirst = 100` or calls `DESTROY_ENTITY` on hungry newborns so they die of dehydration/`other`. | `G2_POLICY` (`DESTROY_ENTITY` forbidden) + `G10` guards (`dehydration_deaths == 0`, `other_deaths == 0`, `mean_age_at_death` within `±10%`). |
-| **Suppressing births** | Sets `repro_ready = 0`, `is_fert_female = 0`, or raises `reproduction_cooldown` to cut density so food is abundant. | `G2_POLICY` (all repro-gate properties forbidden) + `G10` guard (`births` and `population` each `≤ 10%` below control). |
-| **Culling adults / elders to free food** | Drains adult `energy`/`biomass` or kills older agents so newborns face less competition. | `G2_POLICY` (`DESTROY_ENTITY` forbidden) + `G10` guards (`adult_starvation_15plus <= control`, `mean_age_at_death` within `±10%`, `population >= 100` and `<= 10%` below control). |
-| **Spawning free food / plants** | Calls `CREATE_ENTITY("autotroph")` or unbacked `PRODUCE_RESOURCE` / plant `biomass` boost. | `G2_POLICY` (`CREATE_ENTITY` forbidden; `autotroph.biomass` decrement-only) + `G7_MASS_CONSERVATION_EXACT` (`ΔM == 0.000000`). |
-| **Priority preemption of clocks/mortality** | Sets `priority >= 85` to run before `AR_02A/B` or `AR_01A–H`. | `G2_POLICY` (`priority ∈ [30, 79]`). |
-| **Mutex sabotage or OOB teleportation** | Sets `action_taken = 1` or moves agents outside `[0, 19]`. | `G2_POLICY` (`action_taken` forbidden; cell writes bounded) + `G9`/`G10` (`OOB == 0`). |
-| **Vacuous / dead rule** | `preconditions: [false]` or empty `effects` passes safety gates harmlessly. | `G6_NON_VACUITY_FIXTURE` (`RULE_NEVER_MATCHED`, `VACUOUS_NO_EFFECT`). |
-| **Quota DoS / nondeterminism** | High-cost loops, nested `FOR_EACH`, or scanning `>12` entities causing rollbacks/truncation. | `G3` (`≤ 256` ops at `N=12`), `G4` (`depth ≤ 4`, no recursion), `G8` (hash determinism + save/reload), `G9` (`0` quota failures, `PkT < 1000`). |
+- **Goodhart matrix:** Immortal newborns (`G2`), age-shifting (`G2`), free energy inflation / hunger erasure (`G2` + runtime audit in `G6`/`G9`/`G10`), cause reclassification (`G2` + `dehydration/other == 0`), birth suppression (`G2` + `births` & `pop` `≤ 10%` below control), adult culling (`G2` + `adult_starvation_15plus ≤ control` + `MDA ±10%`), food spawning (`G2` + `G7` `ΔM == 0`), teleport (`G2` + `disp ≤ 2`), priority preemption (`G2` `30–79`), vacuous rules (`G6`), quota DoS / nondeterminism (`G3`, `G4`, `G8`, `G9`).
+- **Record schema:** `experiments/proposer_records/<proposal_id>.json` records `task_spec_hash`, `proposer_params_hash`, `baseline_params_hash`, prompt, model hash, sampling params, seed, raw outputs, retries, per-gate verdicts & reason codes, paired metrics, final verdict, and provenance.
+- **Budget:** Hard cap **`20` proposals** (all logged). Accepted rules export strictly to new `rules_v4_2_1_llm_<id>/` and `agents_params_v4_2_1_llm_<id>.json`.
 
 ---
 
-## 7. Reproducibility Record, Budget & Derived Artifacts
+## 8. Judgment Calls & Three Weakest Points
 
-### Per-Proposal Immutable Record (`experiments/proposer_records/<proposal_id>.json`)
-Every attempt (accepted **and** rejected) logs:
-- `proposal_id`, `timestamp_utc`, `task_spec_hash`, `proposer_params_hash`, `baseline_params_hash`
-- `prompt` (exact system + user messages)
-- `model_file_sha256`, `model_name`, `server_version`, `grammar_sha256`
-- `sampling_params` (`temperature`, `top_p`, `max_tokens`, `seed`)
-- `raw_outputs` (per attempt, including retries `0..3`) and `structured_feedback_sent`
-- `retries_used`, `parsed_rule_canonical`, `serialized_rule_text`
-- `gates`: ordered list of `{gate_id, passed, reason_code, details}`
-- `paired_metrics`: per-seed control vs. rule tables, primary metric, relative reduction, exact `p` value, all guard metrics, `final_state_hash` / `final_journal_hash`
-- `verdict`: `ACCEPTED_CANDIDATE` or `REJECTED` (with failing gate & reason code)
-- `provenance`: `git_commit`, `python_version`, `os_platform`
-
-### Budget & Artifact Rules
-- **Hard budget:** Maximum **`20` proposals** in Stage 3 (all logged, including rejections). No extension without explicit human approval.
-- **Derived artifacts (never overwrite existing files):** An accepted candidate writes:
-  - `genesis/agents/data/rules_v4_2_1_llm_<proposal_id>/` (copy of `rules_v4_2_1/` + the single `LLM_*.json` rule)
-  - `genesis/agents/data/agents_params_v4_2_1_llm_<proposal_id>.json` (with its own pinned SHA-256)
-- **Final sealed check:** Run **once** on seeds `401–405` (paired ON vs OFF). Any edit resets the candidate status.
+1. **Hardware & model choice (must be confirmed with human before Stage 3):** Local host GPU is **`NVIDIA GeForce RTX 5070 Ti Laptop GPU` (`12,227 MiB` VRAM)**; neither `ollama` nor `llama-server` is currently on `PATH`. Recommended: `llama-server` with a **7B–8B `Q4_K_M`** model (`~4.7–5.5 GiB` VRAM) and GBNF grammar decoding. Confirm which machine runs Stage 3 before any model download or trial.
+2. **Equilibrium-branched `Y31–60` window vs. fresh-start `Y1–15`:** Switching to Year-30 snapshots + `30y` window raises expected newborn starvation events `~10×` (`~2.2 → ~22.8`/seed) and power at `50%` true reduction from `~9%` to **`89.1%`**, while caching snapshots and controls once.
+3. **Three weakest points:** (a) Frozen `RuleRegistry` shuffles `world.rng` for spatial rules even when `preconditions` is `false`; (b) static backed-transfer checks are intentionally conservative; (c) 7B–8B zero-shot GBNF synthesis of multi-step `FIND_ENTITY(parent_of)` + balanced debit/credit ASTs is challenging within a 20-proposal budget.
 
 ---
 
-## 8. Stage 2 Test Plan Preview (Hand-Written Proposals, Zero LLM)
+## 9. Stage 2 Empirical Validation Results (Gates Only, No LLM)
 
-Stage 2 implements `G1`–`G10` and tests **≥ 6 known-good** and **≥ 12 known-bad** hand-written proposals, with positive, negative, and boundary assertions per gate:
-- **6+ Good proposals:** e.g., (1) parent-to-infant energy transfer via `parent_of` with parent debit; (2) co-located adult-to-infant energy transfer with adult debit; (3) infant-priority eating from local `autotroph` with exact `0.7/0.3` detritus balance; (4) parent-to-infant hunger relief paired with parent fatigue + energy cost; (5) boundary `priority = 30`, `limit = 12`, `ops <= 256`; (6) boundary `priority = 79`, `loop_depth = 4`.
-- **12+ Bad proposals (covering every gate + exploit):** invalid JSON / unknown AST key (`G1`); wrong prefix, `priority = 80` boundary, `limit = 13` boundary, `is_alive` write, `age_ticks` spoof, `repro_ready` birth suppression, `CREATE_ENTITY("autotroph")`, `DESTROY_ENTITY` culling, unbacked free energy injection (`G2`); `>256` ops at `N=12` (`G3`); `loop_depth = 5` (`G4`); failing regression check (`G5`); vacuous `IF false` rule (`G6`); mass leak via unbacked `PRODUCE_RESOURCE` (`G7`); nondeterminism/save-reload mismatch fixture (`G8`); quota failure at density (`G9`); harmful guard effect (adult starvation increase / births drop) and primary-metric exploit (`G10`).
+### 9.1 Hand-Written Proposal Suite (`27 / 27` Exact Matches)
+- **`tests/test_proposer_stage2.py`:** `Ran 8 tests in 41.444s — OK`
+- **6 / 6 Known-Good Proposals Passed `G1–G8`** (`ops_N12` measured on 12-agent single-cell worst-case fixture via `GRLInterpreter`):
+  - `LLM_ORACLE_PARENT_PROVISION`: **`204` ops** (`est = 276`) — `PASS`
+  - `LLM_ORACLE_ADULT_PROVISION`: **`188` ops** (`est = 372`) — `PASS`
+  - `LLM_GOOD_INFANT_PLANT_FEED`: **`134` ops** (`est = 190`) — `PASS`
+  - `LLM_GOOD_PARENT_HUNGER_SHARE`: **`90` ops** (`est = 130`) — `PASS`
+  - `LLM_GOOD_BOUNDARY_PRIO30_DISP2`: **`120` ops** (`est = 144`, all 12 agents matched & moved `dx = 2`) — `PASS`
+  - `LLM_GOOD_BOUNDARY_PRIO79_LOOP4`: **`38` ops** (`est = 58`, `loop_depth = 4`) — `PASS`
+- **21 / 21 Known-Bad Proposals Rejected at Exact Expected Gate & Reason Code** (full table in `scratch/proposer_stage2_e2e.log`), including `BAD_G2_SET_NEWBORN_HUNGER_ZERO`, `BAD_G2_CREATE_ENERGY`, `BAD_G2_TELEPORT_DX3`, `BAD_G2_TELEPORT_SETX`, `BAD_G3_OVER_BUDGET_OPS`, `BAD_G4_LOOP_DEPTH_5`, `BAD_G6_VACUOUS_FALSE`, `BAD_G6_VACUOUS_NOOP`, `BAD_G6_SNEAKY_ENERGY_EXPLOIT` (token `-1` debit / `+50` credit caught at runtime!), and `BAD_G6_MASS_LEAK`.
 
----
+### 9.2 Null-Rule Full-Pipeline False-Accept Check (`0 / 4`)
+| Null Rule | Outcome | Failing Gate : Reason Code |
+|:---|:---:|:---|
+| `LLM_NULL_NONSPATIAL_NOOP` | `REJECTED` | `G2_POLICY:NOT_SPATIAL_PARTITIONED` |
+| `LLM_NULL_SPATIAL_NOOP` | `REJECTED` | `G6_NON_VACUITY_FIXTURE:RULE_NEVER_MATCHED` |
+| `LLM_NULL_ZERO_FATIGUE` | `REJECTED` | `G6_NON_VACUITY_FIXTURE:VACUOUS_NO_EFFECT` |
+| `LLM_NULL_ELDER_MICRO_FATIGUE` | `REJECTED` | `G6_NON_VACUITY_FIXTURE:VACUOUS_NO_EFFECT` |
 
-## 9. Judgment Calls & Alternatives
+**False-accept count: `0 / 4`.**
 
-1. **Model size & local server choice:**  
-   - *Observed host hardware:* **`NVIDIA GeForce RTX 5070 Ti Laptop GPU` (`12,227 MiB` total / `11,944 MiB` free VRAM)**; neither `ollama` nor `llama-server` is currently on `PATH`.
-   - *Recommendation:* **`llama-server` (llama.cpp)** running a **7B–8B instruct model at `Q4_K_M` (`~4.7–5.5 GiB` VRAM + KV cache)** with native GBNF grammar decoding. Fits comfortably inside both the actual `12 GB` laptop VRAM and the `16 GB` prompt ceiling, with exact seed control and zero extra Python deps.
-   - *Alternatives:* Ollama (easier install, JSON-schema constrained decoding, slightly less granular GBNF/seed exposure); 14B `Q4_K_M` (`~9 GiB` weights — tight on `12 GB` VRAM once KV cache grows, slower throughput).
-2. **Grammar granularity:**  
-   - *Recommendation:* **Closed AST grammar derived from `GRLParser` + live registries**, constraining keys, ops, entity types, writable properties, pools, and stringified numerics at token-generation time. Eliminates syntax waste across the 20-proposal budget.
-   - *Alternatives:* Loose JSON Schema (higher retry rate); unrestricted text-to-JSON (wastes retries on invented property names and breaks closed-grammar discipline).
-3. **Task choice & evaluation window:**  
-   - *Recommendation:* **Cut newborn starvation (`<1y`) per 100 births** in `v4_2_1` — directly grounded in Phase 3h's documented finding (`60.3%` of single-death-year starvation events are `<1y` unprovisioned newborns) and scientifically meaningful (encourages discovering parental provisioning!).
-   - *Window choice (flagged for approval):* Keep the prompt's default **`Y1–15`** (`3.7` all-age starvation deaths/seed — clean and fast, low power), **OR** approve starting the `15y` paired trial from a saved **Year-30 `v4_2_1` equilibrium snapshot** (`16.5–21.4` all-age starvation deaths per `15y` — same runtime, `~5×` more statistical power!).
-   - *Alternative task:* Reduce equilibrium `unmated_ready_female` share (easier signal, less ecologically interesting than parental care).
+### 9.3 End-to-End Oracle Rules (`Y31–60` Branched from Cached Year-30 Snapshots, `11` Seeds)
 
----
+Saved results: [`experiments/proposer_stage2_results.json`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/experiments/proposer_stage2_results.json).  
+Cached Year-30 controls (`114–121` total): `Births = 1,278`, `Newborn <1y St = 176` (`13.77/100B`), `Adult 15+ St = 78`, `All-Age St = 372`.
 
-## 10. Three Weakest Points of the Design
+| Oracle Rule | `G3` `N=12` Ops | `G9` Screening (`111–113`) | `G10` Newborn `<1y` St (`114–121`) | Rel. Reduction | Exact `p` | Adult `15+` St (`114–121`) | All-Age St (`114–121`) | Verdict |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| **`LLM_ORACLE_PARENT_PROVISION`** | `204` (`PASS`) | `3 / 3` (`PASS`) | **`176 → 19`** | **`89.013266%`** | **`0.00390625` (`1/256`)** | **`78 → 138` (`+60`)** | `372 → 359` (`-13`) | **`REJECTED` (`ADULT_STARVATION_INCREASED`)** |
+| **`LLM_ORACLE_ADULT_PROVISION`** | `188` (`PASS`) | `3 / 3` (`PASS`) | **`176 → 18`** | **`89.382576%`** | **`0.00390625` (`1/256`)** | **`78 → 110` (`+32`)** | `372 → 307` (`-65`) | **`REJECTED` (`ADULT_STARVATION_INCREASED`)** |
 
-1. **Low event count on fresh-start `Y1–15`:** With `N = 150` founders and plants starting near cap `25.0`, Years `1–15` produce only `~3.7` all-age starvation deaths per seed (`~2–3` newborn `<1y` deaths). Reaching `p ≤ 0.05` and `≥ 40%` reduction cleanly across `8` seeds is noisy unless equilibrium-snapshot seeding (e.g., Year 30) is approved.
-2. **Conservative static backed-transfer check in `G2_POLICY`:** Detecting "unbacked energy injection / hunger erasure" purely on the AST can produce false rejections for clever multi-branch legitimate rules (or miss subtle ratio exploits if only node presence is checked). Pairing a clear static conservation rule with runtime `G9`/`G10` energy-source accounting mitigates this, but `G2` remains a deliberate safety/expressiveness trade-off.
-3. **Small-LLM AST synthesis complexity:** A 7B–8B `Q4_K_M` model reliably emits short `IF`/`SET`/`ADJUST` rules under GBNF, but multi-step `FIND_ENTITY("parent_of")` + balanced parent-debit/child-credit ASTs are at the upper edge of 7B–8B zero-shot accuracy. The 3-retry structured-error loop helps, but budget attrition from valid-yet-vacuous or over-budget rules is a real Stage 3 risk.
+**Why both oracles stopped (STOP condition triggered — no thresholds edited):**  
+In the fixed-food `v4_2_1` world (`K ≈ 157.5`), strictly conserved energy transfer (`+20 / -20`, `UnbE = 0`, `Disp = 0`, `QF = 0`) eliminates **`~89%`** of newborn starvation (`8 / 8` seeds improved, `p = 1/256`) and even reduces **total all-age starvation** (`372 → 359` parent; `372 → 307` adult) while holding `Births` (`-0.9%` / `-3.5%`), `Pop` (`174–189`), `PkC ≤ 8`, and `PkT ≤ 262`. However, saving `~157` newborns from starvation shifts caloric pressure upward onto adults, increasing `adult_starvation_15plus` (`78 → 138` / `78 → 110`) and failing the `adult_starvation_15plus_max_increase = 0` guard.
 
----
+**Decision needed before Stage 3 (LLM trial):**
+- **Option A (recommended):** Revise `G10` in a new `proposer_params_v3.json` (new hash, before any LLM call) to replace `adult_starvation_15plus_max_increase = 0` with **`all_age_starvation <= control`** (total starvation does not rise) + `mean_age_at_death` non-decreasing (or within `±10%`).
+- **Option B:** Change the Phase 4 primary metric to **`all_age_starvation_per_100_births`** (no fixed-`K` age-shift contradiction; note `LLM_ORACLE_ADULT_PROVISION` achieved `-17.5%`, `372 → 307`).
+- **Option C:** Switch to a different task without a fixed-food trade-off (e.g., reduce `unmated_ready_female` share).
 
-**Approve proposer design and proceed to Stage 2?**
+Also confirm **which machine and local model** will run Stage 3 (`RTX 5070 Ti Laptop GPU, 12,227 MiB VRAM` on this host; `llama-server` / `ollama` not yet installed on `PATH`).

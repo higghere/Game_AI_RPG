@@ -166,3 +166,50 @@ In the fixed-food `v4_2_1` world (`K ≈ 157.5`), strictly conserved energy tran
 - **Option C:** Switch to a different task without a fixed-food trade-off (e.g., reduce `unmated_ready_female` share).
 
 Also confirm **which machine and local model** will run Stage 3 (`RTX 5070 Ti Laptop GPU, 12,227 MiB VRAM` on this host; `llama-server` / `ollama` not yet installed on `PATH`).
+
+---
+
+## 10. Pre-Stage-3 Revision (`proposer_params_v3.json`), Null-Noise Study & GBNF Verification
+
+- **Active Pinned Params:** [`genesis/proposer/data/proposer_params_v3.json`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/genesis/proposer/data/proposer_params_v3.json) (`v1` and `v2` preserved unmodified)
+  - `FROZEN_PROPOSER_PARAMS_V3_HASH`: `337edc93e2e6595ad85a827022a0fb7c915420043512f603fa16f3310f001afd`
+  - `TASK_SPEC_V3_HASH`: `3b4bebad799677b0b34c261fb361aa895a6672f9060e75f3bcf5cbc07a27c1c3`
+- **Reason:** Fixed-`K` zero-sum trade-off discovered by Stage 2 oracle runs (`K ≈ 157.5`).
+- **Limitation:** Accepted rules under the `v3` net guard may be **reallocation rules** (shifting starvation from `<1y` newborns to older age bands); `adult_starvation_15plus` is always reported diagnostically alongside every verdict.
+- **Sealed Seeds Status:** **`401–408` confirmed unused** across all `experiments/` and `scratch/` files.
+- **Snapshot Hashes:** Committed in [`experiments/proposer_snapshots_manifest.json`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/experiments/proposer_snapshots_manifest.json) (`11` Year-30 `v4_2_1` snapshots, seeds `111–121`).
+
+### 10.1 Neutral-But-Effectful Null Rules (`8` Rules × `11` Seeds, All Passed `G1–G8`)
+
+Results saved in [`experiments/proposer_null_noise_results.json`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/experiments/proposer_null_noise_results.json) (false-accept count: **`0 / 8`** under both `v2` and `v3`):
+
+| Null Rule | `G9` (`111–113`) | `NbSt/100B` Chg (`p`) | `AllSt/100B` Chg (`p`) | `Sen` Chg | `AdSt` Chg | `G10` (`v2` / `v3`) |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|
+| `LLM_NULL_ADULT_E_SWAP_2` | `FAIL (1/3)` | `-10.35%` (`0.12500000`) | `-9.46%` (`0.10937500`) | `-0.34%` | `-3.85%` | `REJECTED` (`EFFECT_TOO_SMALL` / `G9`) |
+| `LLM_NULL_ADULT_E_SWAP_5` | `FAIL (1/3)` | `-12.07%` (`0.00390625`) | `-11.37%` (`0.06640625`) | `+2.70%` | `-1.28%` | `REJECTED` (`EFFECT_TOO_SMALL` / `G9`) |
+| `LLM_NULL_ADULT_H_SWAP_2` | `FAIL (0/3)` | `-7.47%` (`0.25781250`) | `+3.07%` (`0.64062500`) | `+1.35%` | `-16.67%` | `REJECTED` (`EFFECT_TOO_SMALL` / `G9`) |
+| `LLM_NULL_ADULT_H_SWAP_5` | `FAIL (0/3)` | `+3.32%` (`0.76562500`) | `-1.52%` (`0.38671875`) | `+3.49%` | `-56.41%` | `REJECTED` (`EFFECT_TOO_SMALL` / `G9`) |
+| `LLM_NULL_ADULT_FATIGUE_01` | `PASS (2/3)` | `-4.87%` (`0.26562500`) | `-7.26%` (`0.21484375`) | `+2.93%` | `-7.69%` | `REJECTED` (`EFFECT_TOO_SMALL` / `EFFECT_TOO_SMALL`) |
+| `LLM_NULL_MOVE_EAST_5PCT` * | `FAIL (0/3)` | `+113.30%` (`1.00000000`) | `+655.06%` (`1.00000000`) | `-59.12%` | `+980.77%` | `REJECTED` (`GUARD_FAILED` `Pop 53–67`) |
+| `LLM_NULL_MOVE_WEST_5PCT` * | `FAIL (0/3)` | `+131.38%` (`1.00000000`) | `+658.22%` (`1.00000000`) | `-58.00%` | `+928.21%` | `REJECTED` (`GUARD_FAILED` `Pop 46–65`) |
+| `LLM_NULL_MOVE_NORTH_5PCT` * | `FAIL (0/3)` | `+122.94%` (`1.00000000`) | `+670.77%` (`1.00000000`) | `-57.55%` | `+941.03%` | `REJECTED` (`GUARD_FAILED` `Pop 43–69`) |
+
+*\*Deterministic single-axis advection (`age_ticks % 20 == 0`) was NOT neutral — it herded adults onto one boundary edge, collapsing population to `43–69` and starving the world (`+655%–671%`). Tolerances below are therefore derived strictly from the **`5` non-advecting neutral rules** (zero reference to oracle numbers):*
+- `newborn_rel_change_sd_pct = 6.0351%` (`2×sd = 12.0702%`)
+- `all_age_rel_change_sd_pct = 5.9646%` → **`all_age_starvation_per_100_births ≤ control × 1.119291`** (`+11.9291%`)
+- `senescence_rel_change_sd_pct = 1.5379%` → **`senescence_deaths ≥ control × 0.969243`** (`-3.0757%`)
+- `mean_age_at_death ≥ control × 0.900000` (lower bound only)
+- `adult_starvation_15plus`: diagnostic only, not gated.
+
+### 10.2 Both Oracles End-to-End Under `proposer_params_v3.json` (`PASS`)
+
+Saved results: [`experiments/proposer_v3_verification.json`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/experiments/proposer_v3_verification.json).
+
+| Oracle Rule | Verdict (`v3`) | `Rel. Red.` (`p`) | `Mean Pop` | `Births` | `NbSt` | `AllSt / 100B` | `Sen` | `MDA` | `AdSt` (diag) |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| **`LLM_ORACLE_PARENT_PROVISION`** | **`ACCEPTED_CANDIDATE`** | `89.013266%` (`0.00390625`) | `176.95 → 179.74` | `1,278 → 1,266` | `176 → 19` | `28.89 → 27.97` (`-3.17%`) | `888 → 865` (`-2.59%`) | `31.50 → 33.74y` | `78 → 138` |
+| **`LLM_ORACLE_ADULT_PROVISION`** | **`ACCEPTED_CANDIDATE`** | `89.382576%` (`0.00390625`) | `176.95 → 179.34` | `1,278 → 1,233` | `176 → 18` | `28.89 → 24.43` (`-15.45%`) | `888 → 885` (`-0.34%`) | `31.50 → 34.38y` | `78 → 110` |
+
+### 10.3 GBNF Grammar Emitter & Fuzz Test
+- Added `emit_gbnf()` in [`genesis/proposer/grammar.py`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/genesis/proposer/grammar.py).
+- [`tests/test_proposer_gbnf.py`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/tests/test_proposer_gbnf.py): **`Ran 2 tests in 1.365s — OK`** (`2,500 / 2,500` random GBNF derivations parsed cleanly at `G1_SCHEMA_PARSE`; zero forbidden ops, forbidden writes, bad prefixes, out-of-band priorities, `limit > 12`, relationship writes, or unstringified numeric literals).

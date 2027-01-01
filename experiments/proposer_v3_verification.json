@@ -1,0 +1,91 @@
+{
+  "null_false_accepts_v3": 0,
+  "nulls_v3": {
+    "LLM_NULL_ADULT_E_SWAP_2": {
+      "failing_code": "SCREENING_NO_IMPROVEMENT",
+      "failing_gate": "G9_SCREENING_30Y_3SEEDS",
+      "verdict": "REJECTED"
+    },
+    "LLM_NULL_ADULT_E_SWAP_5": {
+      "failing_code": "SCREENING_NO_IMPROVEMENT",
+      "failing_gate": "G9_SCREENING_30Y_3SEEDS",
+      "verdict": "REJECTED"
+    },
+    "LLM_NULL_ADULT_FATIGUE_01": {
+      "failing_code": "CONFIRMATION_EFFECT_TOO_SMALL",
+      "failing_gate": "G10_PAIRED_CONFIRMATION_30Y_8SEEDS",
+      "verdict": "REJECTED"
+    },
+    "LLM_NULL_ADULT_H_SWAP_2": {
+      "failing_code": "SCREENING_NO_IMPROVEMENT",
+      "failing_gate": "G9_SCREENING_30Y_3SEEDS",
+      "verdict": "REJECTED"
+    },
+    "LLM_NULL_ADULT_H_SWAP_5": {
+      "failing_code": "SCREENING_NO_IMPROVEMENT",
+      "failing_gate": "G9_SCREENING_30Y_3SEEDS",
+      "verdict": "REJECTED"
+    },
+    "LLM_NULL_MOVE_EAST_5PCT": {
+      "failing_code": "SCREENING_NO_IMPROVEMENT",
+      "failing_gate": "G9_SCREENING_30Y_3SEEDS",
+      "verdict": "REJECTED"
+    },
+    "LLM_NULL_MOVE_NORTH_5PCT": {
+      "failing_code": "SCREENING_NO_IMPROVEMENT",
+      "failing_gate": "G9_SCREENING_30Y_3SEEDS",
+      "verdict": "REJECTED"
+    },
+    "LLM_NULL_MOVE_WEST_5PCT": {
+      "failing_code": "SCREENING_NO_IMPROVEMENT",
+      "failing_gate": "G9_SCREENING_30Y_3SEEDS",
+      "verdict": "REJECTED"
+    }
+  },
+  "oracles_v3": {
+    "LLM_ORACLE_ADULT_PROVISION": {
+      "adult_st_ctrl_diag": 78,
+      "adult_st_rule_diag": 110,
+      "all_st_per_100b_ctrl": 28.89,
+      "all_st_per_100b_rule": 24.43,
+      "births_ctrl": 1278,
+      "births_rule": 1233,
+      "failing_code": null,
+      "failing_gate": null,
+      "guard_failures": [],
+      "mda_ctrl_y": 31.5,
+      "mda_rule_y": 34.38,
+      "mean_pop_ctrl": 176.95,
+      "mean_pop_rule": 179.34,
+      "nb_st_ctrl": 176,
+      "nb_st_rule": 18,
+      "p_value": "0.00390625",
+      "rel_red_pct": "89.382576",
+      "sen_ctrl": 888,
+      "sen_rule": 885,
+      "verdict": "ACCEPTED_CANDIDATE"
+    },
+    "LLM_ORACLE_PARENT_PROVISION": {
+      "adult_st_ctrl_diag": 78,
+      "adult_st_rule_diag": 138,
+      "all_st_per_100b_ctrl": 28.89,
+      "all_st_per_100b_rule": 27.97,
+      "births_ctrl": 1278,
+      "births_rule": 1266,
+      "failing_code": null,
+      "failing_gate": null,
+      "guard_failures": [],
+      "mda_ctrl_y": 31.5,
+      "mda_rule_y": 33.74,
+      "mean_pop_ctrl": 176.95,
+      "mean_pop_rule": 179.74,
+      "nb_st_ctrl": 176,
+      "nb_st_rule": 19,
+      "p_value": "0.00390625",
+      "rel_red_pct": "89.013266",
+      "sen_ctrl": 888,
+      "sen_rule": 865,
+      "verdict": "ACCEPTED_CANDIDATE"
+    }
+  }
+}

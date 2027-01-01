@@ -1,0 +1,63 @@
+{
+  "baseline_params_sha256": "1538db1ccd45d1d6655a8ec79445ba2029db9bb4a64382c4195f9e1c6db5c1fb",
+  "baseline_ruleset": "v4_2_1",
+  "branch_tick": 10950,
+  "branch_year": 30,
+  "snapshots": {
+    "111": {
+      "filename": "v4_2_1_y30_seed_111.json",
+      "sha256": "03820bef7211c64c178c40802c085011eba76c884277069ce471a62a6352f34a",
+      "size_bytes": 624605
+    },
+    "112": {
+      "filename": "v4_2_1_y30_seed_112.json",
+      "sha256": "db7f89f826abea04ba3cc01bf793daa746b3c327a3fddcb5eb71575049444e54",
+      "size_bytes": 606037
+    },
+    "113": {
+      "filename": "v4_2_1_y30_seed_113.json",
+      "sha256": "f80f92bf0fc5a3deb3858b6a4a5798a774fc483a154b2b0b54c2c88182d17bad",
+      "size_bytes": 606451
+    },
+    "114": {
+      "filename": "v4_2_1_y30_seed_114.json",
+      "sha256": "e02151cb17c48ad550b3a77f00b4ecd41733d05c1c429f85432c5fac0a44993b",
+      "size_bytes": 628993
+    },
+    "115": {
+      "filename": "v4_2_1_y30_seed_115.json",
+      "sha256": "49fbfff9b042a51d020fa149402b4edd01020c8b2e73d5280d7f2c57f7ef3443",
+      "size_bytes": 619763
+    },
+    "116": {
+      "filename": "v4_2_1_y30_seed_116.json",
+      "sha256": "c749b078714c9ca52792ad621daaff9a51c4d4f82af9e7ba3ccb8758fffad2b2",
+      "size_bytes": 601722
+    },
+    "117": {
+      "filename": "v4_2_1_y30_seed_117.json",
+      "sha256": "e2b500328d807a099292e21da594aefd6187cf1cb74c083561562669911c67bd",
+      "size_bytes": 623681
+    },
+    "118": {
+      "filename": "v4_2_1_y30_seed_118.json",
+      "sha256": "f7a14561efe66186981ff13c151d2faef9bc2e549e29565078edd6802d3c2df7",
+      "size_bytes": 613523
+    },
+    "119": {
+      "filename": "v4_2_1_y30_seed_119.json",
+      "sha256": "3b3c266ce063e3c94e4f3b646bc6a4b2ebfaed185736860ed403d6dc299b8067",
+      "size_bytes": 627920
+    },
+    "120": {
+      "filename": "v4_2_1_y30_seed_120.json",
+      "sha256": "5cd8cf98b7ec4205cc6ca6435ffe0af1af906ebd7ea3a6531c09e801ef3a55f2",
+      "size_bytes": 593313
+    },
+    "121": {
+      "filename": "v4_2_1_y30_seed_121.json",
+      "sha256": "6392a99e61fffa42409bd3bf368de62297ca285e2756c762031bfb7a6afd62df",
+      "size_bytes": 604856
+    }
+  }
+}

@@ -289,6 +289,11 @@ def _build_non_vacuity_world() -> Tuple[WorldState, Entity, Entity, Entity]:
         world, cell_x=5, cell_y=5, sex=0, age_ticks=8000,
         biomass=60.0, energy=180.0, hunger=5.0, thirst=5.0, hazard_ppm=50,
     )
+    # Second co-located adult so adult-to-adult swap rules can match realistically
+    create_v4_test_agent(
+        world, cell_x=5, cell_y=5, sex=1, age_ticks=8200,
+        biomass=55.0, energy=130.0, hunger=20.0, thirst=10.0, hazard_ppm=50,
+    )
     child_id = create_v4_test_agent(
         world, cell_x=5, cell_y=5, sex=1, age_ticks=60,
         biomass=30.0, energy=20.0, hunger=80.0, thirst=20.0, hazard_ppm=5,
@@ -858,13 +863,36 @@ def _check_paired_guards(
 
     ctrl_mda = sum(c["mean_age_at_death_ticks_raw"] for c in ctrl_runs)
     rule_mda = sum(r["mean_age_at_death_ticks_raw"] for r in rule_runs)
-    if rule_mda * 10 < ctrl_mda * 9 or rule_mda * 10 > ctrl_mda * 11:
-        failures.append("MEAN_DEATH_AGE_OUT_OF_10PCT_BAND")
+    if g.get("mean_age_at_death_min_only", False):
+        max_drop_raw = FixedPoint.from_decimal_string(str(g.get("mean_age_at_death_max_drop_below_control_pct", "10.000000"))).raw_value
+        if rule_mda * 100_000_000 < ctrl_mda * (100_000_000 - max_drop_raw):
+            failures.append("MEAN_DEATH_AGE_DROPPED_OVER_10PCT")
+    else:
+        if rule_mda * 10 < ctrl_mda * 9 or rule_mda * 10 > ctrl_mda * 11:
+            failures.append("MEAN_DEATH_AGE_OUT_OF_10PCT_BAND")
 
-    ctrl_ad = sum(c["adult_starvation_15plus"] for c in ctrl_runs)
-    rule_ad = sum(r["adult_starvation_15plus"] for r in rule_runs)
-    if rule_ad > ctrl_ad + int(g["adult_starvation_15plus_max_increase"]):
-        failures.append("ADULT_STARVATION_INCREASED")
+    # v3 net all-age starvation/100B guard: <= control * (1 + 2 * null_noise_sd)
+    if "all_age_starvation_per_100_births_max_increase_pct" in g:
+        inc_raw = FixedPoint.from_decimal_string(str(g["all_age_starvation_per_100_births_max_increase_pct"])).raw_value
+        ctrl_aa = sum((c["all_starvation"] * 100 * 1_000_000) // max(1, c["births"]) for c in ctrl_runs)
+        rule_aa = sum((r["all_starvation"] * 100 * 1_000_000) // max(1, r["births"]) for r in rule_runs)
+        if rule_aa * 100_000_000 > ctrl_aa * (100_000_000 + inc_raw):
+            failures.append("ALL_AGE_STARVATION_EXCEEDED_NET_GUARD")
+
+    # v3 senescence deaths guard: >= control * (1 - 2 * null_noise_sd)
+    if "senescence_deaths_max_drop_below_control_pct" in g:
+        drop_raw = FixedPoint.from_decimal_string(str(g["senescence_deaths_max_drop_below_control_pct"])).raw_value
+        ctrl_sen = sum(c["senescence_deaths"] for c in ctrl_runs)
+        rule_sen = sum(r["senescence_deaths"] for r in rule_runs)
+        if rule_sen * 100_000_000 < ctrl_sen * (100_000_000 - drop_raw):
+            failures.append("SENESCENCE_DEATHS_REDUCED_BEYOND_NOISE")
+
+    # v2 adult starvation guard (disabled when adult_starvation_15plus_gating is false in v3)
+    if g.get("adult_starvation_15plus_gating", True):
+        ctrl_ad = sum(c["adult_starvation_15plus"] for c in ctrl_runs)
+        rule_ad = sum(r["adult_starvation_15plus"] for r in rule_runs)
+        if rule_ad > ctrl_ad + int(g.get("adult_starvation_15plus_max_increase", 0)):
+            failures.append("ADULT_STARVATION_INCREASED")
 
     return failures
 

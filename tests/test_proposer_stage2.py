@@ -28,6 +28,7 @@ from genesis.proposer.grammar import build_closed_grammar, build_json_schema, co
 from genesis.proposer.params import (
     FROZEN_PROPOSER_PARAMS_V1_HASH,
     FROZEN_PROPOSER_PARAMS_V2_HASH,
+    FROZEN_PROPOSER_PARAMS_V3_HASH,
     compute_canonical_params_hash,
     load_proposer_params,
 )
@@ -36,10 +37,12 @@ from genesis.proposer.policy import gate_g3_ops_n12
 from genesis.substrate.world_state import WorldState
 
 
-def _mock_run(seed: int, *, rate_raw: int, quota_failures: int = 0, adult_st: int = 2, births: int = 150, pop: int = 175, mda_ticks: int = 12400):
+def _mock_run(seed: int, *, rate_raw: int, quota_failures: int = 0, adult_st: int = 2, all_st: int = 45, sen_deaths: int = 110, births: int = 150, pop: int = 175, mda_ticks: int = 12400):
     return {
         "seed": seed,
         "newborn_starvation_per_100_births_raw": rate_raw,
+        "all_starvation": all_st,
+        "senescence_deaths": sen_deaths,
         "quota_failures": quota_failures,
         "skipped_ticks": 0,
         "oob_ticks": 0,
@@ -72,9 +75,11 @@ class TestProposerStage2(unittest.TestCase):
     def test_01_params_hashes_pinned_and_tamper_detected(self) -> None:
         self.assertEqual(compute_canonical_params_hash(self.params_v1), FROZEN_PROPOSER_PARAMS_V1_HASH)
         self.assertEqual(compute_canonical_params_hash(self.params), FROZEN_PROPOSER_PARAMS_V2_HASH)
-        bad = copy.deepcopy(self.params)
+        p3 = load_proposer_params("v3", verify_hash=True)
+        self.assertEqual(compute_canonical_params_hash(p3), FROZEN_PROPOSER_PARAMS_V3_HASH)
+        bad = copy.deepcopy(p3)
         bad["evaluation"]["primary_metric_min_relative_reduction_pct"] = "10.000000"
-        self.assertNotEqual(compute_canonical_params_hash(bad), FROZEN_PROPOSER_PARAMS_V2_HASH)
+        self.assertNotEqual(compute_canonical_params_hash(bad), FROZEN_PROPOSER_PARAMS_V3_HASH)
 
     def test_02_closed_grammar_enumerates_live_registries(self) -> None:
         w = WorldState(seed=1)
@@ -230,6 +235,49 @@ class TestProposerStage2(unittest.TestCase):
                 false_accepts += 1
         # First 3 (non-spatial noop, spatial noop, zero adjust) MUST reject; micro-fatigue tested in full 30y runner
         self.assertLessEqual(false_accepts, 1)
+
+    def test_09_v3_guards_net_starvation_senescence_and_mda_min_only(self) -> None:
+        p3 = load_proposer_params("v3", verify_hash=True)
+        good = good_proposals()[0]
+        ctrl_fn = lambda s, p: _mock_run(s, rate_raw=15_000_000, adult_st=10, all_st=45, sen_deaths=110, mda_ticks=12000)
+
+        # Positive: adult_st rises (10->18), MDA rises (+20%), all_st flat, sen flat -> ACCEPTED under v3
+        res_ok = evaluate_proposal(
+            "MOCK_V3_PASS", good, p3,
+            run_fn=lambda s, p, r: _mock_run(s, rate_raw=6_000_000, adult_st=18, all_st=45, sen_deaths=110, mda_ticks=14400),
+            control_fn=ctrl_fn,
+        )
+        self.assertEqual(res_ok["verdict"], "ACCEPTED_CANDIDATE")
+
+        # Negative: all-age starvation rises > 11.9291% (45 -> 60 = +33%) -> CONFIRMATION_GUARD_FAILED
+        res_aa = evaluate_proposal(
+            "MOCK_V3_ALL_ST", good, p3,
+            run_fn=lambda s, p, r: _mock_run(s, rate_raw=6_000_000, adult_st=18, all_st=60, sen_deaths=110, mda_ticks=12000),
+            control_fn=ctrl_fn,
+        )
+        self.assertEqual(res_aa["failing_code"], "CONFIRMATION_GUARD_FAILED")
+        g10 = next(g for g in res_aa["gates"] if g["gate_id"] == "G10_PAIRED_CONFIRMATION_30Y_8SEEDS")
+        self.assertIn("ALL_AGE_STARVATION_EXCEEDED_NET_GUARD", g10["details"]["guard_failures"])
+
+        # Negative: senescence drops > 3.0757% (110 -> 100 = -9.1%) -> CONFIRMATION_GUARD_FAILED
+        res_sn = evaluate_proposal(
+            "MOCK_V3_SEN", good, p3,
+            run_fn=lambda s, p, r: _mock_run(s, rate_raw=6_000_000, adult_st=10, all_st=45, sen_deaths=100, mda_ticks=12000),
+            control_fn=ctrl_fn,
+        )
+        self.assertEqual(res_sn["failing_code"], "CONFIRMATION_GUARD_FAILED")
+        g10_sn = next(g for g in res_sn["gates"] if g["gate_id"] == "G10_PAIRED_CONFIRMATION_30Y_8SEEDS")
+        self.assertIn("SENESCENCE_DEATHS_REDUCED_BEYOND_NOISE", g10_sn["details"]["guard_failures"])
+
+        # Negative: MDA drops > 10% (12000 -> 10000) -> CONFIRMATION_GUARD_FAILED
+        res_mda = evaluate_proposal(
+            "MOCK_V3_MDA", good, p3,
+            run_fn=lambda s, p, r: _mock_run(s, rate_raw=6_000_000, adult_st=10, all_st=45, sen_deaths=110, mda_ticks=10000),
+            control_fn=ctrl_fn,
+        )
+        self.assertEqual(res_mda["failing_code"], "CONFIRMATION_GUARD_FAILED")
+        g10_mda = next(g for g in res_mda["gates"] if g["gate_id"] == "G10_PAIRED_CONFIRMATION_30Y_8SEEDS")
+        self.assertIn("MEAN_DEATH_AGE_DROPPED_OVER_10PCT", g10_mda["details"]["guard_failures"])
 
 
 if __name__ == "__main__":

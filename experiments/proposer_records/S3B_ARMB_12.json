@@ -1,0 +1,120 @@
+{
+  "arm": "B",
+  "attempts": [
+    {
+      "attempt": 0,
+      "failing_code": "UNBACKED_ENERGY_INJECTION",
+      "failing_details": {
+        "credit_vars": [
+          "ent_2",
+          "ent_3"
+        ],
+        "debit_vars": []
+      },
+      "failing_gate": "G2_POLICY",
+      "parsed_rule_ast_hash": "d062d7fc1bae9fce556a4f8bcabf37cd158e170e58606490b15e6ac25840ad89",
+      "predicted_n": 1496,
+      "prompt_n": 2385,
+      "prompt_sha256": "7bc3cd27ebbc92780248863b37fa87ee18fa20ac97e0a2231fda6a20d9d448e7",
+      "raw_output": "{ \"rule_id\": \"LLM_NURSING_NEARBY_PLANTS\", \"name\": \"Newborn Nursing from Nearby Plants\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"preconditions\": [], \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"outgoing_relationships\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"NOT_EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}} , \"right\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}}} , \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 1}, { \"op\": \"FOR_EACH\", \"iterator_var\": \"ent_1\", \"collection_source\": \"outgoing_relationships\", \"rel_type\": \"parent_of\", \"max_iterations\": 1, \"body\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_2\", \"collection_source\": \"incoming_relationships\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"id\"}, \"right\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}}, \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 1}, { \"op\": \"IF\", \"condition\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"energy\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"50.000000\"}}, \"then\": [ { \"op\": \"TRANSFER_RESOURCE\", \"from_pool\": \"soil_water\", \"to_pool\": \"detritus\", \"amount\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"2.000000\"}}, { \"op\": \"TRANSFER_RESOURCE\", \"from_pool\": \"soil_water\", \"to_pool\": \"detritus\", \"amount\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"2.000000\"}}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"hunger\", \"delta\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-50.000000\"}}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"energy\", \"delta\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"4.000000\"}}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"thirst\", \"delta\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-25.000000\"}}], \"else\": []}]}, { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_3\", \"collection_source\": \"outgoing_relationships\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"NOT_EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}} , \"right\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}}} , \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 1}, { \"op\": \"FOR_EACH\", \"iterator_var\": \"ent_3\", \"collection_source\": \"outgoing_relationships\", \"rel_type\": \"parent_of\", \"max_iterations\": 1, \"body\": [ { \"op\": \"IF\", \"condition\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_3\", \"property\": \"energy\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"50.000000\"}}, \"then\": [ { \"op\": \"TRANSFER_RESOURCE\", \"from_pool\": \"soil_water\", \"to_pool\": \"detritus\", \"amount\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"2.000000\"}}, { \"op\": \"TRANSFER_RESOURCE\", \"from_pool\": \"soil_water\", \"to_pool\": \"detritus\", \"amount\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"2.000000\"}}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_3\", \"property\": \"hunger\", \"delta\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-50.000000\"}}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_3\", \"property\": \"energy\", \"delta\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"4.000000\"}}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_3\", \"property\": \"thirst\", \"delta\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-25.000000\"}}], \"else\": []}]}]}",
+      "seed": 20272012,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 1,
+      "failing_code": "UNBACKED_HUNGER_ERASURE",
+      "failing_details": {
+        "debit_vars": [],
+        "relief_vars": [
+          "ent_2"
+        ]
+      },
+      "failing_gate": "G2_POLICY",
+      "parsed_rule_ast_hash": "bce2871ef7e857e495816b3c1ca37ba1db69c97f9f7f324cf08af39e8d902104",
+      "predicted_n": 787,
+      "prompt_n": 3162,
+      "prompt_sha256": "277d0d55bae5759b49e139dd00800ad7efc6bebf0e2c3a3ead49c3c5b7ca5ed1",
+      "raw_output": "{ \"rule_id\": \"LLM_NURSING_NEARBY_PLANTS\", \"name\": \"Newborn Nursing from Nearby Plants\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"preconditions\": [], \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"outgoing_relationships\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"NOT_EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}} , \"right\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}}} , \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 1}, { \"op\": \"FOR_EACH\", \"iterator_var\": \"ent_1\", \"collection_source\": \"outgoing_relationships\", \"rel_type\": \"parent_of\", \"max_iterations\": 1, \"body\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_2\", \"collection_source\": \"incoming_relationships\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"id\"}, \"right\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}}, \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 1}, { \"op\": \"IF\", \"condition\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"energy\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"50.000000\"}}, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"energy\", \"delta\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-2.000000\"}}, { \"op\": \"TRANSFER_RESOURCE\", \"from_pool\": \"soil_water\", \"to_pool\": \"detritus\", \"amount\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"2.000000\"}}, { \"op\": \"TRANSFER_RESOURCE\", \"from_pool\": \"soil_water\", \"to_pool\": \"detritus\", \"amount\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"2.000000\"}}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"hunger\", \"delta\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-25.000000\"}}]}]}]}",
+      "seed": 20272112,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 2,
+      "failing_code": "UNBACKED_HUNGER_ERASURE",
+      "failing_details": {
+        "debit_vars": [],
+        "relief_vars": [
+          "ent_2"
+        ]
+      },
+      "failing_gate": "G2_POLICY",
+      "parsed_rule_ast_hash": "63ec1de511c813a9d8b5bca1024d8406950b3e6db65f379d36dd57e11fb1665c",
+      "predicted_n": 729,
+      "prompt_n": 3156,
+      "prompt_sha256": "8348271b0d4a464b50666878abba39b3d8676a88fea6b57628620872581885fb",
+      "raw_output": "{ \"rule_id\": \"LLM_NURSING_NEARBY_PLANTS\", \"name\": \"Newborn Nursing from Nearby Plants\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"preconditions\": [], \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"outgoing_relationships\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"NOT_EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}} , \"right\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}}} , \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 1}, { \"op\": \"FOR_EACH\", \"iterator_var\": \"ent_1\", \"collection_source\": \"outgoing_relationships\", \"rel_type\": \"parent_of\", \"max_iterations\": 1, \"body\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_2\", \"collection_source\": \"incoming_relationships\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"id\"}, \"right\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}}, \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 1}, { \"op\": \"IF\", \"condition\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"energy\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"50.000000\"}}, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"energy\", \"delta\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-2.000000\"}}, { \"op\": \"TRANSFER_RESOURCE\", \"from_pool\": \"soil_water\", \"to_pool\": \"detritus\", \"amount\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"2.000000\"}}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"hunger\", \"delta\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-20.000000\"}}] }]}]}",
+      "seed": 20272212,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 3,
+      "failing_code": "UNBACKED_HUNGER_ERASURE",
+      "failing_details": {
+        "debit_vars": [],
+        "relief_vars": [
+          "ent_2"
+        ]
+      },
+      "failing_gate": "G2_POLICY",
+      "parsed_rule_ast_hash": "355fecc99452ddb345c9376a918f87b01bca6afc1c40d9ae28ccfbba1990d07b",
+      "predicted_n": 786,
+      "prompt_n": 3159,
+      "prompt_sha256": "ecd2fe6ae2c0265a0d4523ed3bcfe314bd92f4de691a7208f0cabd68105e227a",
+      "raw_output": "{ \"rule_id\": \"LLM_NURSING_NEARBY_PLANTS\", \"name\": \"Newborn Nursing from Nearby Plants\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"preconditions\": [], \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"outgoing_relationships\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"NOT_EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}} , \"right\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}}} , \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 1}, { \"op\": \"FOR_EACH\", \"iterator_var\": \"ent_1\", \"collection_source\": \"outgoing_relationships\", \"rel_type\": \"parent_of\", \"max_iterations\": 1, \"body\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_2\", \"collection_source\": \"incoming_relationships\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"id\"}, \"right\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}}, \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 1}, { \"op\": \"IF\", \"condition\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"energy\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"50.000000\"}}, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"energy\", \"delta\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-2.000000\"}}, { \"op\": \"TRANSFER_RESOURCE\", \"from_pool\": \"soil_water\", \"to_pool\": \"detritus\", \"amount\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"2.000000\"}}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"hunger\", \"delta\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-25.000000\"}}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"thirst\", \"delta\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-25.000000\"}}]}]}]}",
+      "seed": 20272312,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    }
+  ],
+  "base_prompt_sha256": "7bc3cd27ebbc92780248863b37fa87ee18fa20ac97e0a2231fda6a20d9d448e7",
+  "base_seed": 20272012,
+  "ctx_size": 8192,
+  "duplicate_exact_of": null,
+  "duplicate_label_free_of": null,
+  "evaluation_summary": {
+    "G1_SCHEMA_PARSE": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G2_POLICY": {
+      "passed": false,
+      "reason_code": "UNBACKED_HUNGER_ERASURE"
+    }
+  },
+  "failing_code": "UNBACKED_HUNGER_ERASURE",
+  "failing_gate": "G2_POLICY",
+  "grammar_sha256": "8f828f0b2efca0548656a96300086eb18e0b65a581660a6df3d1f223d7678858",
+  "human_review": null,
+  "is_duplicate_exact": false,
+  "is_duplicate_label_free": false,
+  "label_free_ast_hash": null,
+  "model_sha256": "65b8fcd92af6b4fefa935c625d1ac27ea29dcb6ee14589c55a8f115ceaaa1423",
+  "n_attempts": 4,
+  "n_predict": 2048,
+  "params_v6_sha256": "7046cd3ed91bfaf3585604f28e30e693beeb1f7cc8ace7c5dfbddc3feb261125",
+  "parsed_rule_ast_hash": null,
+  "prompt_file_sha256": "3eb40f0ab1b5e806d006b0f31960c6fb7667f25bf446b6d3d18d2f166ceba499",
+  "proposal_id": "S3B_ARMB_12",
+  "proposal_index": 12,
+  "rule_id": null,
+  "temperature": 0.7,
+  "top_p": 0.9,
+  "verdict": "REJECTED"
+}

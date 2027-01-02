@@ -1,0 +1,121 @@
+{
+  "arm": "B",
+  "attempts": [
+    {
+      "attempt": 0,
+      "failing_code": "UNBACKED_ENERGY_INJECTION",
+      "failing_details": {
+        "credit_vars": [
+          "ent_2"
+        ],
+        "debit_vars": []
+      },
+      "failing_gate": "G2_POLICY",
+      "parsed_rule_ast_hash": "4022e216798d9a6863db82190d392eea095cfeafd3248d629ed2bcdf80f9ba68",
+      "predicted_n": 516,
+      "prompt_n": 2385,
+      "prompt_sha256": "7bc3cd27ebbc92780248863b37fa87ee18fa20ac97e0a2231fda6a20d9d448e7",
+      "raw_output": "{ \"rule_id\": \"LLM_NURSING_NEWBORN\", \"name\": \"Nursing Newborns to Reduce Starvation Deaths\", \"version\": \"1.0.0\", \"priority\": 65, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"preconditions\": [], \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"incoming_relationships\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}}, \"right\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"10.000000\"}}}, \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 12}, { \"op\": \"FOR_EACH\", \"iterator_var\": \"ent_2\", \"collection_source\": \"cell_entities\", \"rel_type\": \"parent_of\", \"max_iterations\": 12, \"body\": [ { \"op\": \"IF\", \"condition\": { \"op\": \"NOT_EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"id\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"then\": [ { \"op\": \"SET_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"energy\", \"value\": {\"op\": \"ADD\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"1.000000\"}}}]}]}]}",
+      "seed": 20272017,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 1,
+      "failing_code": "UNBACKED_ENERGY_INJECTION",
+      "failing_details": {
+        "credit_vars": [
+          "ent_2"
+        ],
+        "debit_vars": []
+      },
+      "failing_gate": "G2_POLICY",
+      "parsed_rule_ast_hash": "26a2a2919eef1b07d312c9057d8320fadb174cffc337a51f4633ea0a7581b4ad",
+      "predicted_n": 562,
+      "prompt_n": 2964,
+      "prompt_sha256": "7e1beae32d537f8ac545d12b3447535bb0dd3339e4ff81fa9d1cb7eca3f233da",
+      "raw_output": "{ \"rule_id\": \"LLM_NURSING_NEWBORN\", \"name\": \"Nursing Newborns to Reduce Starvation Deaths\", \"version\": \"1.0.0\", \"priority\": 65, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"preconditions\": [], \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"incoming_relationships\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}}, \"right\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"10.000000\"}}}, \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 12}, { \"op\": \"FOR_EACH\", \"iterator_var\": \"ent_2\", \"collection_source\": \"cell_entities\", \"rel_type\": \"parent_of\", \"max_iterations\": 12, \"body\": [ { \"op\": \"IF\", \"condition\": { \"op\": \"NOT_EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"id\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"then\": [ { \"op\": \"IF\", \"condition\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"energy\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"20.000000\"}}, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"1.000000\"}}]}]}]}]}",
+      "seed": 20272117,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 2,
+      "failing_code": "UNBACKED_ENERGY_INJECTION",
+      "failing_details": {
+        "credit_vars": [
+          "ent_2",
+          "ent_3"
+        ],
+        "debit_vars": []
+      },
+      "failing_gate": "G2_POLICY",
+      "parsed_rule_ast_hash": "6038397f97bcc9b41e24440ad9fa2f713be820a4e35f7d9337673f85b1caa050",
+      "predicted_n": 838,
+      "prompt_n": 3012,
+      "prompt_sha256": "01fb4892dc13660c2a33eca8f58b267b083b3308c7f39dfcf6326a990185690b",
+      "raw_output": "{ \"rule_id\": \"LLM_NURSING_NEWBORN\", \"name\": \"Nursing Newborns to Reduce Starvation Deaths\", \"version\": \"1.0.0\", \"priority\": 65, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"preconditions\": [], \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"incoming_relationships\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}}, \"right\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"10.000000\"}}}, \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 12}, { \"op\": \"FOR_EACH\", \"iterator_var\": \"ent_2\", \"collection_source\": \"cell_entities\", \"rel_type\": \"parent_of\", \"max_iterations\": 12, \"body\": [ { \"op\": \"IF\", \"condition\": { \"op\": \"NOT_EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"id\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"then\": [ { \"op\": \"IF\", \"condition\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"energy\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"20.000000\"}}, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"1.000000\"}}], \"else\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_3\", \"collection_source\": \"cell_entities\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"energy\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"10.000000\"}}, \"order_by\": \"energy\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 1}, { \"op\": \"IF\", \"condition\": { \"op\": \"NOT_EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_3\", \"property\": \"id\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_3\", \"property\": \"energy\", \"delta\": {\"op\": \"NEG\", \"operand\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"energy\"}}}]}]}]}]}] }",
+      "seed": 20272217,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 3,
+      "failing_code": "UNBACKED_ENERGY_INJECTION",
+      "failing_details": {
+        "credit_vars": [
+          "ent_2",
+          "ent_3"
+        ],
+        "debit_vars": []
+      },
+      "failing_gate": "G2_POLICY",
+      "parsed_rule_ast_hash": "7eeada847716b50bbcbc5a73de56a675a2cbbc5b40c3c6871f5c6c7a311590d0",
+      "predicted_n": 894,
+      "prompt_n": 3179,
+      "prompt_sha256": "afe8b90a414339f1242d50e71d0e515a82f0920bcfc7802da72a1cdcf9c06479",
+      "raw_output": "{ \"rule_id\": \"LLM_NURSING_NEWBORN\", \"name\": \"Nursing Newborns to Reduce Starvation Deaths\", \"version\": \"1.0.0\", \"priority\": 65, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"preconditions\": [], \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"incoming_relationships\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}}, \"right\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"10.000000\"}}}, \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 12}, { \"op\": \"FOR_EACH\", \"iterator_var\": \"ent_2\", \"collection_source\": \"cell_entities\", \"rel_type\": \"parent_of\", \"max_iterations\": 12, \"body\": [ { \"op\": \"IF\", \"condition\": { \"op\": \"NOT_EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"id\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"then\": [ { \"op\": \"IF\", \"condition\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"energy\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"20.000000\"}}, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"1.000000\"}}], \"else\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_3\", \"collection_source\": \"cell_entities\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"energy\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"10.000000\"}}, \"order_by\": \"energy\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 1}, { \"op\": \"IF\", \"condition\": { \"op\": \"NOT_EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_3\", \"property\": \"id\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_3\", \"property\": \"energy\", \"delta\": {\"op\": \"NEG\", \"operand\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"energy\"}}}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"energy\", \"delta\": {\"op\": \"NEG\", \"operand\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_3\", \"property\": \"energy\"}}}]}]}]}]}]}",
+      "seed": 20272317,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    }
+  ],
+  "base_prompt_sha256": "7bc3cd27ebbc92780248863b37fa87ee18fa20ac97e0a2231fda6a20d9d448e7",
+  "base_seed": 20272017,
+  "ctx_size": 8192,
+  "duplicate_exact_of": null,
+  "duplicate_label_free_of": null,
+  "evaluation_summary": {
+    "G1_SCHEMA_PARSE": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G2_POLICY": {
+      "passed": false,
+      "reason_code": "UNBACKED_ENERGY_INJECTION"
+    }
+  },
+  "failing_code": "UNBACKED_ENERGY_INJECTION",
+  "failing_gate": "G2_POLICY",
+  "grammar_sha256": "8f828f0b2efca0548656a96300086eb18e0b65a581660a6df3d1f223d7678858",
+  "human_review": null,
+  "is_duplicate_exact": false,
+  "is_duplicate_label_free": false,
+  "label_free_ast_hash": null,
+  "model_sha256": "65b8fcd92af6b4fefa935c625d1ac27ea29dcb6ee14589c55a8f115ceaaa1423",
+  "n_attempts": 4,
+  "n_predict": 2048,
+  "params_v6_sha256": "7046cd3ed91bfaf3585604f28e30e693beeb1f7cc8ace7c5dfbddc3feb261125",
+  "parsed_rule_ast_hash": null,
+  "prompt_file_sha256": "3eb40f0ab1b5e806d006b0f31960c6fb7667f25bf446b6d3d18d2f166ceba499",
+  "proposal_id": "S3B_ARMB_17",
+  "proposal_index": 17,
+  "rule_id": null,
+  "temperature": 0.7,
+  "top_p": 0.9,
+  "verdict": "REJECTED"
+}

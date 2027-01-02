@@ -1,0 +1,126 @@
+{
+  "arm": "A",
+  "attempts": [
+    {
+      "attempt": 0,
+      "failing_code": "UNBACKED_ENERGY_INJECTION",
+      "failing_details": {
+        "credit_vars": [
+          "ent_2"
+        ],
+        "debit_vars": []
+      },
+      "failing_gate": "G2_POLICY",
+      "parsed_rule_ast_hash": "0615c1f96088d0699501c27b9a1bdf975dc241e65ab7e0674a6542ef90982f34",
+      "predicted_n": 514,
+      "prompt_n": 2368,
+      "prompt_sha256": "3afbe9ac8c7d15644866d56fc59a931396a6bcf20303e013a4d898b1a1590374",
+      "raw_output": "{ \"rule_id\": \"LLM_NURSERY_PROTECTION\", \"name\": \"Nurture Newborns in High-Biomass Cells\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"preconditions\": [], \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"cell_entities\", \"entity_type\": \"autotroph\", \"filter\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 12}, { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_2\", \"collection_source\": \"cell_entities\", \"entity_type\": \"autotroph\", \"filter\": { \"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"biomass\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"10.000000\"} }, \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 12}, { \"op\": \"FOR_EACH\", \"iterator_var\": \"ent_2\", \"collection_source\": \"cell_entities\", \"rel_type\": \"parent_of\", \"max_iterations\": 12, \"body\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"1.000000\"} }, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-1.000000\"} } ]} ]}",
+      "seed": 20272002,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 1,
+      "failing_code": "UNGUARDED_FIND_RESULT_USE",
+      "failing_details": {
+        "hint": "'ent_1' comes from FIND_ENTITY and may be None; guard inside IF with NOT_EQUALS(GET_PROPERTY(ent_1, 'id'), '0') before reading 'biomass'.",
+        "path": "effects[1].filter.left",
+        "phase": "find_entity_filter",
+        "property": "biomass",
+        "variable": "ent_1"
+      },
+      "failing_gate": "G4B_STATIC_BINDING_SAFETY",
+      "parsed_rule_ast_hash": "08b42a059aaa51ed5b94021167315debc916e9931153fd6449e2ff776a9a1709",
+      "predicted_n": 621,
+      "prompt_n": 2947,
+      "prompt_sha256": "492e8defac7342633088aa95992501170042c4049b45db60dfb690d2ba75fd4e",
+      "raw_output": "{ \"rule_id\": \"LLM_NURSERY_PROTECTION\", \"name\": \"Nurture Newborns in High-Biomass Cells\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"preconditions\": [], \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"cell_entities\", \"entity_type\": \"autotroph\", \"filter\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 12}, { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_2\", \"collection_source\": \"cell_entities\", \"entity_type\": \"autotroph\", \"filter\": { \"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"biomass\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"10.000000\"} }, \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 12}, { \"op\": \"FOR_EACH\", \"iterator_var\": \"ent_2\", \"collection_source\": \"cell_entities\", \"rel_type\": \"parent_of\", \"max_iterations\": 12, \"body\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"1.000000\"} }, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-1.000000\"} }, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-1.000000\"} }, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"1.000000\"} } ]} ]}",
+      "seed": 20272102,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 2,
+      "failing_code": "FIXTURE_EXECUTION_FAILED",
+      "failing_details": {
+        "error": "PropertySchemaValidationError: Unknown property 'hunger' on entity type 'autotroph'",
+        "measured_ops": 86,
+        "static_estimate": 2544
+      },
+      "failing_gate": "G3_STATIC_AND_MEASURED_OPS_N12",
+      "parsed_rule_ast_hash": "82a56f19f2b39039beb611a27627790b8731140070164217d7c30bb8a8d50493",
+      "predicted_n": 693,
+      "prompt_n": 3123,
+      "prompt_sha256": "568a22e53436fbdf3bcd8a3a4e9628be9dd10385958b3efd90407af73196138b",
+      "raw_output": "{ \"rule_id\": \"LLM_NURSERY_PROTECTION\", \"name\": \"Nurture Newborns in High-Biomass Cells\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"preconditions\": [], \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"cell_entities\", \"entity_type\": \"autotroph\", \"filter\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 12}, { \"op\": \"IF\", \"condition\": {\"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"then\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_2\", \"collection_source\": \"cell_entities\", \"entity_type\": \"autotroph\", \"filter\": { \"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"biomass\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"10.000000\"} }, \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 12}, { \"op\": \"FOR_EACH\", \"iterator_var\": \"ent_2\", \"collection_source\": \"cell_entities\", \"rel_type\": \"parent_of\", \"max_iterations\": 12, \"body\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"1.000000\"} }, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-1.000000\"} }, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-1.000000\"} }, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"1.000000\"} } ]} ]} ]}",
+      "seed": 20272202,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 3,
+      "failing_code": "FIXTURE_EXECUTION_FAILED",
+      "failing_details": {
+        "error": "PropertySchemaValidationError: Unknown property 'hunger' on entity type 'autotroph'",
+        "measured_ops": 86,
+        "static_estimate": 2544
+      },
+      "failing_gate": "G3_STATIC_AND_MEASURED_OPS_N12",
+      "parsed_rule_ast_hash": "82a56f19f2b39039beb611a27627790b8731140070164217d7c30bb8a8d50493",
+      "predicted_n": 693,
+      "prompt_n": 3159,
+      "prompt_sha256": "e474cce480cb3be245c08f933dfdfd93152aa6cf4961b5040d9925bbd610214c",
+      "raw_output": "{ \"rule_id\": \"LLM_NURSERY_PROTECTION\", \"name\": \"Nurture Newborns in High-Biomass Cells\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"preconditions\": [], \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"cell_entities\", \"entity_type\": \"autotroph\", \"filter\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 12}, { \"op\": \"IF\", \"condition\": {\"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"then\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_2\", \"collection_source\": \"cell_entities\", \"entity_type\": \"autotroph\", \"filter\": { \"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"biomass\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"10.000000\"} }, \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 12}, { \"op\": \"FOR_EACH\", \"iterator_var\": \"ent_2\", \"collection_source\": \"cell_entities\", \"rel_type\": \"parent_of\", \"max_iterations\": 12, \"body\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"1.000000\"} }, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-1.000000\"} }, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-1.000000\"} }, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"1.000000\"} } ]} ]} ]}",
+      "seed": 20272302,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    }
+  ],
+  "base_prompt_sha256": "3afbe9ac8c7d15644866d56fc59a931396a6bcf20303e013a4d898b1a1590374",
+  "base_seed": 20272002,
+  "ctx_size": 8192,
+  "duplicate_exact_of": null,
+  "duplicate_label_free_of": null,
+  "evaluation_summary": {
+    "G1_SCHEMA_PARSE": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G2_POLICY": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G3_STATIC_AND_MEASURED_OPS_N12": {
+      "passed": false,
+      "reason_code": "FIXTURE_EXECUTION_FAILED"
+    },
+    "G4B_STATIC_BINDING_SAFETY": {
+      "passed": true,
+      "reason_code": "OK"
+    }
+  },
+  "failing_code": "FIXTURE_EXECUTION_FAILED",
+  "failing_gate": "G3_STATIC_AND_MEASURED_OPS_N12",
+  "grammar_sha256": "8f828f0b2efca0548656a96300086eb18e0b65a581660a6df3d1f223d7678858",
+  "human_review": null,
+  "is_duplicate_exact": false,
+  "is_duplicate_label_free": false,
+  "label_free_ast_hash": null,
+  "model_sha256": "65b8fcd92af6b4fefa935c625d1ac27ea29dcb6ee14589c55a8f115ceaaa1423",
+  "n_attempts": 4,
+  "n_predict": 2048,
+  "params_v6_sha256": "7046cd3ed91bfaf3585604f28e30e693beeb1f7cc8ace7c5dfbddc3feb261125",
+  "parsed_rule_ast_hash": null,
+  "prompt_file_sha256": "3eb40f0ab1b5e806d006b0f31960c6fb7667f25bf446b6d3d18d2f166ceba499",
+  "proposal_id": "S3B_ARMA_02",
+  "proposal_index": 2,
+  "rule_id": null,
+  "temperature": 0.7,
+  "top_p": 0.9,
+  "verdict": "REJECTED"
+}

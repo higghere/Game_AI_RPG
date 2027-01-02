@@ -1,0 +1,92 @@
+{
+  "arm": "A",
+  "attempts": [
+    {
+      "attempt": 0,
+      "failing_code": null,
+      "failing_details": null,
+      "failing_gate": null,
+      "parsed_rule_ast_hash": "977bb7e54d049d86d594454f53d9a0578234e826c0bcb6e4b51f973205194cbf",
+      "predicted_n": 511,
+      "prompt_n": 2368,
+      "prompt_sha256": "3afbe9ac8c7d15644866d56fc59a931396a6bcf20303e013a4d898b1a1590374",
+      "raw_output": "{ \"rule_id\": \"LLM_AID_STARVING_NEWBORN\", \"name\": \"Aid Starving Newborns\", \"version\": \"1.0.0\", \"priority\": 65, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"preconditions\": [], \"effects\": [ { \"op\": \"IF\", \"condition\": { \"op\": \"AND\", \"left\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}},\"right\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}},\"then\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"incoming_relationships\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"GREATER_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"10.000000\"}}, \"order_by\": \"energy\", \"order_direction\": \"DESC\", \"max_scan\": 4, \"limit\": 1}, { \"op\": \"IF\", \"condition\": { \"op\": \"NOT_EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-5.000000\"}}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\", \"delta\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"5.000000\"}}]}]}]}",
+      "seed": 20272001,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "PASSED_TO_STOP_GATE"
+    }
+  ],
+  "base_prompt_sha256": "3afbe9ac8c7d15644866d56fc59a931396a6bcf20303e013a4d898b1a1590374",
+  "base_seed": 20272001,
+  "ctx_size": 8192,
+  "duplicate_exact_of": null,
+  "duplicate_label_free_of": null,
+  "evaluation_summary": {
+    "G1_SCHEMA_PARSE": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G2_POLICY": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G3_STATIC_AND_MEASURED_OPS_N12": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G4B_STATIC_BINDING_SAFETY": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G4_STRUCTURAL_LOOPS_NO_RECURSION": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G5_EXISTING_TESTS_GREEN": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G6_NON_VACUITY_FIXTURE": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G7_MASS_CONSERVATION_EXACT": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G8_DETERMINISM_AND_SAVE_RELOAD": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G9_SCREENING_30Y_3SEEDS": {
+      "passed": false,
+      "reason_code": "SCREENING_RUNTIME_ERROR"
+    }
+  },
+  "failing_code": "SCREENING_RUNTIME_ERROR",
+  "failing_gate": "G9_SCREENING_30Y_3SEEDS",
+  "g9_errors": {
+    "111": {
+      "quota_failures": 0,
+      "runtime_errors": 137
+    }
+  },
+  "grammar_sha256": "8f828f0b2efca0548656a96300086eb18e0b65a581660a6df3d1f223d7678858",
+  "human_review": null,
+  "is_duplicate_exact": false,
+  "is_duplicate_label_free": false,
+  "label_free_ast_hash": "ffc6140621fa09d9db32ad11f9dee21a37f13a87c88137126fba9db2e1382e78",
+  "model_sha256": "65b8fcd92af6b4fefa935c625d1ac27ea29dcb6ee14589c55a8f115ceaaa1423",
+  "n_attempts": 1,
+  "n_predict": 2048,
+  "params_v6_sha256": "7046cd3ed91bfaf3585604f28e30e693beeb1f7cc8ace7c5dfbddc3feb261125",
+  "parsed_rule_ast_hash": "977bb7e54d049d86d594454f53d9a0578234e826c0bcb6e4b51f973205194cbf",
+  "prompt_file_sha256": "3eb40f0ab1b5e806d006b0f31960c6fb7667f25bf446b6d3d18d2f166ceba499",
+  "proposal_id": "S3B_ARMA_01",
+  "proposal_index": 1,
+  "rule_id": "LLM_AID_STARVING_NEWBORN",
+  "temperature": 0.7,
+  "top_p": 0.9,
+  "verdict": "REJECTED"
+}

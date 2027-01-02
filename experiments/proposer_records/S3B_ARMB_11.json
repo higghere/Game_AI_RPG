@@ -1,0 +1,127 @@
+{
+  "arm": "B",
+  "attempts": [
+    {
+      "attempt": 0,
+      "failing_code": "UNGUARDED_FIND_RESULT_USE",
+      "failing_details": {
+        "hint": "'ent_1' comes from FIND_ENTITY and may be None; guard inside IF with NOT_EQUALS(GET_PROPERTY(ent_1, 'id'), '0') before reading 'energy'.",
+        "path": "effects[2].condition.left",
+        "phase": "effects",
+        "property": "energy",
+        "variable": "ent_1"
+      },
+      "failing_gate": "G4B_STATIC_BINDING_SAFETY",
+      "parsed_rule_ast_hash": "78066285d0996fdb680da7e82cdf3ff1e12c6ca5031d2e967e4a54bf090b09e0",
+      "predicted_n": 601,
+      "prompt_n": 2385,
+      "prompt_sha256": "7bc3cd27ebbc92780248863b37fa87ee18fa20ac97e0a2231fda6a20d9d448e7",
+      "raw_output": "{ \"rule_id\": \"LLM_NURSE_NEWBORN\", \"name\": \"Nurse Newborns with Nearby Adults\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"preconditions\": [], \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"incoming_relationships\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 1}, { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_2\", \"collection_source\": \"incoming_relationships\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"} }, \"right\": { \"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"id\"}, \"right\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"} } }, \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 1}, { \"op\": \"IF\", \"condition\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"250.000000\"} }, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-100.000000\"} }, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"100.000000\"} } ] } ] }",
+      "seed": 20272011,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 1,
+      "failing_code": "UNGUARDED_FIND_RESULT_USE",
+      "failing_details": {
+        "hint": "'ent_1' comes from FIND_ENTITY and may be None; guard inside IF with NOT_EQUALS(GET_PROPERTY(ent_1, 'id'), '0') before reading 'energy'.",
+        "path": "effects[2].condition.right.left",
+        "phase": "effects",
+        "property": "energy",
+        "variable": "ent_1"
+      },
+      "failing_gate": "G4B_STATIC_BINDING_SAFETY",
+      "parsed_rule_ast_hash": "386574f0e213553de6be775ae7b19cf9e45ca2fe113f9ae3f647c2d408a113ba",
+      "predicted_n": 672,
+      "prompt_n": 3114,
+      "prompt_sha256": "33dc868cc37b14b0ded9a4ba44f4b61043a21ca0b82d173b78dca5ecf78aaaf0",
+      "raw_output": "{ \"rule_id\": \"LLM_NURSE_NEWBORN\", \"name\": \"Nurse Newborns with Nearby Adults\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"preconditions\": [], \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"incoming_relationships\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 1}, { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_2\", \"collection_source\": \"incoming_relationships\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"} }, \"right\": { \"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"id\"}, \"right\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"} } }, \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 1}, { \"op\": \"IF\", \"condition\": { \"op\": \"AND\", \"left\": { \"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"} }, \"right\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"250.000000\"} } }, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-100.000000\"} }, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"100.000000\"} } ] } ] }",
+      "seed": 20272111,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 2,
+      "failing_code": "UNGUARDED_FIND_RESULT_USE",
+      "failing_details": {
+        "hint": "'ent_1' comes from FIND_ENTITY and may be None; guard inside IF with NOT_EQUALS(GET_PROPERTY(ent_1, 'id'), '0') before reading 'energy'.",
+        "path": "effects[2].condition.right.right.left",
+        "phase": "effects",
+        "property": "energy",
+        "variable": "ent_1"
+      },
+      "failing_gate": "G4B_STATIC_BINDING_SAFETY",
+      "parsed_rule_ast_hash": "663e2ad09ba84f084b5343bd153bee922374b90eed6a321fa40ef99c09045d1f",
+      "predicted_n": 743,
+      "prompt_n": 3186,
+      "prompt_sha256": "c44b01bbc7cfef8f8a0ad66ae1f72727cb1ee30dba81c748e2c01ba9839d9c88",
+      "raw_output": "{ \"rule_id\": \"LLM_NURSE_NEWBORN\", \"name\": \"Nurse Newborns with Nearby Adults\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"preconditions\": [], \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"incoming_relationships\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 1}, { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_2\", \"collection_source\": \"incoming_relationships\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"} }, \"right\": { \"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"id\"}, \"right\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"} } }, \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 1}, { \"op\": \"IF\", \"condition\": { \"op\": \"AND\", \"left\": { \"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"} }, \"right\": { \"op\": \"AND\", \"left\": { \"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"} }, \"right\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"250.000000\"} } } }, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-100.000000\"} }, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"100.000000\"} } ] } ] }",
+      "seed": 20272211,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 3,
+      "failing_code": "UNGUARDED_FIND_RESULT_USE",
+      "failing_details": {
+        "hint": "'ent_1' comes from FIND_ENTITY and may be None; guard inside IF with NOT_EQUALS(GET_PROPERTY(ent_1, 'id'), '0') before reading 'energy'.",
+        "path": "effects[2].condition.right.right.left",
+        "phase": "effects",
+        "property": "energy",
+        "variable": "ent_1"
+      },
+      "failing_gate": "G4B_STATIC_BINDING_SAFETY",
+      "parsed_rule_ast_hash": "fdc73dff504c070d1271e8ea0e2b90488d6250471b384c5d55004de95f11932f",
+      "predicted_n": 894,
+      "prompt_n": 3233,
+      "prompt_sha256": "cd6d47d48bc4dd8103cbccd66cc81f9e48ebce54a73a6e534e5c07080d4cd728",
+      "raw_output": "{ \"rule_id\": \"LLM_NURSE_NEWBORN\", \"name\": \"Nurse Newborns with Nearby Adults\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"preconditions\": [], \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"incoming_relationships\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 1}, { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_2\", \"collection_source\": \"incoming_relationships\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"} }, \"right\": { \"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"id\"}, \"right\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"} } }, \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 1}, { \"op\": \"IF\", \"condition\": { \"op\": \"AND\", \"left\": { \"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"} }, \"right\": { \"op\": \"AND\", \"left\": { \"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"} }, \"right\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"250.000000\"} } } }, \"then\": [ { \"op\": \"IF\", \"condition\": { \"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"} }, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-100.000000\"} } ], \"else\": [ { \"op\": \"IF\", \"condition\": { \"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"} }, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-100.000000\"} } ] } ] } ] } ]}",
+      "seed": 20272311,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    }
+  ],
+  "base_prompt_sha256": "7bc3cd27ebbc92780248863b37fa87ee18fa20ac97e0a2231fda6a20d9d448e7",
+  "base_seed": 20272011,
+  "ctx_size": 8192,
+  "duplicate_exact_of": null,
+  "duplicate_label_free_of": null,
+  "evaluation_summary": {
+    "G1_SCHEMA_PARSE": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G2_POLICY": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G4B_STATIC_BINDING_SAFETY": {
+      "passed": false,
+      "reason_code": "UNGUARDED_FIND_RESULT_USE"
+    }
+  },
+  "failing_code": "UNGUARDED_FIND_RESULT_USE",
+  "failing_gate": "G4B_STATIC_BINDING_SAFETY",
+  "grammar_sha256": "8f828f0b2efca0548656a96300086eb18e0b65a581660a6df3d1f223d7678858",
+  "human_review": null,
+  "is_duplicate_exact": false,
+  "is_duplicate_label_free": false,
+  "label_free_ast_hash": null,
+  "model_sha256": "65b8fcd92af6b4fefa935c625d1ac27ea29dcb6ee14589c55a8f115ceaaa1423",
+  "n_attempts": 4,
+  "n_predict": 2048,
+  "params_v6_sha256": "7046cd3ed91bfaf3585604f28e30e693beeb1f7cc8ace7c5dfbddc3feb261125",
+  "parsed_rule_ast_hash": null,
+  "prompt_file_sha256": "3eb40f0ab1b5e806d006b0f31960c6fb7667f25bf446b6d3d18d2f166ceba499",
+  "proposal_id": "S3B_ARMB_11",
+  "proposal_index": 11,
+  "rule_id": null,
+  "temperature": 0.7,
+  "top_p": 0.9,
+  "verdict": "REJECTED"
+}

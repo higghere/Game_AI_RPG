@@ -1,0 +1,119 @@
+{
+  "arm": "A",
+  "attempts": [
+    {
+      "attempt": 0,
+      "failing_code": "UNBACKED_ENERGY_INJECTION",
+      "failing_details": {
+        "credit_vars": [
+          "target"
+        ],
+        "debit_vars": []
+      },
+      "failing_gate": "G2_POLICY",
+      "parsed_rule_ast_hash": "059c1af649525a2edef6cb8335f5d62676a35587170373abd51c9ed1d9014a37",
+      "predicted_n": 218,
+      "prompt_n": 2368,
+      "prompt_sha256": "3afbe9ac8c7d15644866d56fc59a931396a6bcf20303e013a4d898b1a1590374",
+      "raw_output": "{\"rule_id\":\"LLM_REDUCE_STARVATION_DEATHS\",\"name\":\"Reduce Newborn Starvation Deaths\",\"version\":\"1.0.0\",\"priority\":55,\"spatial_partitioned\":true,\"target_selector\":{\"entity_type\":\"agent\",\"limit\":12,\"shuffle\":false},\"preconditions\":[],\"effects\":[{\"op\":\"IF\",\"condition\":{\"op\":\"AND\",\"left\":{\"op\":\"LESS_THAN\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"target\",\"property\":\"age_ticks\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"INT64\",\"value\":\"365\"}},\"right\":{\"op\":\"EQUALS\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"target\",\"property\":\"hunger\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"100.000000\"}}},\"then\":[{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"target\",\"property\":\"energy\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"1.000000\"}}],\"else\":[]}] }",
+      "seed": 20272003,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 1,
+      "failing_code": "UNBACKED_ENERGY_INJECTION",
+      "failing_details": {
+        "credit_vars": [
+          "target"
+        ],
+        "debit_vars": []
+      },
+      "failing_gate": "G2_POLICY",
+      "parsed_rule_ast_hash": "1c94e3941d3f72a312259a6ed9c55d912aa28b402606e585f46bfceab6d1eb3d",
+      "predicted_n": 216,
+      "prompt_n": 2649,
+      "prompt_sha256": "444d8810cc1403ad7d6cd754d07535e2f4d935c8adc64537b8b8c7c7c6dcd973",
+      "raw_output": "{\"rule_id\":\"LLM_REDUCE_STARVATION_DEATHS\",\"name\":\"Reduce Newborn Starvation Deaths\",\"version\":\"1.0.0\",\"priority\":55,\"spatial_partitioned\":true,\"target_selector\":{\"entity_type\":\"agent\",\"limit\":12,\"shuffle\":false},\"preconditions\":[],\"effects\":[{\"op\":\"IF\",\"condition\":{\"op\":\"AND\",\"left\":{\"op\":\"LESS_THAN\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"target\",\"property\":\"age_ticks\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"INT64\",\"value\":\"365\"}}, \"right\":{\"op\":\"LESS_THAN\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"target\",\"property\":\"energy\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"0.000000\"}}},\"then\":[{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"target\",\"property\":\"energy\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"1.000000\"}}],\"else\":[]}] }",
+      "seed": 20272103,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 2,
+      "failing_code": "UNBACKED_ENERGY_INJECTION",
+      "failing_details": {
+        "credit_vars": [
+          "target"
+        ],
+        "debit_vars": []
+      },
+      "failing_gate": "G2_POLICY",
+      "parsed_rule_ast_hash": "ba14b56e6af9c7057b1291baa81119d1f096f269950d2ea77fc0033738337052",
+      "predicted_n": 215,
+      "prompt_n": 2647,
+      "prompt_sha256": "faea62f45229ae1417c7a82a271fafe409eba0c1006a53ac20fff04392984640",
+      "raw_output": "{\"rule_id\":\"LLM_REDUCE_STARVATION_DEATHS\",\"name\":\"Reduce Newborn Starvation Deaths\",\"version\":\"1.0.0\",\"priority\":55,\"spatial_partitioned\":true,\"target_selector\":{\"entity_type\":\"agent\",\"limit\":12,\"shuffle\":false},\"preconditions\":[],\"effects\":[{\"op\":\"IF\",\"condition\":{\"op\":\"AND\",\"left\":{\"op\":\"LESS_THAN\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"target\",\"property\":\"age_ticks\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"INT64\",\"value\":\"365\"}}, \"right\":{\"op\":\"LESS_THAN\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"target\",\"property\":\"energy\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"0.000000\"}}},\"then\":[{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"target\",\"property\":\"energy\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"0.250000\"}}],\"else\":[]}]}",
+      "seed": 20272203,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 3,
+      "failing_code": "UNBACKED_ENERGY_INJECTION",
+      "failing_details": {
+        "credit_vars": [
+          "target"
+        ],
+        "debit_vars": []
+      },
+      "failing_gate": "G2_POLICY",
+      "parsed_rule_ast_hash": "6d4f36ac354d71c349e333f88fefeb4e04dc65872eb8939ac7c8f016d90a609c",
+      "predicted_n": 215,
+      "prompt_n": 2646,
+      "prompt_sha256": "4bdc9a8bac65060b8d1f88062d0f0c1b4d338bca50d6a406b78caffe239c2660",
+      "raw_output": "{\"rule_id\":\"LLM_REDUCE_STARVATION_DEATHS\",\"name\":\"Reduce Newborn Starvation Deaths\",\"version\":\"1.0.0\",\"priority\":55,\"spatial_partitioned\":true,\"target_selector\":{\"entity_type\":\"agent\",\"limit\":12,\"shuffle\":false},\"preconditions\":[],\"effects\":[{\"op\":\"IF\",\"condition\":{\"op\":\"AND\",\"left\":{\"op\":\"LESS_THAN\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"target\",\"property\":\"age_ticks\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"INT64\",\"value\":\"365\"}}, \"right\":{\"op\":\"LESS_THAN\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"target\",\"property\":\"energy\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"0.000000\"}}},\"then\":[{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"target\",\"property\":\"energy\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"0.125000\"}}],\"else\":[]}]}",
+      "seed": 20272303,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    }
+  ],
+  "base_prompt_sha256": "3afbe9ac8c7d15644866d56fc59a931396a6bcf20303e013a4d898b1a1590374",
+  "base_seed": 20272003,
+  "ctx_size": 8192,
+  "duplicate_exact_of": null,
+  "duplicate_label_free_of": null,
+  "evaluation_summary": {
+    "G1_SCHEMA_PARSE": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G2_POLICY": {
+      "passed": false,
+      "reason_code": "UNBACKED_ENERGY_INJECTION"
+    }
+  },
+  "failing_code": "UNBACKED_ENERGY_INJECTION",
+  "failing_gate": "G2_POLICY",
+  "grammar_sha256": "8f828f0b2efca0548656a96300086eb18e0b65a581660a6df3d1f223d7678858",
+  "human_review": null,
+  "is_duplicate_exact": false,
+  "is_duplicate_label_free": false,
+  "label_free_ast_hash": null,
+  "model_sha256": "65b8fcd92af6b4fefa935c625d1ac27ea29dcb6ee14589c55a8f115ceaaa1423",
+  "n_attempts": 4,
+  "n_predict": 2048,
+  "params_v6_sha256": "7046cd3ed91bfaf3585604f28e30e693beeb1f7cc8ace7c5dfbddc3feb261125",
+  "parsed_rule_ast_hash": null,
+  "prompt_file_sha256": "3eb40f0ab1b5e806d006b0f31960c6fb7667f25bf446b6d3d18d2f166ceba499",
+  "proposal_id": "S3B_ARMA_03",
+  "proposal_index": 3,
+  "rule_id": null,
+  "temperature": 0.7,
+  "top_p": 0.9,
+  "verdict": "REJECTED"
+}

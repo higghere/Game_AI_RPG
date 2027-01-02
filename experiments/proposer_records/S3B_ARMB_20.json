@@ -1,0 +1,135 @@
+{
+  "arm": "B",
+  "attempts": [
+    {
+      "attempt": 0,
+      "failing_code": "UNBACKED_ENERGY_INJECTION",
+      "failing_details": {
+        "credit_vars": [
+          "ent_2",
+          "target"
+        ],
+        "debit_vars": []
+      },
+      "failing_gate": "G2_POLICY",
+      "parsed_rule_ast_hash": "0a10443cb3e460a049c2e0b1a678c68f848414d33677768d3099fe203f205958",
+      "predicted_n": 815,
+      "prompt_n": 2385,
+      "prompt_sha256": "7bc3cd27ebbc92780248863b37fa87ee18fa20ac97e0a2231fda6a20d9d448e7",
+      "raw_output": "{ \"rule_id\": \"LLM_NURSE_NEWBORN\", \"name\": \"Support Newborns with Nearby Agents\", \"version\": \"1.0.0\", \"priority\": 65, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"preconditions\": [], \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"outgoing_relationships\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}}, \"right\": { \"op\": \"EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"is_alive\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"BOOLEAN\", \"value\": true}}} , \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 3, \"limit\": 1}, { \"op\": \"IF\", \"condition\": { \"op\": \"NOT_EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"then\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_2\", \"collection_source\": \"outgoing_relationships\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}}, \"right\": { \"op\": \"EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"is_alive\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"BOOLEAN\", \"value\": true}}} , \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 3, \"limit\": 1}, { \"op\": \"IF\", \"condition\": { \"op\": \"NOT_EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"then\": [ { \"op\": \"SET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"value\": {\"op\": \"ADD\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"2.000000\"}}}, { \"op\": \"SET_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"energy\", \"value\": {\"op\": \"SUBTRACT\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"2.000000\"}}} ]} ]} ]}",
+      "seed": 20272020,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 1,
+      "failing_code": "VACUOUS_NO_EFFECT",
+      "failing_details": {
+        "before_hash": "98e25810ee6fb184"
+      },
+      "failing_gate": "G6_NON_VACUITY_FIXTURE",
+      "parsed_rule_ast_hash": "e1af347849b5e8bc8c0faddfc0a1bcdc60eb92bc8b58e9a3b88565ff3c157c4b",
+      "predicted_n": 753,
+      "prompt_n": 3150,
+      "prompt_sha256": "645dc1b626ced72537907163dc4625e3743f9706487b893015bddbd90f3c0096",
+      "raw_output": "{ \"rule_id\": \"LLM_NURSE_NEWBORN\", \"name\": \"Support Newborns with Nearby Agents\", \"version\": \"1.0.0\", \"priority\": 65, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"preconditions\": [], \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"outgoing_relationships\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}}, \"right\": { \"op\": \"EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"is_alive\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"BOOLEAN\", \"value\": true}}} , \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 3, \"limit\": 1}, { \"op\": \"IF\", \"condition\": { \"op\": \"NOT_EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"then\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_2\", \"collection_source\": \"outgoing_relationships\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}}, \"right\": { \"op\": \"EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"is_alive\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"BOOLEAN\", \"value\": true}}} , \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 3, \"limit\": 1}, { \"op\": \"IF\", \"condition\": { \"op\": \"NOT_EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"1.000000\"}}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"energy\", \"delta\": {\"op\": \"NEG\", \"operand\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"1.000000\"}}} ]} ]} ]}",
+      "seed": 20272120,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 2,
+      "failing_code": "UNBACKED_ENERGY_INJECTION",
+      "failing_details": {
+        "credit_vars": [
+          "ent_1",
+          "target"
+        ],
+        "debit_vars": []
+      },
+      "failing_gate": "G2_POLICY",
+      "parsed_rule_ast_hash": "c4ccd6377ca677f5ef9e36213a7df62fb7a4f132293c1962c92709c33d7342f2",
+      "predicted_n": 466,
+      "prompt_n": 3165,
+      "prompt_sha256": "5fe5c1d56c349de3d1550be900aba6e9d41fbfed293f2c344d0f678ad6e8865a",
+      "raw_output": "{ \"rule_id\": \"LLM_NURSE_NEWBORN\", \"name\": \"Support Newborns with Nearby Agents\", \"version\": \"1.0.0\", \"priority\": 65, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"preconditions\": [], \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"outgoing_relationships\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}}, \"right\": { \"op\": \"EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"is_alive\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"BOOLEAN\", \"value\": true}}} , \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 3, \"limit\": 1}, { \"op\": \"IF\", \"condition\": { \"op\": \"NOT_EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"1.000000\"}}, { \"op\": \"SET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\", \"value\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-1.000000\"}}]}]}",
+      "seed": 20272220,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 3,
+      "failing_code": "VACUOUS_NO_EFFECT",
+      "failing_details": {
+        "before_hash": "98e25810ee6fb184"
+      },
+      "failing_gate": "G6_NON_VACUITY_FIXTURE",
+      "parsed_rule_ast_hash": "4338af94e94409256611ad20852c16e7bc8913ad0cf791fd29711331fe2d8882",
+      "predicted_n": 467,
+      "prompt_n": 2919,
+      "prompt_sha256": "b8d0f4279f0baa4413230c638cb5309724b2e7300198ca6a30b17872c0e89ac2",
+      "raw_output": "{ \"rule_id\": \"LLM_NURSE_NEWBORN\", \"name\": \"Support Newborns with Nearby Agents\", \"version\": \"1.0.0\", \"priority\": 65, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"preconditions\": [], \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"outgoing_relationships\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}}, \"right\": { \"op\": \"EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"is_alive\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"BOOLEAN\", \"value\": true}}} , \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 3, \"limit\": 1}, { \"op\": \"IF\", \"condition\": { \"op\": \"NOT_EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-1.000000\"}}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"1.000000\"}}]}]}",
+      "seed": 20272320,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    }
+  ],
+  "base_prompt_sha256": "7bc3cd27ebbc92780248863b37fa87ee18fa20ac97e0a2231fda6a20d9d448e7",
+  "base_seed": 20272020,
+  "ctx_size": 8192,
+  "duplicate_exact_of": null,
+  "duplicate_label_free_of": null,
+  "evaluation_summary": {
+    "G1_SCHEMA_PARSE": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G2_POLICY": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G3_STATIC_AND_MEASURED_OPS_N12": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G4B_STATIC_BINDING_SAFETY": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G4_STRUCTURAL_LOOPS_NO_RECURSION": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G5_EXISTING_TESTS_GREEN": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G6_NON_VACUITY_FIXTURE": {
+      "passed": false,
+      "reason_code": "VACUOUS_NO_EFFECT"
+    }
+  },
+  "failing_code": "VACUOUS_NO_EFFECT",
+  "failing_gate": "G6_NON_VACUITY_FIXTURE",
+  "grammar_sha256": "8f828f0b2efca0548656a96300086eb18e0b65a581660a6df3d1f223d7678858",
+  "human_review": null,
+  "is_duplicate_exact": false,
+  "is_duplicate_label_free": false,
+  "label_free_ast_hash": null,
+  "model_sha256": "65b8fcd92af6b4fefa935c625d1ac27ea29dcb6ee14589c55a8f115ceaaa1423",
+  "n_attempts": 4,
+  "n_predict": 2048,
+  "params_v6_sha256": "7046cd3ed91bfaf3585604f28e30e693beeb1f7cc8ace7c5dfbddc3feb261125",
+  "parsed_rule_ast_hash": null,
+  "prompt_file_sha256": "3eb40f0ab1b5e806d006b0f31960c6fb7667f25bf446b6d3d18d2f166ceba499",
+  "proposal_id": "S3B_ARMB_20",
+  "proposal_index": 20,
+  "rule_id": null,
+  "temperature": 0.7,
+  "top_p": 0.9,
+  "verdict": "REJECTED"
+}

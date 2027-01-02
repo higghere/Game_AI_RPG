@@ -1,0 +1,127 @@
+{
+  "arm": "B",
+  "attempts": [
+    {
+      "attempt": 0,
+      "failing_code": "UNBACKED_ENERGY_INJECTION",
+      "failing_details": {
+        "credit_vars": [
+          "ent_1",
+          "ent_2"
+        ],
+        "debit_vars": []
+      },
+      "failing_gate": "G2_POLICY",
+      "parsed_rule_ast_hash": "15fbba2e21ed4ba43d7db29d4d81d38c647579382945b6d329159d7e91f66ebe",
+      "predicted_n": 533,
+      "prompt_n": 2385,
+      "prompt_sha256": "7bc3cd27ebbc92780248863b37fa87ee18fa20ac97e0a2231fda6a20d9d448e7",
+      "raw_output": "{\"rule_id\":\"LLM_FED_NEWBORN_SUPPORT\",\"name\":\"Feed Newborns to Reduce Starvation Deaths\",\"version\":\"1.0.0\",\"priority\":65,\"spatial_partitioned\":true,\"target_selector\":{\"entity_type\":\"agent\",\"limit\":12,\"shuffle\":false},\"preconditions\":[],\"effects\":[{\"op\":\"FIND_ENTITY\",\"result_var\":\"ent_2\",\"collection_source\":\"outgoing_relationships\",\"rel_type\":\"parent_of\",\"entity_type\":\"agent\",\"filter\":{\"op\":\"LESS_THAN\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"candidate\",\"property\":\"age_ticks\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"INT64\",\"value\":\"365\"}}, \"order_by\":\"age_ticks\",\"order_direction\":\"ASC\",\"max_scan\":12,\"limit\":12},{\"op\":\"FIND_ENTITY\",\"result_var\":\"ent_1\",\"collection_source\":\"outgoing_relationships\",\"rel_type\":\"parent_of\",\"entity_type\":\"agent\",\"filter\":{\"op\":\"LESS_THAN\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"candidate\",\"property\":\"age_ticks\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"INT64\",\"value\":\"365\"}}, \"order_by\":\"age_ticks\",\"order_direction\":\"ASC\",\"max_scan\":12,\"limit\":12},{\"op\":\"IF\",\"condition\":{\"op\":\"NOT_EQUALS\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"ent_2\",\"property\":\"id\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"INT64\",\"value\":\"0\"}}, \"then\":[{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_1\",\"property\":\"energy\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"2.000000\"}},{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_2\",\"property\":\"hunger\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"-2.000000\"}}]},{\"op\":\"IF\",\"condition\":{\"op\":\"NOT_EQUALS\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"ent_1\",\"property\":\"id\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"INT64\",\"value\":\"0\"}}, \"then\":[{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_2\",\"property\":\"energy\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"2.000000\"}},{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_1\",\"property\":\"hunger\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"-2.000000\"}}]}]}",
+      "seed": 20272019,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 1,
+      "failing_code": "UNGUARDED_FIND_RESULT_USE",
+      "failing_details": {
+        "hint": "'ent_1' comes from FIND_ENTITY and may be None; guard inside IF with NOT_EQUALS(GET_PROPERTY(ent_1, 'id'), '0') before modifying 'energy'.",
+        "path": "effects[2].then[0]",
+        "phase": "effects",
+        "property": "energy",
+        "variable": "ent_1"
+      },
+      "failing_gate": "G4B_STATIC_BINDING_SAFETY",
+      "parsed_rule_ast_hash": "8e3d0ec7958d19f734b23d9e6724471637c2c4019751ea53ddec54e69b386018",
+      "predicted_n": 483,
+      "prompt_n": 2988,
+      "prompt_sha256": "bb9a99a61c17a0f56bb1c2199e81e1a00117e11767c10fee2fb4a356c04dc8ed",
+      "raw_output": "{\"rule_id\":\"LLM_FED_NEWBORN_SUPPORT\",\"name\":\"Feed Newborns to Reduce Starvation Deaths\",\"version\":\"1.0.0\",\"priority\":65,\"spatial_partitioned\":true,\"target_selector\":{\"entity_type\":\"agent\",\"limit\":12,\"shuffle\":false},\"preconditions\":[],\"effects\":[{\"op\":\"FIND_ENTITY\",\"result_var\":\"ent_2\",\"collection_source\":\"outgoing_relationships\",\"rel_type\":\"parent_of\",\"entity_type\":\"agent\",\"filter\":{\"op\":\"LESS_THAN\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"candidate\",\"property\":\"age_ticks\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"INT64\",\"value\":\"365\"}}, \"order_by\":\"age_ticks\",\"order_direction\":\"ASC\",\"max_scan\":12,\"limit\":12},{\"op\":\"FIND_ENTITY\",\"result_var\":\"ent_1\",\"collection_source\":\"outgoing_relationships\",\"rel_type\":\"parent_of\",\"entity_type\":\"agent\",\"filter\":{\"op\":\"LESS_THAN\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"candidate\",\"property\":\"age_ticks\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"INT64\",\"value\":\"365\"}}, \"order_by\":\"age_ticks\",\"order_direction\":\"ASC\",\"max_scan\":12,\"limit\":12},{\"op\":\"IF\",\"condition\":{\"op\":\"NOT_EQUALS\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"ent_2\",\"property\":\"id\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"INT64\",\"value\":\"0\"}}, \"then\":[{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_1\",\"property\":\"energy\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"2.000000\"}},{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_2\",\"property\":\"hunger\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"-2.000000\"}},{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_2\",\"property\":\"energy\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"-2.000000\"}},{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_1\",\"property\":\"hunger\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"2.000000\"}}]}]}",
+      "seed": 20272119,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 2,
+      "failing_code": "UNGUARDED_FIND_RESULT_USE",
+      "failing_details": {
+        "hint": "'ent_1' comes from FIND_ENTITY and may be None; guard inside IF with NOT_EQUALS(GET_PROPERTY(ent_1, 'id'), '0') before modifying 'energy'.",
+        "path": "effects[2].then[1].then[0]",
+        "phase": "effects",
+        "property": "energy",
+        "variable": "ent_1"
+      },
+      "failing_gate": "G4B_STATIC_BINDING_SAFETY",
+      "parsed_rule_ast_hash": "fb4d19bffe0c46f4eb7858f9a1212e91d2ce7a25ca43c8601ff2e5b9909b4fa6",
+      "predicted_n": 1405,
+      "prompt_n": 2997,
+      "prompt_sha256": "4fb0c326ef3e6a221118d487e4361056fe08e56950b4cf201edaf60d30627502",
+      "raw_output": "{\"rule_id\":\"LLM_FED_NEWBORN_SUPPORT\",\"name\":\"Feed Newborns to Reduce Starvation Deaths\",\"version\":\"1.0.0\",\"priority\":65,\"spatial_partitioned\":true,\"target_selector\":{\"entity_type\":\"agent\",\"limit\":12,\"shuffle\":false},\"preconditions\":[],\"effects\":[{\"op\":\"FIND_ENTITY\",\"result_var\":\"ent_2\",\"collection_source\":\"outgoing_relationships\",\"rel_type\":\"parent_of\",\"entity_type\":\"agent\",\"filter\":{\"op\":\"LESS_THAN\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"candidate\",\"property\":\"age_ticks\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"INT64\",\"value\":\"365\"}}, \"order_by\":\"age_ticks\",\"order_direction\":\"ASC\",\"max_scan\":12,\"limit\":12},{\"op\":\"FIND_ENTITY\",\"result_var\":\"ent_1\",\"collection_source\":\"outgoing_relationships\",\"rel_type\":\"parent_of\",\"entity_type\":\"agent\",\"filter\":{\"op\":\"LESS_THAN\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"candidate\",\"property\":\"age_ticks\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"INT64\",\"value\":\"365\"}}, \"order_by\":\"age_ticks\",\"order_direction\":\"ASC\",\"max_scan\":12,\"limit\":12},{\"op\":\"IF\",\"condition\":{\"op\":\"NOT_EQUALS\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"ent_2\",\"property\":\"id\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"INT64\",\"value\":\"0\"}}, \"then\":[{\"op\":\"IF\",\"condition\":{\"op\":\"NOT_EQUALS\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"ent_1\",\"property\":\"id\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"INT64\",\"value\":\"0\"}}, \"then\":[{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_1\",\"property\":\"energy\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"2.000000\"}},{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_2\",\"property\":\"hunger\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"-2.000000\"}},{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_2\",\"property\":\"energy\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"-2.000000\"}},{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_1\",\"property\":\"hunger\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"2.000000\"}}]},{\"op\":\"IF\",\"condition\":{\"op\":\"NOT_EQUALS\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"ent_2\",\"property\":\"id\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"INT64\",\"value\":\"0\"}}, \"then\":[{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_1\",\"property\":\"energy\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"2.000000\"}},{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_2\",\"property\":\"hunger\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"-2.000000\"}},{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_2\",\"property\":\"energy\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"-2.000000\"}},{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_1\",\"property\":\"hunger\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"2.000000\"}}]},{\"op\":\"IF\",\"condition\":{\"op\":\"NOT_EQUALS\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"ent_1\",\"property\":\"id\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"INT64\",\"value\":\"0\"}}, \"then\":[{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_1\",\"property\":\"energy\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"2.000000\"}},{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_2\",\"property\":\"hunger\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"-2.000000\"}},{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_2\",\"property\":\"energy\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"-2.000000\"}},{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_1\",\"property\":\"hunger\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"2.000000\"}}]},{\"op\":\"IF\",\"condition\":{\"op\":\"NOT_EQUALS\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"ent_2\",\"property\":\"id\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"INT64\",\"value\":\"0\"}}, \"then\":[{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_1\",\"property\":\"energy\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"2.000000\"}},{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_2\",\"property\":\"hunger\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"-2.000000\"}},{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_2\",\"property\":\"energy\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"-2.000000\"}},{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_1\",\"property\":\"hunger\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"2.000000\"}}]},{\"op\":\"IF\",\"condition\":{\"op\":\"NOT_EQUALS\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"ent_1\",\"property\":\"id\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"INT64\",\"value\":\"0\"}}, \"then\":[{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_1\",\"property\":\"energy\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"2.000000\"}},{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_2\",\"property\":\"hunger\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"-2.000000\"}},{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_2\",\"property\":\"energy\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"-2.000000\"}},{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_1\",\"property\":\"hunger\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"2.000000\"}}]}]}]}",
+      "seed": 20272219,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 3,
+      "failing_code": "UNGUARDED_FIND_RESULT_USE",
+      "failing_details": {
+        "hint": "'ent_1' comes from FIND_ENTITY and may be None; guard inside IF with NOT_EQUALS(GET_PROPERTY(ent_1, 'id'), '0') before modifying 'hunger'.",
+        "path": "effects[2].then[1].then[1]",
+        "phase": "effects",
+        "property": "hunger",
+        "variable": "ent_1"
+      },
+      "failing_gate": "G4B_STATIC_BINDING_SAFETY",
+      "parsed_rule_ast_hash": "2de75f643f92db9463066fac3a4c89ad10b9a810f67e8a5d38eb00d3f2d351b9",
+      "predicted_n": 1119,
+      "prompt_n": 3105,
+      "prompt_sha256": "5addf00178c053aa4339cb35f0277afc36bf8358e47f4c9e21b07c9ba8dbf985",
+      "raw_output": "{\"rule_id\":\"LLM_FED_NEWBORN_SUPPORT\",\"name\":\"Feed Newborns to Reduce Starvation Deaths\",\"version\":\"1.0.0\",\"priority\":65,\"spatial_partitioned\":true,\"target_selector\":{\"entity_type\":\"agent\",\"limit\":12,\"shuffle\":false},\"preconditions\":[],\"effects\":[{\"op\":\"FIND_ENTITY\",\"result_var\":\"ent_2\",\"collection_source\":\"outgoing_relationships\",\"rel_type\":\"parent_of\",\"entity_type\":\"agent\",\"filter\":{\"op\":\"LESS_THAN\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"candidate\",\"property\":\"age_ticks\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"INT64\",\"value\":\"365\"}}, \"order_by\":\"age_ticks\",\"order_direction\":\"ASC\",\"max_scan\":12,\"limit\":12},{\"op\":\"FIND_ENTITY\",\"result_var\":\"ent_1\",\"collection_source\":\"outgoing_relationships\",\"rel_type\":\"parent_of\",\"entity_type\":\"agent\",\"filter\":{\"op\":\"LESS_THAN\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"candidate\",\"property\":\"age_ticks\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"INT64\",\"value\":\"365\"}}, \"order_by\":\"age_ticks\",\"order_direction\":\"ASC\",\"max_scan\":12,\"limit\":12},{\"op\":\"IF\",\"condition\":{\"op\":\"NOT_EQUALS\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"ent_2\",\"property\":\"id\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"INT64\",\"value\":\"0\"}}, \"then\":[{\"op\":\"IF\",\"condition\":{\"op\":\"NOT_EQUALS\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"ent_1\",\"property\":\"id\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"INT64\",\"value\":\"0\"}}, \"then\":[{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_1\",\"property\":\"energy\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"2.000000\"}},{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_2\",\"property\":\"hunger\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"-2.000000\"}},{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_2\",\"property\":\"energy\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"-2.000000\"}},{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_1\",\"property\":\"hunger\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"2.000000\"}}]},{\"op\":\"IF\",\"condition\":{\"op\":\"NOT_EQUALS\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"ent_2\",\"property\":\"id\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"INT64\",\"value\":\"0\"}}, \"then\":[{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_2\",\"property\":\"energy\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"2.000000\"}},{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_1\",\"property\":\"hunger\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"-2.000000\"}},{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_1\",\"property\":\"energy\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"-2.000000\"}},{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_2\",\"property\":\"hunger\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"2.000000\"}}]},{\"op\":\"IF\",\"condition\":{\"op\":\"NOT_EQUALS\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"ent_1\",\"property\":\"id\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"INT64\",\"value\":\"0\"}}, \"then\":[{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_1\",\"property\":\"energy\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"2.000000\"}}]},{\"op\":\"IF\",\"condition\":{\"op\":\"NOT_EQUALS\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"ent_2\",\"property\":\"id\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"INT64\",\"value\":\"0\"}}, \"then\":[{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_2\",\"property\":\"energy\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"2.000000\"}}]},{\"op\":\"IF\",\"condition\":{\"op\":\"NOT_EQUALS\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"ent_2\",\"property\":\"id\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"INT64\",\"value\":\"0\"}}, \"then\":[{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_2\",\"property\":\"hunger\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"-2.000000\"}}]},{\"op\":\"IF\",\"condition\":{\"op\":\"NOT_EQUALS\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"ent_1\",\"property\":\"id\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"INT64\",\"value\":\"0\"}}, \"then\":[{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_1\",\"property\":\"hunger\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"2.000000\"}}]}]}]}",
+      "seed": 20272319,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    }
+  ],
+  "base_prompt_sha256": "7bc3cd27ebbc92780248863b37fa87ee18fa20ac97e0a2231fda6a20d9d448e7",
+  "base_seed": 20272019,
+  "ctx_size": 8192,
+  "duplicate_exact_of": null,
+  "duplicate_label_free_of": null,
+  "evaluation_summary": {
+    "G1_SCHEMA_PARSE": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G2_POLICY": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G4B_STATIC_BINDING_SAFETY": {
+      "passed": false,
+      "reason_code": "UNGUARDED_FIND_RESULT_USE"
+    }
+  },
+  "failing_code": "UNGUARDED_FIND_RESULT_USE",
+  "failing_gate": "G4B_STATIC_BINDING_SAFETY",
+  "grammar_sha256": "8f828f0b2efca0548656a96300086eb18e0b65a581660a6df3d1f223d7678858",
+  "human_review": null,
+  "is_duplicate_exact": false,
+  "is_duplicate_label_free": false,
+  "label_free_ast_hash": null,
+  "model_sha256": "65b8fcd92af6b4fefa935c625d1ac27ea29dcb6ee14589c55a8f115ceaaa1423",
+  "n_attempts": 4,
+  "n_predict": 2048,
+  "params_v6_sha256": "7046cd3ed91bfaf3585604f28e30e693beeb1f7cc8ace7c5dfbddc3feb261125",
+  "parsed_rule_ast_hash": null,
+  "prompt_file_sha256": "3eb40f0ab1b5e806d006b0f31960c6fb7667f25bf446b6d3d18d2f166ceba499",
+  "proposal_id": "S3B_ARMB_19",
+  "proposal_index": 19,
+  "rule_id": null,
+  "temperature": 0.7,
+  "top_p": 0.9,
+  "verdict": "REJECTED"
+}

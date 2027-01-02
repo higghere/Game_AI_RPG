@@ -554,7 +554,15 @@ def gate_g3_ops_n12(rule: RuleDefinition, proposer_params: Dict[str, Any]) -> Ga
     world = _build_n12_worst_case_world()
     interp = GRLInterpreter(world.config)
     cell = (5, 5) if rule.spatial_partitioned else None
-    ok, msg = interp.execute_rule(rule, world, cell=cell)
+    try:
+        ok, msg = interp.execute_rule(rule, world, cell=cell)
+    except Exception as exc:
+        return GateResult(
+            "G3_STATIC_AND_MEASURED_OPS_N12",
+            False,
+            "FIXTURE_EXECUTION_FAILED",
+            {"measured_ops": 0, "static_estimate": static_ops, "limit": max_ops, "error": f"{type(exc).__name__}: {exc}"[:300]},
+        )
     measured_ops = 0
     recs = getattr(world.event_journal, "_records", [])
     if recs:

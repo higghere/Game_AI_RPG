@@ -1,0 +1,94 @@
+{
+  "arm": "A",
+  "attempts": [
+    {
+      "attempt": 0,
+      "failing_code": "UNBACKED_ENERGY_INJECTION",
+      "failing_gate": "G2_POLICY",
+      "parsed_rule_ast_hash": "166b8c08ea55ff44745aedfc4a0d3916c62c76c307341ab26d02a876ebce3dfe",
+      "predicted_n": 606,
+      "prompt_n": 2069,
+      "prompt_sha256": "3068de2c179a121641b2aef31926a2a70912f481f242b89e10b9479e725af675",
+      "raw_output": "{ \"rule_id\": \"LLM_FERTILIZE_NEIGHBORS\", \"name\": \"Fertilize Neighbors to Reduce Starvation\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": true}, \"preconditions\": [ { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, { \"op\": \"EQUALS\", \"left\": {\"op\": \"HAS_RELATIONSHIP\", \"source\": \"target\", \"target\": \"item\", \"rel_type\": \"parent_of\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"BOOLEAN\", \"value\": false} } ], \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"outgoing_relationships\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"item\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 12}, { \"op\": \"FOR_EACH\", \"iterator_var\": \"ent_2\", \"collection_source\": \"cell_entities\", \"rel_type\": \"parent_of\", \"max_iterations\": 12, \"body\": [ { \"op\": \"CONSUME_RESOURCE\", \"pool\": \"soil_water\", \"amount\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"2.000000\"}}, { \"op\": \"PRODUCE_RESOURCE\", \"pool\": \"soil_water\", \"amount\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"2.000000\"}}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-25.000000\"}}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"4.000000\"}} ]} ]}",
+      "seed": 20270303,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 1,
+      "failing_code": "UNBACKED_ENERGY_INJECTION",
+      "failing_gate": "G2_POLICY",
+      "parsed_rule_ast_hash": "c4f5016d2f816bb23307be5c9d83070360b924e1f04524379e3b7250e293c2e0",
+      "predicted_n": 852,
+      "prompt_n": 2740,
+      "prompt_sha256": "95f430ce00fd906be559bff3e5bea092ca4e86b91b055bee49b6e65a6075b19d",
+      "raw_output": "{ \"rule_id\": \"LLM_FERTILIZE_NEIGHBORS\", \"name\": \"Fertilize Neighbors to Reduce Starvation\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": true}, \"preconditions\": [ { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, { \"op\": \"EQUALS\", \"left\": {\"op\": \"HAS_RELATIONSHIP\", \"source\": \"target\", \"target\": \"item\", \"rel_type\": \"parent_of\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"BOOLEAN\", \"value\": false} } ], \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"outgoing_relationships\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"item\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 12}, { \"op\": \"FOR_EACH\", \"iterator_var\": \"ent_2\", \"collection_source\": \"cell_entities\", \"rel_type\": \"parent_of\", \"max_iterations\": 12, \"body\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_3\", \"collection_source\": \"outgoing_relationships\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"item\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 12}, { \"op\": \"IF\", \"condition\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"AGGREGATE\", \"aggregate_func\": \"SUM\", \"collection_source\": \"outgoing_relationships\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"element_var\": \"ent_3\", \"expr\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_3\", \"property\": \"energy\"}, \"filter\": { \"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_3\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.000000\"}}, \"max_elements\": 12}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"4.000000\"}}, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"4.000000\"}}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-25.000000\"}} ]} ]} ]}",
+      "seed": 20270403,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 2,
+      "failing_code": "FIXTURE_EXECUTION_FAILED",
+      "failing_gate": "G3_STATIC_AND_MEASURED_OPS_N12",
+      "parsed_rule_ast_hash": "4c7a457db764705d9537194d08b9a094d91c3373b22156d136b27bfdc58f3627",
+      "predicted_n": 846,
+      "prompt_n": 2821,
+      "prompt_sha256": "726e07012143229e1843c42bf90c08294ac5b9eb2ba61cfcf12b98dc578cb1fd",
+      "raw_output": "{ \"rule_id\": \"LLM_FERTILIZE_NEIGHBORS\", \"name\": \"Fertilize Neighbors to Reduce Starvation\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": true}, \"preconditions\": [ { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, { \"op\": \"EQUALS\", \"left\": {\"op\": \"HAS_RELATIONSHIP\", \"source\": \"target\", \"target\": \"item\", \"rel_type\": \"parent_of\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"BOOLEAN\", \"value\": false} } ], \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"outgoing_relationships\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"item\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 12}, { \"op\": \"FOR_EACH\", \"iterator_var\": \"ent_2\", \"collection_source\": \"cell_entities\", \"rel_type\": \"parent_of\", \"max_iterations\": 12, \"body\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_3\", \"collection_source\": \"outgoing_relationships\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"item\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 12}, { \"op\": \"IF\", \"condition\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"AGGREGATE\", \"aggregate_func\": \"SUM\", \"collection_source\": \"outgoing_relationships\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"element_var\": \"ent_3\", \"expr\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_3\", \"property\": \"energy\"}, \"filter\": { \"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_3\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.000000\"}},\"max_elements\": 12}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"12.000000\"}}, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-4.000000\"}}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_3\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"4.000000\"}}]} ]} ]}",
+      "seed": 20270503,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 3,
+      "failing_code": "UNBACKED_ENERGY_INJECTION",
+      "failing_gate": "G2_POLICY",
+      "parsed_rule_ast_hash": "dd76f81e4fe1e4cc9299c457eaff5bf02afe7b70be72ae6bbbde712257ee8aca",
+      "predicted_n": 1106,
+      "prompt_n": 2883,
+      "prompt_sha256": "5ef8f50741c04a51472ad3285ef8be88c354a21a65bd0c703b6a23ca7368f54d",
+      "raw_output": "{ \"rule_id\": \"LLM_FERTILIZE_NEIGHBORS\", \"name\": \"Fertilize Neighbors to Reduce Starvation\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": true}, \"preconditions\": [ { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, { \"op\": \"EQUALS\", \"left\": {\"op\": \"HAS_RELATIONSHIP\", \"source\": \"target\", \"target\": \"item\", \"rel_type\": \"parent_of\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"BOOLEAN\", \"value\": false} }, { \"op\": \"NOT\", \"operand\": {\"op\": \"HAS_RELATIONSHIP\", \"source\": \"target\", \"target\": \"item\", \"rel_type\": \"parent_of\"}} ], \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"outgoing_relationships\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"item\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 12}, { \"op\": \"FOR_EACH\", \"iterator_var\": \"ent_2\", \"collection_source\": \"cell_entities\", \"rel_type\": \"parent_of\", \"max_iterations\": 12, \"body\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_3\", \"collection_source\": \"outgoing_relationships\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"item\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 12}, { \"op\": \"IF\", \"condition\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"AGGREGATE\", \"aggregate_func\": \"SUM\", \"collection_source\": \"outgoing_relationships\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"element_var\": \"ent_3\", \"expr\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_3\", \"property\": \"energy\"}, \"filter\": { \"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_3\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.000000\"}}, \"max_elements\": 12}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.000000\"}}, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-4.000000\"}}, { \"op\": \"CONSUME_RESOURCE\", \"pool\": \"detritus\", \"amount\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"10.000000\"}}, { \"op\": \"PRODUCE_RESOURCE\", \"pool\": \"detritus\", \"amount\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"7.000000\"}}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"biomass\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"3.000000\"}}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"40.000000\"}}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-40.000000\"}}], \"else\": []}]}]}",
+      "seed": 20270603,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    }
+  ],
+  "base_prompt_sha256": "3068de2c179a121641b2aef31926a2a70912f481f242b89e10b9479e725af675",
+  "base_seed": 20270303,
+  "duplicate_exact_of": null,
+  "duplicate_label_free_of": null,
+  "evaluation_summary": {
+    "G1_SCHEMA_PARSE": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G2_POLICY": {
+      "passed": false,
+      "reason_code": "UNBACKED_ENERGY_INJECTION"
+    }
+  },
+  "failing_code": "UNBACKED_ENERGY_INJECTION",
+  "failing_gate": "G2_POLICY",
+  "grammar_sha256": "8f828f0b2efca0548656a96300086eb18e0b65a581660a6df3d1f223d7678858",
+  "human_review": null,
+  "is_duplicate_exact": false,
+  "is_duplicate_label_free": false,
+  "label_free_ast_hash": null,
+  "model_sha256": "65b8fcd92af6b4fefa935c625d1ac27ea29dcb6ee14589c55a8f115ceaaa1423",
+  "n_attempts": 4,
+  "n_predict": 2048,
+  "params_v6_sha256": "7046cd3ed91bfaf3585604f28e30e693beeb1f7cc8ace7c5dfbddc3feb261125",
+  "parsed_rule_ast_hash": null,
+  "prompt_file_sha256": "394b92892d41c30eafe4da32093f09c5ceb4bb2d7bda97cf8ab77269ab778f2d",
+  "proposal_id": "S3_ARMA_03",
+  "proposal_index": 3,
+  "rule_id": null,
+  "temperature": 0.7,
+  "top_p": 0.9,
+  "verdict": "REJECTED"
+}

@@ -1,0 +1,94 @@
+{
+  "arm": "B",
+  "attempts": [
+    {
+      "attempt": 0,
+      "failing_code": "UNBACKED_ENERGY_INJECTION",
+      "failing_gate": "G2_POLICY",
+      "parsed_rule_ast_hash": "a54ac0ec8481612163349d55d6c073ecac87a871a154f6f3990c7b38f7c390ae",
+      "predicted_n": 698,
+      "prompt_n": 2086,
+      "prompt_sha256": "82c6dad15234159c929330590872e5f24ff68e26d24c337c9a6f3be059f39929",
+      "raw_output": "{ \"rule_id\": \"LLM_REROUTE_NEWBORN_FOOD\", \"name\": \"Reroute Newborn Food to Reduce Starvation\", \"version\": \"1.0.0\", \"priority\": 65, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"preconditions\": [ { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.000000\"} } ], \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"cell_entities\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"candidate\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} } , \"order_by\": \"cell_x\", \"order_direction\": \"ASC\",\"max_scan\": 12, \"limit\": 12}, { \"op\": \"IF\", \"condition\": { \"op\": \"NOT\", \"operand\": { \"op\": \"HAS_RELATIONSHIP\", \"source\": \"target\", \"target\": \"ent_1\", \"rel_type\": \"parent_of\"}},\"then\": [ { \"op\": \"TRANSFER_RESOURCE\", \"from_pool\": \"detritus\", \"to_pool\": \"detritus\", \"amount\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"1.500000\"} }, { \"op\": \"TRANSFER_RESOURCE\", \"from_pool\": \"soil_water\", \"to_pool\": \"soil_water\", \"amount\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.500000\"} }, { \"op\": \"SET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"value\": {\"op\": \"ADD\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"1.500000\"} } }, { \"op\": \"SET_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\", \"value\": {\"op\": \"SUBTRACT\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"1.500000\"} } } ] } ] }",
+      "seed": 20270317,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 1,
+      "failing_code": "UNBACKED_ENERGY_INJECTION",
+      "failing_gate": "G2_POLICY",
+      "parsed_rule_ast_hash": "f28e6e7439963c6ba6131eb1040ca28b3f8c2b4cf353ea1047058088769f0905",
+      "predicted_n": 778,
+      "prompt_n": 2841,
+      "prompt_sha256": "0dcd0347476f2ae2b48f9ec1dccc85136bbd8286692fd82b1f8e0efb4a391879",
+      "raw_output": "{ \"rule_id\": \"LLM_REROUTE_NEWBORN_FOOD\", \"name\": \"Reroute Newborn Food to Reduce Starvation\", \"version\": \"1.0.0\", \"priority\": 65, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"preconditions\": [ { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.000000\"} } ], \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"cell_entities\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"candidate\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} } , \"order_by\": \"cell_x\", \"order_direction\": \"ASC\",\"max_scan\": 12, \"limit\": 12}, { \"op\": \"IF\", \"condition\": { \"op\": \"NOT\", \"operand\": { \"op\": \"HAS_RELATIONSHIP\", \"source\": \"target\", \"target\": \"ent_1\", \"rel_type\": \"parent_of\"}},\"then\": [ { \"op\": \"TRANSFER_RESOURCE\", \"from_pool\": \"detritus\", \"to_pool\": \"detritus\", \"amount\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"1.500000\"} }, { \"op\": \"TRANSFER_RESOURCE\", \"from_pool\": \"soil_water\", \"to_pool\": \"soil_water\", \"amount\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.500000\"} }, { \"op\": \"SET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"value\": {\"op\": \"ADD\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"4.000000\"} } }, { \"op\": \"SET_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\", \"value\": {\"op\": \"SUBTRACT\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"4.000000\"} } }, { \"op\": \"SET_PROPERTY\", \"entity\": \"target\", \"property\": \"fatigue\", \"value\": {\"op\": \"ADD\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"fatigue\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-4.000000\"} } } ] } ] }",
+      "seed": 20270417,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 2,
+      "failing_code": "UNBACKED_ENERGY_INJECTION",
+      "failing_gate": "G2_POLICY",
+      "parsed_rule_ast_hash": "f4ecb382f450ac38652365087cb784045013d41b82b20e498041b337a8b7c64b",
+      "predicted_n": 862,
+      "prompt_n": 2859,
+      "prompt_sha256": "507b054f0b0b5b09f1b3bdbb0f15f0ee6c637c44a70011103f7f7217cb571af0",
+      "raw_output": "{ \"rule_id\": \"LLM_REROUTE_NEWBORN_FOOD\", \"name\": \"Reroute Newborn Food to Reduce Starvation\", \"version\": \"1.0.0\", \"priority\": 65, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"preconditions\": [ { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.000000\"} } ], \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"cell_entities\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"candidate\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} } , \"order_by\": \"cell_x\", \"order_direction\": \"ASC\",\"max_scan\": 12, \"limit\": 12}, { \"op\": \"IF\", \"condition\": { \"op\": \"NOT\", \"operand\": { \"op\": \"HAS_RELATIONSHIP\", \"source\": \"target\", \"target\": \"ent_1\", \"rel_type\": \"parent_of\"}},\"then\": [ { \"op\": \"CONSUME_RESOURCE\", \"pool\": \"detritus\", \"amount\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"1.500000\"} }, { \"op\": \"PRODUCE_RESOURCE\", \"pool\": \"detritus\", \"amount\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"1.500000\"} }, { \"op\": \"CONSUME_RESOURCE\", \"pool\": \"soil_water\", \"amount\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.500000\"} }, { \"op\": \"PRODUCE_RESOURCE\", \"pool\": \"soil_water\", \"amount\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.500000\"} }, { \"op\": \"SET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"value\": {\"op\": \"ADD\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"4.000000\"} } }, { \"op\": \"SET_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\", \"value\": {\"op\": \"SUBTRACT\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"4.000000\"} } }, { \"op\": \"SET_PROPERTY\", \"entity\": \"target\", \"property\": \"fatigue\", \"value\": {\"op\": \"ADD\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"fatigue\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-1.000000\"} } } ] } ]}",
+      "seed": 20270517,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 3,
+      "failing_code": "UNBACKED_ENERGY_INJECTION",
+      "failing_gate": "G2_POLICY",
+      "parsed_rule_ast_hash": "922ebadd9c074bea64e58782acc76eda8492885743e64782e96237c157992075",
+      "predicted_n": 1527,
+      "prompt_n": 2875,
+      "prompt_sha256": "aacc6634204bd641ab49e21bf69e8e7cadb1173ae67b5e365dcc1e1b841958b6",
+      "raw_output": "{ \"rule_id\": \"LLM_REROUTE_NEWBORN_FOOD\", \"name\": \"Reroute Newborn Food to Reduce Starvation\", \"version\": \"1.0.0\", \"priority\": 65, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"preconditions\": [ { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.000000\"} } ], \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"cell_entities\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"candidate\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} } , \"order_by\": \"cell_x\", \"order_direction\": \"ASC\",\"max_scan\": 12, \"limit\": 12}, { \"op\": \"IF\", \"condition\": { \"op\": \"NOT\", \"operand\": { \"op\": \"HAS_RELATIONSHIP\", \"source\": \"target\", \"target\": \"ent_1\", \"rel_type\": \"parent_of\"}},\"then\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_2\", \"collection_source\": \"cell_entities\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"candidate\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} } , \"order_by\": \"cell_x\", \"order_direction\": \"ASC\",\"max_scan\": 12, \"limit\": 12}, { \"op\": \"IF\", \"condition\": { \"op\": \"NOT\", \"operand\": { \"op\": \"HAS_RELATIONSHIP\", \"source\": \"target\", \"target\": \"ent_2\", \"rel_type\": \"parent_of\"}},\"then\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_3\", \"collection_source\": \"cell_entities\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"candidate\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} } , \"order_by\": \"cell_x\", \"order_direction\": \"ASC\",\"max_scan\": 12, \"limit\": 12}, { \"op\": \"IF\", \"condition\": { \"op\": \"NOT\", \"operand\": { \"op\": \"HAS_RELATIONSHIP\", \"source\": \"target\", \"target\": \"ent_3\", \"rel_type\": \"parent_of\"}},\"then\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"cell_entities\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"candidate\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} } , \"order_by\": \"cell_x\", \"order_direction\": \"ASC\",\"max_scan\": 12, \"limit\": 12}, { \"op\": \"IF\", \"condition\": { \"op\": \"NOT\", \"operand\": { \"op\": \"HAS_RELATIONSHIP\", \"source\": \"target\", \"target\": \"ent_1\", \"rel_type\": \"parent_of\"}},\"then\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_2\", \"collection_source\": \"cell_entities\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"candidate\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} } , \"order_by\": \"cell_x\", \"order_direction\": \"ASC\",\"max_scan\": 12, \"limit\": 12}, { \"op\": \"IF\", \"condition\": { \"op\": \"NOT\", \"operand\": { \"op\": \"HAS_RELATIONSHIP\", \"source\": \"target\", \"target\": \"ent_2\", \"rel_type\": \"parent_of\"}},\"then\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_3\", \"collection_source\": \"cell_entities\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"candidate\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} } , \"order_by\": \"cell_x\", \"order_direction\": \"ASC\",\"max_scan\": 12, \"limit\": 12}, { \"op\": \"IF\", \"condition\": { \"op\": \"NOT\", \"operand\": { \"op\": \"HAS_RELATIONSHIP\", \"source\": \"target\", \"target\": \"ent_3\", \"rel_type\": \"parent_of\"}},\"then\": [ { \"op\": \"SET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"value\": {\"op\": \"ADD\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"4.000000\"} } }, { \"op\": \"SET_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\", \"value\": {\"op\": \"SUBTRACT\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"20.000000\"} } } ] } ] } ] } ] } ] } ] } ] }",
+      "seed": 20270617,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    }
+  ],
+  "base_prompt_sha256": "82c6dad15234159c929330590872e5f24ff68e26d24c337c9a6f3be059f39929",
+  "base_seed": 20270317,
+  "duplicate_exact_of": null,
+  "duplicate_label_free_of": null,
+  "evaluation_summary": {
+    "G1_SCHEMA_PARSE": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G2_POLICY": {
+      "passed": false,
+      "reason_code": "UNBACKED_ENERGY_INJECTION"
+    }
+  },
+  "failing_code": "UNBACKED_ENERGY_INJECTION",
+  "failing_gate": "G2_POLICY",
+  "grammar_sha256": "8f828f0b2efca0548656a96300086eb18e0b65a581660a6df3d1f223d7678858",
+  "human_review": null,
+  "is_duplicate_exact": false,
+  "is_duplicate_label_free": false,
+  "label_free_ast_hash": null,
+  "model_sha256": "65b8fcd92af6b4fefa935c625d1ac27ea29dcb6ee14589c55a8f115ceaaa1423",
+  "n_attempts": 4,
+  "n_predict": 2048,
+  "params_v6_sha256": "7046cd3ed91bfaf3585604f28e30e693beeb1f7cc8ace7c5dfbddc3feb261125",
+  "parsed_rule_ast_hash": null,
+  "prompt_file_sha256": "394b92892d41c30eafe4da32093f09c5ceb4bb2d7bda97cf8ab77269ab778f2d",
+  "proposal_id": "S3_ARMB_17",
+  "proposal_index": 17,
+  "rule_id": null,
+  "temperature": 0.7,
+  "top_p": 0.9,
+  "verdict": "REJECTED"
+}

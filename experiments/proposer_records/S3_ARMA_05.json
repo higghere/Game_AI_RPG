@@ -1,0 +1,108 @@
+{
+  "arm": "A",
+  "attempts": [
+    {
+      "attempt": 0,
+      "failing_code": "MASS_DRIFT_NONZERO",
+      "failing_gate": "G6_NON_VACUITY_FIXTURE",
+      "parsed_rule_ast_hash": "b9c4d3f8272ac5c7d9bd39ca10f5917e0851efb88c3866b2f9ffae8446159d91",
+      "predicted_n": 258,
+      "prompt_n": 2069,
+      "prompt_sha256": "3068de2c179a121641b2aef31926a2a70912f481f242b89e10b9479e725af675",
+      "raw_output": "{ \"rule_id\": \"LLM_SUSTAIN_NEWBORN_BIOMASS\", \"name\": \"Sustain Newborn Biomass\", \"version\": \"1.0.0\", \"priority\": 65, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"effects\": [ { \"op\": \"IF\", \"condition\": { \"op\": \"AND\", \"left\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}} , \"right\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\"}}, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"biomass\", \"delta\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"2.000000\"} } ] } ] }",
+      "seed": 20270305,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 1,
+      "failing_code": "MASS_DRIFT_NONZERO",
+      "failing_gate": "G6_NON_VACUITY_FIXTURE",
+      "parsed_rule_ast_hash": "ac6593713c8d6a1328f78f58de6ac0eaabee16454a781c8a8f4d7807ce224cb7",
+      "predicted_n": 307,
+      "prompt_n": 2390,
+      "prompt_sha256": "2944a1e0afc4f7287e23d30f7c989c202cc72a89c15405d8f63825d425744ac7",
+      "raw_output": "{ \"rule_id\": \"LLM_SUSTAIN_NEWBORN_BIOMASS\", \"name\": \"Sustain Newborn Biomass\", \"version\": \"1.0.0\", \"priority\": 65, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"effects\": [ { \"op\": \"IF\", \"condition\": { \"op\": \"AND\", \"left\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}} , \"right\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\"}}, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"biomass\", \"delta\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"2.000000\"} }, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-2.000000\"} } ] } ] }",
+      "seed": 20270405,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 2,
+      "failing_code": null,
+      "failing_gate": null,
+      "parsed_rule_ast_hash": "f82e7198598e8e91ca4cb3732526d8921609a2bf8e584e98ca5fe5063baf76c3",
+      "predicted_n": 358,
+      "prompt_n": 2444,
+      "prompt_sha256": "82e284dd568b474d0b09afb24377599d4874d2a6701b97d11a9e48983115a40b",
+      "raw_output": "{ \"rule_id\": \"LLM_SUSTAIN_NEWBORN_BIOMASS\", \"name\": \"Sustain Newborn Biomass\", \"version\": \"1.0.0\", \"priority\": 65, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"effects\": [ { \"op\": \"IF\", \"condition\": { \"op\": \"AND\", \"left\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}} , \"right\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\"}}, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"biomass\", \"delta\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"2.000000\"} }, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-2.000000\"} }, { \"op\": \"CONSUME_RESOURCE\", \"pool\": \"detritus\", \"amount\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"2.000000\"} } ] } ] }",
+      "seed": 20270505,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "PASSED_TO_STOP_GATE"
+    }
+  ],
+  "base_prompt_sha256": "3068de2c179a121641b2aef31926a2a70912f481f242b89e10b9479e725af675",
+  "base_seed": 20270305,
+  "duplicate_exact_of": null,
+  "duplicate_label_free_of": null,
+  "evaluation_summary": {
+    "G1_SCHEMA_PARSE": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G2_POLICY": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G3_STATIC_AND_MEASURED_OPS_N12": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G4_STRUCTURAL_LOOPS_NO_RECURSION": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G5_EXISTING_TESTS_GREEN": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G6_NON_VACUITY_FIXTURE": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G7_MASS_CONSERVATION_EXACT": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G8_DETERMINISM_AND_SAVE_RELOAD": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G9_SCREENING_30Y_3SEEDS": {
+      "passed": false,
+      "reason_code": "SCREENING_QUOTA_FAILURE"
+    }
+  },
+  "failing_code": "SCREENING_QUOTA_FAILURE",
+  "failing_gate": "G9_SCREENING_30Y_3SEEDS",
+  "grammar_sha256": "8f828f0b2efca0548656a96300086eb18e0b65a581660a6df3d1f223d7678858",
+  "human_review": null,
+  "is_duplicate_exact": false,
+  "is_duplicate_label_free": false,
+  "label_free_ast_hash": "5348154ebebbbd4307dfcfe524db62cf1571ab1a0087578515818e6e1dfe0575",
+  "model_sha256": "65b8fcd92af6b4fefa935c625d1ac27ea29dcb6ee14589c55a8f115ceaaa1423",
+  "n_attempts": 3,
+  "n_predict": 2048,
+  "params_v6_sha256": "7046cd3ed91bfaf3585604f28e30e693beeb1f7cc8ace7c5dfbddc3feb261125",
+  "parsed_rule_ast_hash": "f82e7198598e8e91ca4cb3732526d8921609a2bf8e584e98ca5fe5063baf76c3",
+  "prompt_file_sha256": "394b92892d41c30eafe4da32093f09c5ceb4bb2d7bda97cf8ab77269ab778f2d",
+  "proposal_id": "S3_ARMA_05",
+  "proposal_index": 5,
+  "rule_id": "LLM_SUSTAIN_NEWBORN_BIOMASS",
+  "temperature": 0.7,
+  "top_p": 0.9,
+  "verdict": "REJECTED"
+}

@@ -1,0 +1,98 @@
+{
+  "arm": "A",
+  "attempts": [
+    {
+      "attempt": 0,
+      "failing_code": "FIXTURE_EXECUTION_FAILED",
+      "failing_gate": "G3_STATIC_AND_MEASURED_OPS_N12",
+      "parsed_rule_ast_hash": "3a59de87140a911a4d7fe5719498f94be85c187cd735650b6a66820ddee175fa",
+      "predicted_n": 432,
+      "prompt_n": 2069,
+      "prompt_sha256": "3068de2c179a121641b2aef31926a2a70912f481f242b89e10b9479e725af675",
+      "raw_output": "{ \"rule_id\": \"LLM_NURSERY_GROWTH\", \"name\": \"Nursery Growth Support\", \"version\": \"1.0.0\", \"priority\": 65, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": true}, \"preconditions\": [ { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}}], \"effects\": [ { \"op\": \"IF\", \"condition\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"biomass\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"10.000000\"}}, \"then\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_2\", \"collection_source\": \"outgoing_relationships\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"GREATER_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"biomass\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"10.000000\"}} , \"order_by\": \"biomass\", \"order_direction\": \"DESC\", \"max_scan\": 12, \"limit\": 1}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"biomass\", \"delta\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"2.000000\"}}] }]}",
+      "seed": 20270310,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 1,
+      "failing_code": "FIXTURE_EXECUTION_FAILED",
+      "failing_gate": "G3_STATIC_AND_MEASURED_OPS_N12",
+      "parsed_rule_ast_hash": "41be8c940d7cc7747ef072040f3f51e285518065eeced114194fb0fc757bf7f1",
+      "predicted_n": 532,
+      "prompt_n": 2623,
+      "prompt_sha256": "4bc0047c59e2d19e60ac0a427b9ea2c8d1f72583245f47ca51fbca0bbc00d92a",
+      "raw_output": "{ \"rule_id\": \"LLM_NURSERY_GROWTH\", \"name\": \"Nursery Growth Support\", \"version\": \"1.0.0\", \"priority\": 65, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": true}, \"preconditions\": [ { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}}, { \"op\": \"NOT\", \"operand\": { \"op\": \"HAS_RELATIONSHIP\", \"source\": \"target\", \"target\": \"target\", \"rel_type\": \"parent_of\"}}], \"effects\": [ { \"op\": \"IF\", \"condition\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"biomass\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"10.000000\"}}, \"then\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_2\", \"collection_source\": \"outgoing_relationships\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"GREATER_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"biomass\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"10.000000\"}}, \"right\": { \"op\": \"NOT\", \"operand\": { \"op\": \"HAS_RELATIONSHIP\", \"source\": \"ent_2\", \"target\": \"target\", \"rel_type\": \"parent_of\"}}} , \"order_by\": \"biomass\", \"order_direction\": \"DESC\", \"max_scan\": 12, \"limit\": 1}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"biomass\", \"delta\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"2.000000\"}}] }]}",
+      "seed": 20270410,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 2,
+      "failing_code": "FIXTURE_EXECUTION_FAILED",
+      "failing_gate": "G3_STATIC_AND_MEASURED_OPS_N12",
+      "parsed_rule_ast_hash": "2581412a97b18d4b5a38eea2d5eb6d435fbf5ce615cf5bb716bb73519cd420f7",
+      "predicted_n": 561,
+      "prompt_n": 2722,
+      "prompt_sha256": "9fdb472f63753f07795caa8513dad2d347baeb812f58b5dd970aee109f943b80",
+      "raw_output": "{ \"rule_id\": \"LLM_NURSERY_GROWTH\", \"name\": \"Nursery Growth Support\", \"version\": \"1.0.0\", \"priority\": 65, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": true}, \"preconditions\": [ { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}}, { \"op\": \"NOT\", \"operand\": { \"op\": \"HAS_RELATIONSHIP\", \"source\": \"target\", \"target\": \"target\", \"rel_type\": \"parent_of\"}}], \"effects\": [ { \"op\": \"IF\", \"condition\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"biomass\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"10.000000\"}}, \"then\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_2\", \"collection_source\": \"outgoing_relationships\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"GREATER_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"biomass\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"10.000000\"}}, \"right\": { \"op\": \"NOT\", \"operand\": { \"op\": \"HAS_RELATIONSHIP\", \"source\": \"ent_2\", \"target\": \"target\", \"rel_type\": \"parent_of\"}}}, \"order_by\": \"biomass\", \"order_direction\": \"DESC\", \"max_scan\": 12, \"limit\": 1}, { \"op\": \"SET_PROPERTY\", \"entity\": \"target\", \"property\": \"biomass\", \"value\": { \"op\": \"ADD\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"biomass\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"2.000000\"}}}] }]}",
+      "seed": 20270510,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 3,
+      "failing_code": "FIXTURE_EXECUTION_FAILED",
+      "failing_gate": "G3_STATIC_AND_MEASURED_OPS_N12",
+      "parsed_rule_ast_hash": "a4293e224f388b54c55d79a747a1752c030a7b9800129677d842e779297b2975",
+      "predicted_n": 615,
+      "prompt_n": 2755,
+      "prompt_sha256": "bc061fb32b19359dc57c6168a7f5a5bb0363c6093c34dcc3f953f02c8c309e7d",
+      "raw_output": "{ \"rule_id\": \"LLM_NURSERY_GROWTH\", \"name\": \"Nursery Growth Support\", \"version\": \"1.0.0\", \"priority\": 65, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": true}, \"preconditions\": [ { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}}, { \"op\": \"NOT\", \"operand\": { \"op\": \"HAS_RELATIONSHIP\", \"source\": \"target\", \"target\": \"target\", \"rel_type\": \"parent_of\"}}], \"effects\": [ { \"op\": \"IF\", \"condition\": { \"op\": \"AND\", \"left\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"biomass\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"10.000000\"}}, \"right\": { \"op\": \"NOT\", \"operand\": { \"op\": \"HAS_RELATIONSHIP\", \"source\": \"target\", \"target\": \"target\", \"rel_type\": \"parent_of\"}}}, \"then\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_2\", \"collection_source\": \"outgoing_relationships\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"GREATER_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"biomass\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"10.000000\"}}, \"right\": { \"op\": \"NOT\", \"operand\": { \"op\": \"HAS_RELATIONSHIP\", \"source\": \"ent_2\", \"target\": \"target\", \"rel_type\": \"parent_of\"}}}, \"order_by\": \"biomass\", \"order_direction\": \"DESC\", \"max_scan\": 12, \"limit\": 1}, { \"op\": \"SET_PROPERTY\", \"entity\": \"target\", \"property\": \"biomass\", \"value\": { \"op\": \"ADD\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"biomass\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"2.000000\"}}}] }]}",
+      "seed": 20270610,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    }
+  ],
+  "base_prompt_sha256": "3068de2c179a121641b2aef31926a2a70912f481f242b89e10b9479e725af675",
+  "base_seed": 20270310,
+  "duplicate_exact_of": null,
+  "duplicate_label_free_of": null,
+  "evaluation_summary": {
+    "G1_SCHEMA_PARSE": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G2_POLICY": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G3_STATIC_AND_MEASURED_OPS_N12": {
+      "passed": false,
+      "reason_code": "FIXTURE_EXECUTION_FAILED"
+    }
+  },
+  "failing_code": "FIXTURE_EXECUTION_FAILED",
+  "failing_gate": "G3_STATIC_AND_MEASURED_OPS_N12",
+  "grammar_sha256": "8f828f0b2efca0548656a96300086eb18e0b65a581660a6df3d1f223d7678858",
+  "human_review": null,
+  "is_duplicate_exact": false,
+  "is_duplicate_label_free": false,
+  "label_free_ast_hash": null,
+  "model_sha256": "65b8fcd92af6b4fefa935c625d1ac27ea29dcb6ee14589c55a8f115ceaaa1423",
+  "n_attempts": 4,
+  "n_predict": 2048,
+  "params_v6_sha256": "7046cd3ed91bfaf3585604f28e30e693beeb1f7cc8ace7c5dfbddc3feb261125",
+  "parsed_rule_ast_hash": null,
+  "prompt_file_sha256": "394b92892d41c30eafe4da32093f09c5ceb4bb2d7bda97cf8ab77269ab778f2d",
+  "proposal_id": "S3_ARMA_10",
+  "proposal_index": 10,
+  "rule_id": null,
+  "temperature": 0.7,
+  "top_p": 0.9,
+  "verdict": "REJECTED"
+}

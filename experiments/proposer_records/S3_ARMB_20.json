@@ -1,0 +1,98 @@
+{
+  "arm": "B",
+  "attempts": [
+    {
+      "attempt": 0,
+      "failing_code": "FIXTURE_EXECUTION_FAILED",
+      "failing_gate": "G3_STATIC_AND_MEASURED_OPS_N12",
+      "parsed_rule_ast_hash": "9637044851a030aef6e66d3466af2f26888788ed6629e14f2af09996c48036e0",
+      "predicted_n": 320,
+      "prompt_n": 2086,
+      "prompt_sha256": "82c6dad15234159c929330590872e5f24ff68e26d24c337c9a6f3be059f39929",
+      "raw_output": "{ \"rule_id\": \"LLM_NURSING_BREASTFEEDING\", \"name\": \"Newborn Nursing and Breastfeeding\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"preconditions\": [ { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, { \"op\": \"EQUALS\", \"left\": {\"op\": \"HAS_RELATIONSHIP\", \"source\": \"target\", \"target\": \"candidate\", \"rel_type\": \"parent_of\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"BOOLEAN\", \"value\": true} } ], \"effects\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"10.000000\"} }, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"candidate\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-10.000000\"} } ] }",
+      "seed": 20270320,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 1,
+      "failing_code": "FIXTURE_EXECUTION_FAILED",
+      "failing_gate": "G3_STATIC_AND_MEASURED_OPS_N12",
+      "parsed_rule_ast_hash": "b9c51f1984bd1fbd38df7ed480ec9ac339cfe9b1aac2fc7f73af4f7958693144",
+      "predicted_n": 289,
+      "prompt_n": 2532,
+      "prompt_sha256": "d4d89817a93c817b7a258a421974b868db96155f4e03b24396cc91ca1d0e9246",
+      "raw_output": "{ \"rule_id\": \"LLM_NURSING_BREASTFEEDING\", \"name\": \"Newborn Nursing and Breastfeeding\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"preconditions\": [ { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, { \"op\": \"HAS_RELATIONSHIP\", \"source\": \"target\", \"target\": \"candidate\", \"rel_type\": \"parent_of\"} ], \"effects\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"10.000000\"} }, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"candidate\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-10.000000\"} } ] }",
+      "seed": 20270420,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 2,
+      "failing_code": "FIXTURE_EXECUTION_FAILED",
+      "failing_gate": "G3_STATIC_AND_MEASURED_OPS_N12",
+      "parsed_rule_ast_hash": "33284bb62f59892b34f01511abd4926a42e640065c67268f55e37ccc607db37d",
+      "predicted_n": 351,
+      "prompt_n": 2500,
+      "prompt_sha256": "b1c97b045600a5bed5e9027a7691c1445ebc14e805346cf15f330190b917af58",
+      "raw_output": "{ \"rule_id\": \"LLM_NURSING_BREASTFEEDING\", \"name\": \"Newborn Nursing and Breastfeeding\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"preconditions\": [ { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, { \"op\": \"HAS_RELATIONSHIP\", \"source\": \"target\", \"target\": \"candidate\", \"rel_type\": \"parent_of\"}, { \"op\": \"NOT\", \"operand\": {\"op\": \"EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"candidate\", \"property\": \"is_alive\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"BOOLEAN\", \"value\": false}}} ], \"effects\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"10.000000\"} }, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"candidate\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-10.000000\"} } ] }",
+      "seed": 20270520,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 3,
+      "failing_code": "FIXTURE_EXECUTION_FAILED",
+      "failing_gate": "G3_STATIC_AND_MEASURED_OPS_N12",
+      "parsed_rule_ast_hash": "33284bb62f59892b34f01511abd4926a42e640065c67268f55e37ccc607db37d",
+      "predicted_n": 349,
+      "prompt_n": 2561,
+      "prompt_sha256": "c319f2dea622acac202dc640257d7685a3dbd239eeabb9e079938f36e7a4902d",
+      "raw_output": "{ \"rule_id\": \"LLM_NURSING_BREASTFEEDING\", \"name\": \"Newborn Nursing and Breastfeeding\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"preconditions\": [ { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, { \"op\": \"HAS_RELATIONSHIP\", \"source\": \"target\", \"target\": \"candidate\", \"rel_type\": \"parent_of\"}, { \"op\": \"NOT\", \"operand\": {\"op\": \"EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"candidate\", \"property\": \"is_alive\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"BOOLEAN\", \"value\": false}}} ], \"effects\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"10.000000\"} }, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"candidate\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-10.000000\"} } ] }",
+      "seed": 20270620,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    }
+  ],
+  "base_prompt_sha256": "82c6dad15234159c929330590872e5f24ff68e26d24c337c9a6f3be059f39929",
+  "base_seed": 20270320,
+  "duplicate_exact_of": null,
+  "duplicate_label_free_of": null,
+  "evaluation_summary": {
+    "G1_SCHEMA_PARSE": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G2_POLICY": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G3_STATIC_AND_MEASURED_OPS_N12": {
+      "passed": false,
+      "reason_code": "FIXTURE_EXECUTION_FAILED"
+    }
+  },
+  "failing_code": "FIXTURE_EXECUTION_FAILED",
+  "failing_gate": "G3_STATIC_AND_MEASURED_OPS_N12",
+  "grammar_sha256": "8f828f0b2efca0548656a96300086eb18e0b65a581660a6df3d1f223d7678858",
+  "human_review": null,
+  "is_duplicate_exact": false,
+  "is_duplicate_label_free": false,
+  "label_free_ast_hash": null,
+  "model_sha256": "65b8fcd92af6b4fefa935c625d1ac27ea29dcb6ee14589c55a8f115ceaaa1423",
+  "n_attempts": 4,
+  "n_predict": 2048,
+  "params_v6_sha256": "7046cd3ed91bfaf3585604f28e30e693beeb1f7cc8ace7c5dfbddc3feb261125",
+  "parsed_rule_ast_hash": null,
+  "prompt_file_sha256": "394b92892d41c30eafe4da32093f09c5ceb4bb2d7bda97cf8ab77269ab778f2d",
+  "proposal_id": "S3_ARMB_20",
+  "proposal_index": 20,
+  "rule_id": null,
+  "temperature": 0.7,
+  "top_p": 0.9,
+  "verdict": "REJECTED"
+}

@@ -1,0 +1,98 @@
+{
+  "arm": "B",
+  "attempts": [
+    {
+      "attempt": 0,
+      "failing_code": "FIXTURE_EXECUTION_FAILED",
+      "failing_gate": "G3_STATIC_AND_MEASURED_OPS_N12",
+      "parsed_rule_ast_hash": "a949603ca51c990bb5b2cfdacf3d0df145b3c3b2e842e64c9df039d33730e14e",
+      "predicted_n": 500,
+      "prompt_n": 2086,
+      "prompt_sha256": "82c6dad15234159c929330590872e5f24ff68e26d24c337c9a6f3be059f39929",
+      "raw_output": "{ \"rule_id\": \"LLM_NESTED_FEEDING_SUPPORT\", \"name\": \"Newborn Feeding Support\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": true}, \"effects\": [ { \"op\": \"IF\", \"condition\": { \"op\": \"AND\", \"left\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}} , \"right\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\"} }, \"then\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"outgoing_relationships\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"HAS_RELATIONSHIP\", \"source\": \"target\", \"target\": \"ent_1\", \"rel_type\": \"parent_of\"}, \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 1}, { \"op\": \"IF\", \"condition\": { \"op\": \"GREATER_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"50.000000\"}}, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\", \"delta\": { \"op\": \"NEG\", \"operand\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"50.000000\"}}}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"50.000000\"}}]} ] } ] }",
+      "seed": 20270316,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 1,
+      "failing_code": "FIXTURE_EXECUTION_FAILED",
+      "failing_gate": "G3_STATIC_AND_MEASURED_OPS_N12",
+      "parsed_rule_ast_hash": "da777577bf0efa7efcc568db23035c180947ba5225c12a0d7ef67befdb428a4c",
+      "predicted_n": 552,
+      "prompt_n": 2704,
+      "prompt_sha256": "b54b5f170be7113c58590b60a3434a3530f5bd4cba4cafde9900187ed1391328",
+      "raw_output": "{ \"rule_id\": \"LLM_NESTED_FEEDING_SUPPORT\", \"name\": \"Newborn Feeding Support\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": true}, \"effects\": [ { \"op\": \"IF\", \"condition\": { \"op\": \"AND\", \"left\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}}, \"right\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\"}}, \"then\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"outgoing_relationships\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"HAS_RELATIONSHIP\", \"source\": \"target\", \"target\": \"ent_1\", \"rel_type\": \"parent_of\"}, \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 1}, { \"op\": \"IF\", \"condition\": { \"op\": \"AND\", \"left\": { \"op\": \"NOT\", \"operand\": { \"op\": \"HAS_RELATIONSHIP\", \"source\": \"ent_1\", \"target\": \"target\", \"rel_type\": \"parent_of\"}}, \"right\": { \"op\": \"GREATER_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"50.000000\"} }}, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\", \"delta\": { \"op\": \"NEG\", \"operand\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"50.000000\"}}}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"50.000000\"}}]} ] } ] }",
+      "seed": 20270416,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 2,
+      "failing_code": "FIXTURE_EXECUTION_FAILED",
+      "failing_gate": "G3_STATIC_AND_MEASURED_OPS_N12",
+      "parsed_rule_ast_hash": "da777577bf0efa7efcc568db23035c180947ba5225c12a0d7ef67befdb428a4c",
+      "predicted_n": 552,
+      "prompt_n": 2768,
+      "prompt_sha256": "a1a5714913fed7cdb2184f68e8440f7401e9ae7e21f5bf78591506e67350b390",
+      "raw_output": "{ \"rule_id\": \"LLM_NESTED_FEEDING_SUPPORT\", \"name\": \"Newborn Feeding Support\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": true}, \"effects\": [ { \"op\": \"IF\", \"condition\": { \"op\": \"AND\", \"left\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}}, \"right\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\"}}, \"then\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"outgoing_relationships\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"HAS_RELATIONSHIP\", \"source\": \"target\", \"target\": \"ent_1\", \"rel_type\": \"parent_of\"}, \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 1}, { \"op\": \"IF\", \"condition\": { \"op\": \"AND\", \"left\": { \"op\": \"NOT\", \"operand\": { \"op\": \"HAS_RELATIONSHIP\", \"source\": \"ent_1\", \"target\": \"target\", \"rel_type\": \"parent_of\"}}, \"right\": { \"op\": \"GREATER_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"50.000000\"} }}, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\", \"delta\": { \"op\": \"NEG\", \"operand\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"50.000000\"}}}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"50.000000\"}}]} ] } ] }",
+      "seed": 20270516,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 3,
+      "failing_code": "FIXTURE_EXECUTION_FAILED",
+      "failing_gate": "G3_STATIC_AND_MEASURED_OPS_N12",
+      "parsed_rule_ast_hash": "cd67ace41b571e2781e82aade50c5dc20d4729fcf509971f6a8eb4691e4d5227",
+      "predicted_n": 572,
+      "prompt_n": 2768,
+      "prompt_sha256": "a1a5714913fed7cdb2184f68e8440f7401e9ae7e21f5bf78591506e67350b390",
+      "raw_output": "{ \"rule_id\": \"LLM_NESTED_FEEDING_SUPPORT\", \"name\": \"Newborn Feeding Support\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": true}, \"preconditions\": [ { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}}, { \"op\": \"GREATER_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.000000\"}} ], \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"outgoing_relationships\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"HAS_RELATIONSHIP\", \"source\": \"target\", \"target\": \"ent_1\", \"rel_type\": \"parent_of\"}, \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 1}, { \"op\": \"IF\", \"condition\": { \"op\": \"AND\", \"left\": { \"op\": \"NOT\", \"operand\": { \"op\": \"HAS_RELATIONSHIP\", \"source\": \"ent_1\", \"target\": \"target\", \"rel_type\": \"parent_of\"}}, \"right\": { \"op\": \"GREATER_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"50.000000\"} }}, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\", \"delta\": { \"op\": \"NEG\", \"operand\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"50.000000\"}}}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"50.000000\"}}]} ] }",
+      "seed": 20270616,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    }
+  ],
+  "base_prompt_sha256": "82c6dad15234159c929330590872e5f24ff68e26d24c337c9a6f3be059f39929",
+  "base_seed": 20270316,
+  "duplicate_exact_of": null,
+  "duplicate_label_free_of": null,
+  "evaluation_summary": {
+    "G1_SCHEMA_PARSE": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G2_POLICY": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G3_STATIC_AND_MEASURED_OPS_N12": {
+      "passed": false,
+      "reason_code": "FIXTURE_EXECUTION_FAILED"
+    }
+  },
+  "failing_code": "FIXTURE_EXECUTION_FAILED",
+  "failing_gate": "G3_STATIC_AND_MEASURED_OPS_N12",
+  "grammar_sha256": "8f828f0b2efca0548656a96300086eb18e0b65a581660a6df3d1f223d7678858",
+  "human_review": null,
+  "is_duplicate_exact": false,
+  "is_duplicate_label_free": false,
+  "label_free_ast_hash": null,
+  "model_sha256": "65b8fcd92af6b4fefa935c625d1ac27ea29dcb6ee14589c55a8f115ceaaa1423",
+  "n_attempts": 4,
+  "n_predict": 2048,
+  "params_v6_sha256": "7046cd3ed91bfaf3585604f28e30e693beeb1f7cc8ace7c5dfbddc3feb261125",
+  "parsed_rule_ast_hash": null,
+  "prompt_file_sha256": "394b92892d41c30eafe4da32093f09c5ceb4bb2d7bda97cf8ab77269ab778f2d",
+  "proposal_id": "S3_ARMB_16",
+  "proposal_index": 16,
+  "rule_id": null,
+  "temperature": 0.7,
+  "top_p": 0.9,
+  "verdict": "REJECTED"
+}

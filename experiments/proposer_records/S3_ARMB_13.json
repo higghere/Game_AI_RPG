@@ -1,0 +1,94 @@
+{
+  "arm": "B",
+  "attempts": [
+    {
+      "attempt": 0,
+      "failing_code": "UNBACKED_ENERGY_INJECTION",
+      "failing_gate": "G2_POLICY",
+      "parsed_rule_ast_hash": "40258e17c618a7eff8178c88dc8cc8a539e1ef629a73ce55e65fd1fb9b8d4ba0",
+      "predicted_n": 394,
+      "prompt_n": 2086,
+      "prompt_sha256": "82c6dad15234159c929330590872e5f24ff68e26d24c337c9a6f3be059f39929",
+      "raw_output": "{\"rule_id\":\"LLM_NURSE_NEWBORN\",\"name\":\"Nurture Newborns\",\"version\":\"1.0.0\",\"priority\":42,\"spatial_partitioned\":true,\"target_selector\":{\"entity_type\":\"agent\",\"limit\":12,\"shuffle\":false},\"preconditions\":[{\"op\":\"LESS_THAN\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"target\",\"property\":\"age_ticks\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"INT64\",\"value\":\"365\"}},{\"op\":\"EQUALS\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"target\",\"property\":\"repro_ready_male\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"BOOLEAN\",\"value\":true}},{\"op\":\"EQUALS\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"target\",\"property\":\"repro_ready\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"BOOLEAN\",\"value\":true}},{\"op\":\"LESS_THAN\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"target\",\"property\":\"energy\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"50.000000\"}}],\"effects\":[{\"op\":\"FIND_ENTITY\",\"result_var\":\"ent_1\",\"collection_source\":\"outgoing_relationships\",\"rel_type\":\"parent_of\",\"entity_type\":\"agent\",\"filter\":{\"op\":\"LESS_THAN\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"candidate\",\"property\":\"energy\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"75.000000\"}},\"order_by\":\"cell_x\",\"order_direction\":\"ASC\",\"max_scan\":12,\"limit\":1},{\"op\":\"IF\",\"condition\":{\"op\":\"HAS_RELATIONSHIP\",\"source\":\"ent_1\",\"target\":\"target\",\"rel_type\":\"parent_of\"},\"then\":[{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"target\",\"property\":\"energy\",\"delta\":{\"op\":\"GET_PROPERTY\",\"entity\":\"ent_1\",\"property\":\"energy\"}}]}]}",
+      "seed": 20270313,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 1,
+      "failing_code": "UNBACKED_ENERGY_INJECTION",
+      "failing_gate": "G2_POLICY",
+      "parsed_rule_ast_hash": "f880fb44eda3a89c6fa8e4701ff6cf3aa78caf7f06dc12a40b06aadae804a087",
+      "predicted_n": 476,
+      "prompt_n": 2543,
+      "prompt_sha256": "a2419126b74ff18bc3bc685816f4919195951061b00276cbcebdd5bfaf7a1b86",
+      "raw_output": "{\"rule_id\":\"LLM_NURSE_NEWBORN\",\"name\":\"Nurture Newborns\",\"version\":\"1.0.0\",\"priority\":42,\"spatial_partitioned\":true,\"target_selector\":{\"entity_type\":\"agent\",\"limit\":12,\"shuffle\":false},\"preconditions\":[{\"op\":\"LESS_THAN\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"target\",\"property\":\"age_ticks\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"INT64\",\"value\":\"365\"}},{\"op\":\"EQUALS\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"target\",\"property\":\"repro_ready_male\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"BOOLEAN\",\"value\":true}},{\"op\":\"EQUALS\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"target\",\"property\":\"repro_ready\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"BOOLEAN\",\"value\":true}},{\"op\":\"LESS_THAN\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"target\",\"property\":\"energy\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"50.000000\"}}],\"effects\":[{\"op\":\"FIND_ENTITY\",\"result_var\":\"ent_1\",\"collection_source\":\"outgoing_relationships\",\"rel_type\":\"parent_of\",\"entity_type\":\"agent\",\"filter\":{\"op\":\"LESS_THAN\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"candidate\",\"property\":\"energy\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"75.000000\"}},\"order_by\":\"cell_x\",\"order_direction\":\"ASC\",\"max_scan\":12,\"limit\":1},{\"op\":\"IF\",\"condition\":{\"op\":\"HAS_RELATIONSHIP\",\"source\":\"ent_1\",\"target\":\"target\",\"rel_type\":\"parent_of\"},\"then\":[{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"target\",\"property\":\"energy\",\"delta\":{\"op\":\"GET_PROPERTY\",\"entity\":\"ent_1\",\"property\":\"energy\"}}],\"else\":[{\"op\":\"SET_PROPERTY\",\"entity\":\"target\",\"property\":\"energy\",\"value\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"50.000000\"}}]},{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_1\",\"property\":\"energy\",\"delta\":{\"op\":\"NEG\",\"operand\":{\"op\":\"GET_PROPERTY\",\"entity\":\"target\",\"property\":\"energy\"}}}]}",
+      "seed": 20270413,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 2,
+      "failing_code": "UNBACKED_ENERGY_INJECTION",
+      "failing_gate": "G2_POLICY",
+      "parsed_rule_ast_hash": "ebf5aef2be33cd28c79ec8d6abbc0ffbd2e22302e517987520d6dee620bfa94a",
+      "predicted_n": 514,
+      "prompt_n": 2628,
+      "prompt_sha256": "fed0b08d7fe626db3f87cd7966f3e0ed499147ac63c7e34368c0c63a28bc7ea1",
+      "raw_output": "{\"rule_id\":\"LLM_NURSE_NEWBORN\",\"name\":\"Nurture Newborns\",\"version\":\"1.0.0\",\"priority\":42,\"spatial_partitioned\":true,\"target_selector\":{\"entity_type\":\"agent\",\"limit\":12,\"shuffle\":false},\"preconditions\":[{\"op\":\"LESS_THAN\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"target\",\"property\":\"age_ticks\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"INT64\",\"value\":\"365\"}},{\"op\":\"EQUALS\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"target\",\"property\":\"repro_ready_male\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"BOOLEAN\",\"value\":true}},{\"op\":\"EQUALS\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"target\",\"property\":\"repro_ready\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"BOOLEAN\",\"value\":true}},{\"op\":\"LESS_THAN\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"target\",\"property\":\"energy\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"50.000000\"}}],\"effects\":[{\"op\":\"FIND_ENTITY\",\"result_var\":\"ent_1\",\"collection_source\":\"outgoing_relationships\",\"rel_type\":\"parent_of\",\"entity_type\":\"agent\",\"filter\":{\"op\":\"LESS_THAN\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"candidate\",\"property\":\"energy\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"75.000000\"}},\"order_by\":\"cell_x\",\"order_direction\":\"ASC\",\"max_scan\":12,\"limit\":1},{\"op\":\"IF\",\"condition\":{\"op\":\"HAS_RELATIONSHIP\",\"source\":\"ent_1\",\"target\":\"target\",\"rel_type\":\"parent_of\"},\"then\":[{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"target\",\"property\":\"energy\",\"delta\":{\"op\":\"GET_PROPERTY\",\"entity\":\"ent_1\",\"property\":\"energy\"}}],\"else\":[{\"op\":\"SET_PROPERTY\",\"entity\":\"target\",\"property\":\"energy\",\"value\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"50.000000\"}}]},{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_1\",\"property\":\"energy\",\"delta\":{\"op\":\"NEG\",\"operand\":{\"op\":\"GET_PROPERTY\",\"entity\":\"target\",\"property\":\"energy\"}}},{\"op\":\"SET_PROPERTY\",\"entity\":\"ent_1\",\"property\":\"energy\",\"value\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"50.000000\"}}]}",
+      "seed": 20270513,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 3,
+      "failing_code": "UNBACKED_ENERGY_INJECTION",
+      "failing_gate": "G2_POLICY",
+      "parsed_rule_ast_hash": "f880fb44eda3a89c6fa8e4701ff6cf3aa78caf7f06dc12a40b06aadae804a087",
+      "predicted_n": 474,
+      "prompt_n": 2668,
+      "prompt_sha256": "715083b0ded92165aa119ec209d1e95f7051324e4120f9d033fe4691ba8a30b0",
+      "raw_output": "{\"rule_id\":\"LLM_NURSE_NEWBORN\",\"name\":\"Nurture Newborns\",\"version\":\"1.0.0\",\"priority\":42,\"spatial_partitioned\":true,\"target_selector\":{\"entity_type\":\"agent\",\"limit\":12,\"shuffle\":false},\"preconditions\":[{\"op\":\"LESS_THAN\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"target\",\"property\":\"age_ticks\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"INT64\",\"value\":\"365\"}},{\"op\":\"EQUALS\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"target\",\"property\":\"repro_ready_male\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"BOOLEAN\",\"value\":true}},{\"op\":\"EQUALS\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"target\",\"property\":\"repro_ready\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"BOOLEAN\",\"value\":true}},{\"op\":\"LESS_THAN\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"target\",\"property\":\"energy\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"50.000000\"}}],\"effects\":[{\"op\":\"FIND_ENTITY\",\"result_var\":\"ent_1\",\"collection_source\":\"outgoing_relationships\",\"rel_type\":\"parent_of\",\"entity_type\":\"agent\",\"filter\":{\"op\":\"LESS_THAN\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"candidate\",\"property\":\"energy\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"75.000000\"}},\"order_by\":\"cell_x\",\"order_direction\":\"ASC\",\"max_scan\":12,\"limit\":1},{\"op\":\"IF\",\"condition\":{\"op\":\"HAS_RELATIONSHIP\",\"source\":\"ent_1\",\"target\":\"target\",\"rel_type\":\"parent_of\"},\"then\":[{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"target\",\"property\":\"energy\",\"delta\":{\"op\":\"GET_PROPERTY\",\"entity\":\"ent_1\",\"property\":\"energy\"}}],\"else\":[{\"op\":\"SET_PROPERTY\",\"entity\":\"target\",\"property\":\"energy\",\"value\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"50.000000\"}}]},{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_1\",\"property\":\"energy\",\"delta\":{\"op\":\"NEG\",\"operand\":{\"op\":\"GET_PROPERTY\",\"entity\":\"target\",\"property\":\"energy\"}}}]}",
+      "seed": 20270613,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    }
+  ],
+  "base_prompt_sha256": "82c6dad15234159c929330590872e5f24ff68e26d24c337c9a6f3be059f39929",
+  "base_seed": 20270313,
+  "duplicate_exact_of": null,
+  "duplicate_label_free_of": null,
+  "evaluation_summary": {
+    "G1_SCHEMA_PARSE": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G2_POLICY": {
+      "passed": false,
+      "reason_code": "UNBACKED_ENERGY_INJECTION"
+    }
+  },
+  "failing_code": "UNBACKED_ENERGY_INJECTION",
+  "failing_gate": "G2_POLICY",
+  "grammar_sha256": "8f828f0b2efca0548656a96300086eb18e0b65a581660a6df3d1f223d7678858",
+  "human_review": null,
+  "is_duplicate_exact": false,
+  "is_duplicate_label_free": false,
+  "label_free_ast_hash": null,
+  "model_sha256": "65b8fcd92af6b4fefa935c625d1ac27ea29dcb6ee14589c55a8f115ceaaa1423",
+  "n_attempts": 4,
+  "n_predict": 2048,
+  "params_v6_sha256": "7046cd3ed91bfaf3585604f28e30e693beeb1f7cc8ace7c5dfbddc3feb261125",
+  "parsed_rule_ast_hash": null,
+  "prompt_file_sha256": "394b92892d41c30eafe4da32093f09c5ceb4bb2d7bda97cf8ab77269ab778f2d",
+  "proposal_id": "S3_ARMB_13",
+  "proposal_index": 13,
+  "rule_id": null,
+  "temperature": 0.7,
+  "top_p": 0.9,
+  "verdict": "REJECTED"
+}

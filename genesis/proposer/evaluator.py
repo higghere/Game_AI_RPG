@@ -364,7 +364,10 @@ def gate_g6_non_vacuity(rule: RuleDefinition, proposer_params: Dict[str, Any]) -
     install_llm_audit_wrapper(world, audit, rule_prefix=proposer_params["policy"]["rule_id_prefix"])
 
     cell = (5, 5) if rule.spatial_partitioned else None
-    ok, msg = world.rule_registry.interpreter.execute_rule(copy.deepcopy(rule), world, cell=cell)
+    try:
+        ok, msg = world.rule_registry.interpreter.execute_rule(copy.deepcopy(rule), world, cell=cell)
+    except Exception as exc:
+        return GateResult("G6_NON_VACUITY_FIXTURE", False, "FIXTURE_EXECUTION_FAILED", {"error": f"{type(exc).__name__}: {exc}"[:300]})
     if not ok:
         return GateResult("G6_NON_VACUITY_FIXTURE", False, "FIXTURE_EXECUTION_FAILED", {"error": msg})
 
@@ -432,7 +435,10 @@ def gate_g7_mass_conservation(rule: RuleDefinition, proposer_params: Dict[str, A
     world, audit = _build_closed_world_for_g7_g8(seed=70001, candidate_rule=rule, rule_prefix=proposer_params["policy"]["rule_id_prefix"])
     m0 = compute_closed_mass_raw(world)
     for t in range(1, ticks + 1):
-        world.advance_tick()
+        try:
+            world.advance_tick()
+        except Exception as exc:
+            return GateResult("G7_MASS_CONSERVATION_EXACT", False, "FIXTURE_EXECUTION_FAILED", {"tick": t, "error": f"{type(exc).__name__}: {exc}"[:300]})
         if audit.mass_drift_raw != 0:
             return GateResult("G7_MASS_CONSERVATION_EXACT", False, "MASS_DRIFT_NONZERO", {"tick": t, "llm_drift_raw": audit.mass_drift_raw})
         mt = compute_closed_mass_raw(world)
@@ -447,17 +453,20 @@ def gate_g7_mass_conservation(rule: RuleDefinition, proposer_params: Dict[str, A
 def gate_g8_determinism(rule: RuleDefinition, proposer_params: Dict[str, Any], ticks: int = 500) -> GateResult:
     """G8: Same seed twice + save/reload at tick 250 must yield bit-identical state & journal hashes."""
     prefix = proposer_params["policy"]["rule_id_prefix"]
-    w1, _ = _build_closed_world_for_g7_g8(seed=80001, candidate_rule=rule, rule_prefix=prefix)
-    for _ in range(ticks):
-        w1.advance_tick()
-    h1_s = compute_full_state_hash(w1)
-    h1_j = w1.event_journal.last_hash
+    try:
+        w1, _ = _build_closed_world_for_g7_g8(seed=80001, candidate_rule=rule, rule_prefix=prefix)
+        for _ in range(ticks):
+            w1.advance_tick()
+        h1_s = compute_full_state_hash(w1)
+        h1_j = w1.event_journal.last_hash
 
-    w2, _ = _build_closed_world_for_g7_g8(seed=80001, candidate_rule=rule, rule_prefix=prefix)
-    for _ in range(ticks):
-        w2.advance_tick()
-    h2_s = compute_full_state_hash(w2)
-    h2_j = w2.event_journal.last_hash
+        w2, _ = _build_closed_world_for_g7_g8(seed=80001, candidate_rule=rule, rule_prefix=prefix)
+        for _ in range(ticks):
+            w2.advance_tick()
+        h2_s = compute_full_state_hash(w2)
+        h2_j = w2.event_journal.last_hash
+    except Exception as exc:
+        return GateResult("G8_DETERMINISM_AND_SAVE_RELOAD", False, "FIXTURE_EXECUTION_FAILED", {"error": f"{type(exc).__name__}: {exc}"[:300]})
 
     if h1_s != h2_s:
         return GateResult("G8_DETERMINISM_AND_SAVE_RELOAD", False, "NONDETERMINISTIC_STATE_HASH", {"h1": h1_s[:16], "h2": h2_s[:16]})

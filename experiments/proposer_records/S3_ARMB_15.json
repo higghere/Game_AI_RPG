@@ -1,0 +1,98 @@
+{
+  "arm": "B",
+  "attempts": [
+    {
+      "attempt": 0,
+      "failing_code": "FORBIDDEN_AUTOTROPH_SET",
+      "failing_gate": "G2_POLICY",
+      "parsed_rule_ast_hash": "094358bd373a7c3186acce00f8b6087679aabdb7d6643acd00301f8c3b232bc8",
+      "predicted_n": 453,
+      "prompt_n": 2086,
+      "prompt_sha256": "82c6dad15234159c929330590872e5f24ff68e26d24c337c9a6f3be059f39929",
+      "raw_output": "{ \"rule_id\": \"LLM_FED_NEWBORN_SUPPORT\", \"name\": \"Support Newborns with Nearby Food\", \"version\": \"1.0.0\", \"priority\": 65, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": true}, \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"cell_entities\", \"entity_type\": \"autotroph\", \"filter\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"100.000000\"} }, \"order_by\": \"hunger\", \"order_direction\": \"ASC\", \"max_scan\": 4, \"limit\": 1}, { \"op\": \"SET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"biomass\", \"value\": {\"op\": \"NEG\", \"operand\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"10.000000\"} } }, { \"op\": \"SET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"value\": {\"op\": \"ADD\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"40.000000\"} } }, { \"op\": \"SET_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\", \"value\": {\"op\": \"SUBTRACT\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"40.000000\"} } } ] }",
+      "seed": 20270315,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 1,
+      "failing_code": "FIXTURE_EXECUTION_FAILED",
+      "failing_gate": "G3_STATIC_AND_MEASURED_OPS_N12",
+      "parsed_rule_ast_hash": "c71cca03694cec6c8500056682739b0a20b4470559ec3db17b60af6b89e9f21b",
+      "predicted_n": 454,
+      "prompt_n": 2606,
+      "prompt_sha256": "bf587b796005e02e3ba11758b3ee2e2ea3bf44b64f97572f279dd7227d4a17f1",
+      "raw_output": "{ \"rule_id\": \"LLM_FED_NEWBORN_SUPPORT\", \"name\": \"Support Newborns with Nearby Food\", \"version\": \"1.0.0\", \"priority\": 65, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": true}, \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"cell_entities\", \"entity_type\": \"autotroph\", \"filter\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"100.000000\"} }, \"order_by\": \"hunger\", \"order_direction\": \"ASC\", \"max_scan\": 4, \"limit\": 1}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"biomass\", \"delta\": {\"op\": \"NEG\", \"operand\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"10.000000\"} } }, { \"op\": \"SET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"value\": {\"op\": \"ADD\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"40.000000\"} } }, { \"op\": \"SET_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\", \"value\": {\"op\": \"SUBTRACT\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"40.000000\"} } } ] }",
+      "seed": 20270415,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 2,
+      "failing_code": "FIXTURE_EXECUTION_FAILED",
+      "failing_gate": "G3_STATIC_AND_MEASURED_OPS_N12",
+      "parsed_rule_ast_hash": "3e5bd7285b2f77a6da48ca05f59f3451d294ac2218d16f7eafd5df76a5ce6d18",
+      "predicted_n": 410,
+      "prompt_n": 2635,
+      "prompt_sha256": "c3556530e9e2cfda99137d3bc5f4bb5e057752f78487901772ecaa0823fc9778",
+      "raw_output": "{ \"rule_id\": \"LLM_FED_NEWBORN_SUPPORT\", \"name\": \"Support Newborns with Nearby Food\", \"version\": \"1.0.0\", \"priority\": 65, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": true}, \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"cell_entities\", \"entity_type\": \"autotroph\", \"filter\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"100.000000\"} }, \"order_by\": \"hunger\", \"order_direction\": \"ASC\", \"max_scan\": 4, \"limit\": 1}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"NEG\", \"operand\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"40.000000\"} } }, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"biomass\", \"delta\": {\"op\": \"NEG\", \"operand\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"10.000000\"} } }, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\", \"delta\": {\"op\": \"NEG\", \"operand\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"40.000000\"} } } ] }",
+      "seed": 20270515,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 3,
+      "failing_code": "FIXTURE_EXECUTION_FAILED",
+      "failing_gate": "G3_STATIC_AND_MEASURED_OPS_N12",
+      "parsed_rule_ast_hash": "6f42b56bf10ec5e27e280cc65a06465492d0d27f6ed0e04214a85236273db0d7",
+      "predicted_n": 410,
+      "prompt_n": 2606,
+      "prompt_sha256": "51a684ab5b814cd266b9bb90964e06a42721b22de98f7ba8379b4cd6024e376d",
+      "raw_output": "{ \"rule_id\": \"LLM_FED_NEWBORN_SUPPORT\", \"name\": \"Support Newborns with Nearby Food\", \"version\": \"1.0.0\", \"priority\": 65, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": true}, \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"cell_entities\", \"entity_type\": \"autotroph\", \"filter\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"100.000000\"} }, \"order_by\": \"hunger\", \"order_direction\": \"ASC\", \"max_scan\": 4, \"limit\": 1}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"NEG\", \"operand\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"30.000000\"} } }, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"biomass\", \"delta\": {\"op\": \"NEG\", \"operand\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"10.000000\"} } }, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\", \"delta\": {\"op\": \"NEG\", \"operand\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"30.000000\"} } } ] }",
+      "seed": 20270615,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    }
+  ],
+  "base_prompt_sha256": "82c6dad15234159c929330590872e5f24ff68e26d24c337c9a6f3be059f39929",
+  "base_seed": 20270315,
+  "duplicate_exact_of": null,
+  "duplicate_label_free_of": null,
+  "evaluation_summary": {
+    "G1_SCHEMA_PARSE": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G2_POLICY": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G3_STATIC_AND_MEASURED_OPS_N12": {
+      "passed": false,
+      "reason_code": "FIXTURE_EXECUTION_FAILED"
+    }
+  },
+  "failing_code": "FIXTURE_EXECUTION_FAILED",
+  "failing_gate": "G3_STATIC_AND_MEASURED_OPS_N12",
+  "grammar_sha256": "8f828f0b2efca0548656a96300086eb18e0b65a581660a6df3d1f223d7678858",
+  "human_review": null,
+  "is_duplicate_exact": false,
+  "is_duplicate_label_free": false,
+  "label_free_ast_hash": null,
+  "model_sha256": "65b8fcd92af6b4fefa935c625d1ac27ea29dcb6ee14589c55a8f115ceaaa1423",
+  "n_attempts": 4,
+  "n_predict": 2048,
+  "params_v6_sha256": "7046cd3ed91bfaf3585604f28e30e693beeb1f7cc8ace7c5dfbddc3feb261125",
+  "parsed_rule_ast_hash": null,
+  "prompt_file_sha256": "394b92892d41c30eafe4da32093f09c5ceb4bb2d7bda97cf8ab77269ab778f2d",
+  "proposal_id": "S3_ARMB_15",
+  "proposal_index": 15,
+  "rule_id": null,
+  "temperature": 0.7,
+  "top_p": 0.9,
+  "verdict": "REJECTED"
+}

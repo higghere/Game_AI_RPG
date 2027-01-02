@@ -95,11 +95,19 @@ def compute_closed_mass_raw(world: WorldState) -> int:
 
 
 def _snapshot_cell_state(world: WorldState, cell: Optional[Tuple[int, int]]) -> Dict[str, Any]:
-    eids = (
-        world.spatial_index.get_entities_in_cell(cell[0], cell[1])
-        if cell is not None
-        else [e.id for e in world.entities.all_entities() if e.is_active]
-    )
+    if cell is not None:
+        base_eids = list(world.spatial_index.get_entities_in_cell(cell[0], cell[1]))
+        eid_set: Set[int] = set(base_eids)
+        # Include 1-hop relationship neighbors (incoming/outgoing) so backed cross-cell
+        # transfers via relationship-based FIND_ENTITY/FOR_EACH/AGGREGATE audit both sides.
+        for eid in base_eids:
+            for edge in world.relationships.get_incoming(eid):
+                eid_set.add(edge.source_id)
+            for edge in world.relationships.get_outgoing(eid):
+                eid_set.add(edge.target_id)
+        eids = sorted(eid_set)
+    else:
+        eids = [e.id for e in world.entities.all_entities() if e.is_active]
     agents: Dict[int, Tuple[int, int, int, int, int, int]] = {}
     plants: Dict[int, int] = {}
     for eid in eids:

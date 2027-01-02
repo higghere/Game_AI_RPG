@@ -460,7 +460,30 @@ def main() -> None:
             if g9_g:
                 gd = g9_g.get("details", {})
                 runs = gd.get("rule") or ([gd["rule_run"]] if "rule_run" in gd else [])
+                ctrls_g9 = {str(c["seed"]): c for c in (gd.get("ctrl") or [])}
                 prop_rec["g9_errors"] = {str(r["seed"]): {"quota_failures": r.get("quota_failures", 0), "runtime_errors": r.get("runtime_errors", 0)} for r in runs}
+                prop_rec["g9_metrics"] = {
+                    "improved_seeds": gd.get("improved_seeds"),
+                    "required": gd.get("required"),
+                    "per_seed": {
+                        str(r["seed"]): {
+                            "rule_nb_per_100b_raw": r.get("newborn_starvation_per_100_births_raw"),
+                            "ctrl_nb_per_100b_raw": ctrls_g9.get(str(r["seed"]), {}).get("newborn_starvation_per_100_births_raw"),
+                            "births": r.get("births"),
+                            "newborn_starvation": r.get("newborn_starvation"),
+                            "all_starvation": r.get("all_starvation"),
+                            "senescence_deaths": r.get("senescence_deaths"),
+                            "quota_failures": r.get("quota_failures", 0),
+                            "runtime_errors": r.get("runtime_errors", 0),
+                            "improved": (
+                                r.get("newborn_starvation_per_100_births_raw") < ctrls_g9[str(r["seed"])]["newborn_starvation_per_100_births_raw"]
+                                if str(r["seed"]) in ctrls_g9 and r.get("newborn_starvation_per_100_births_raw") is not None
+                                else None
+                            ),
+                        }
+                        for r in runs
+                    },
+                }
             g10_g = next((g for g in final_eval.get("gates", []) if g["gate_id"] == "G10_PAIRED_CONFIRMATION_30Y_8SEEDS"), None)
             if g10_g:
                 gd = g10_g.get("details", {})

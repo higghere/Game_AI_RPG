@@ -203,6 +203,81 @@ class TestStage3bFixes(unittest.TestCase):
         r_bad = {**base, "runtime_errors": 1}
         self.assertEqual(_check_single_run_invariants(r_bad, self.params), "SCREENING_RUNTIME_ERROR")
 
+    def test_06_cross_cell_audit_accepts_backed_and_rejects_unbacked_gains(self) -> None:
+        from genesis.core.arithmetic import FixedPoint
+        from genesis.proposer.evaluator import BackedTransferAudit, install_llm_audit_wrapper
+
+        def _setup_pair(child_delta: str, parent_delta: str):
+            w = WorldState(seed=7)
+            w.audit_level = "SUMMARY"
+            load_ecosystem_schemas(w.schema_registry)
+            load_ecosystem_resources(w.resources)
+            load_agents(w, version="v4_2_1")
+            pid = create_v4_test_agent(w, cell_x=12, cell_y=12, sex=0, age_ticks=8000, energy=120.0, hunger=10.0)
+            cid = create_v4_test_agent(w, cell_x=5, cell_y=5, sex=1, age_ticks=50, energy=40.0, hunger=40.0)
+            w.relationships.add_edge(pid, cid, "parent_of", FixedPoint.from_int(1))
+            rule = self.parser.parse_rule({
+                "rule_id": "LLM_XCELL_TEST", "name": "Cross Cell Test", "version": "1.0.0",
+                "priority": 50, "spatial_partitioned": True,
+                "target_selector": {"entity_type": "agent", "limit": 2},
+                "preconditions": [],
+                "effects": [
+                    {"op": "FIND_ENTITY", "result_var": "ent_1", "collection_source": "incoming_relationships", "rel_type": "parent_of", "entity_type": "agent", "max_scan": 2, "limit": 1},
+                    {"op": "IF", "condition": {"op": "NOT_EQUALS", "left": {"op": "GET_PROPERTY", "entity": "ent_1", "property": "id"}, "right": {"op": "LITERAL", "type": "INT64", "value": "0"}},
+                     "then": [
+                         {"op": "ADJUST_PROPERTY", "entity": "target", "property": "energy", "delta": {"op": "LITERAL", "type": "FIXED_POINT", "value": child_delta}},
+                         {"op": "ADJUST_PROPERTY", "entity": "ent_1", "property": "energy", "delta": {"op": "LITERAL", "type": "FIXED_POINT", "value": parent_delta}},
+                     ], "else": []},
+                ],
+            })
+            aud = BackedTransferAudit()
+            install_llm_audit_wrapper(w, aud, rule_prefix="LLM_")
+            ok, msg = w.rule_registry.interpreter.execute_rule(rule, w, cell=(5, 5))
+            return ok, msg, aud
+
+        # Backed cross-cell (+20 child in (5,5), -20 parent in (12,12)) -> ACCEPTED
+        ok1, msg1, aud1 = _setup_pair("20.000000", "-20.000000")
+        self.assertTrue(ok1, msg=msg1)
+        self.assertEqual(aud1.unbacked_energy_raw, 0)
+
+        # Unbacked cross-cell (+20 child in (5,5), -5 parent in (12,12)) -> REJECTED (+15 unbacked)
+        ok2, msg2, aud2 = _setup_pair("20.000000", "-5.000000")
+        self.assertTrue(ok2, msg=msg2)
+        self.assertEqual(aud2.unbacked_energy_raw, 15_000_000)
+
+        # Unbacked same-cell gain (+20 child, no debit) -> REJECTED (+20 unbacked)
+        w3 = _make_world()
+        r3 = self.parser.parse_rule({
+            "rule_id": "LLM_SAMECELL_BAD", "name": "Same Cell Bad", "version": "1.0.0",
+            "priority": 50, "spatial_partitioned": True,
+            "target_selector": {"entity_type": "agent", "limit": 1},
+            "preconditions": [],
+            "effects": [{"op": "ADJUST_PROPERTY", "entity": "target", "property": "energy", "delta": {"op": "LITERAL", "type": "FIXED_POINT", "value": "20.000000"}}],
+        })
+        aud3 = BackedTransferAudit()
+        install_llm_audit_wrapper(w3, aud3, rule_prefix="LLM_")
+        w3.rule_registry.interpreter.execute_rule(r3, w3, cell=(5, 5))
+        self.assertEqual(aud3.unbacked_energy_raw, 20_000_000)
+
+    def test_07_g4b_find_entity_filter_hint_names_candidate(self) -> None:
+        r = self.parser.parse_rule({
+            "rule_id": "LLM_BAD_CAND", "name": "Bad Cand", "version": "1.0.0", "priority": 50, "spatial_partitioned": True,
+            "target_selector": {"entity_type": "agent", "limit": 2},
+            "preconditions": [],
+            "effects": [
+                {
+                    "op": "FIND_ENTITY", "result_var": "ent_1", "collection_source": "cell_entities", "entity_type": "agent",
+                    "filter": {"op": "GREATER_THAN", "left": {"op": "GET_PROPERTY", "entity": "ent_1", "property": "energy"}, "right": {"op": "LITERAL", "type": "FIXED_POINT", "value": "50.000000"}},
+                    "max_scan": 4, "limit": 1,
+                },
+            ],
+        })
+        res = gate_g4b_binding_safety(r)
+        self.assertFalse(res.passed)
+        self.assertEqual(res.reason_code, "UNBOUND_VAR_REF")
+        self.assertIn("candidate", res.details["hint"])
+        self.assertIn("ent_1", res.details["hint"])
+
 
 if __name__ == "__main__":
     unittest.main()

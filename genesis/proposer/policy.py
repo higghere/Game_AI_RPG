@@ -702,6 +702,14 @@ def _check_expr_bindings(
                 },
             )
         if var not in bound_non_null and var not in nullable_vars:
+            if phase == "find_entity_filter":
+                hint = (
+                    f"Inside FIND_ENTITY.filter, only 'target' and 'candidate' are bound "
+                    f"('candidate' is the element being tested; result_var '{var}' is assigned only after FIND_ENTITY completes). "
+                    f"Replace '{var}' with 'candidate' in this filter."
+                )
+            else:
+                hint = f"Variable '{var}' has not been bound by target_selector or an enclosing FIND_ENTITY/FOR_EACH/AGGREGATE."
             return GateResult(
                 "G4B_STATIC_BINDING_SAFETY",
                 False,
@@ -710,7 +718,7 @@ def _check_expr_bindings(
                     "path": path,
                     "variable": var,
                     "phase": phase,
-                    "hint": f"Variable '{var}' has not been bound by target_selector or an enclosing FIND_ENTITY/FOR_EACH/AGGREGATE.",
+                    "hint": hint,
                 },
             )
         return None
@@ -754,6 +762,14 @@ def _check_expr_bindings(
                     },
                 )
             if var not in bound_non_null and var not in nullable_vars:
+                if phase == "find_entity_filter":
+                    hint = (
+                        f"Inside FIND_ENTITY.filter, only 'target' and 'candidate' are bound "
+                        f"('candidate' is the element being tested; result_var '{var}' is assigned only after FIND_ENTITY completes). "
+                        f"Use 'candidate' instead of '{var}' in HAS_RELATIONSHIP.{field_name}."
+                    )
+                else:
+                    hint = f"Variable '{var}' is unbound in HAS_RELATIONSHIP.{field_name}."
                 return GateResult(
                     "G4B_STATIC_BINDING_SAFETY",
                     False,
@@ -762,7 +778,7 @@ def _check_expr_bindings(
                         "path": f"{path}.{field_name}",
                         "variable": var,
                         "phase": phase,
-                        "hint": f"Variable '{var}' is unbound in HAS_RELATIONSHIP.{field_name}.",
+                        "hint": hint,
                     },
                 )
         return None

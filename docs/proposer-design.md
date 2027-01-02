@@ -67,7 +67,7 @@ Phase 4 demonstrates that a **local, quantized LLM running outside the simulatio
 
 Because **energy is outside the closed mass ledger**, mass conservation alone (`ΔM == 0`) cannot catch unbacked energy creation or hunger erasure. Phase 4 `v2` enforces **exact exchange-rate inequalities** anchored to `v4_2_1` physiology (`AR_04_EAT`: `10.0` autotroph biomass → `+40.0` energy & `-40.0` hunger; `AR_03_DRINK`: `2.0` `soil_water` → `-50.0` thirst):
 
-For every `LLM_*` rule invocation over touched entities in the cell, let `ΔB_food` be autotroph biomass consumed (`≥ 0`) and `ΔW_water` be `soil_water` consumed (`≥ 0`):
+For every `LLM_*` rule invocation over all touched entities (including 1-hop relationship-linked entities in other cells when traversed via `incoming_relationships`/`outgoing_relationships`; cross-cell transfers are not prohibited by policy or params), let `ΔB_food` be autotroph biomass consumed (`≥ 0`) and `ΔW_water` be `soil_water` consumed (`≥ 0`):
 
 1. **Energy conservation:** $\sum_i \Delta E_i \le 4.000000 \times \Delta B_{\text{food}}$ (without food consumption: **net energy change `≤ 0`**).
 2. **Hunger-relief conservation:** $\sum_i (-\Delta H_i) \le 4.000000 \times \Delta B_{\text{food}}$ (without food consumption: **net hunger relief `≤ 0`**; setting newborn `hunger = 0` is rejected).

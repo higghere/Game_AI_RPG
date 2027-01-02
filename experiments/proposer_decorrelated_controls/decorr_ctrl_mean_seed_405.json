@@ -1,0 +1,29 @@
+{
+  "adult_starvation_15plus": 4.0,
+  "all_starvation": 30.5,
+  "all_starvation_per_100_births_raw": 19708729,
+  "births": 154.5,
+  "births_mean_raw": 154500000,
+  "control_mode": "decorrelated_sym_walk_mean",
+  "mean_age_at_death_ticks_raw": 12600982583,
+  "mean_population_raw": 170874999,
+  "n_distinct_full_state_hashes": 4,
+  "n_distinct_simulation_state_hashes": 4,
+  "n_replicates": 4,
+  "newborn_starvation": 17.5,
+  "newborn_starvation_per_100_births_raw": 11310357,
+  "replicate_full_state_hashes": [
+    "e5d9d3ebd67ea73147e59379a58eb460e4fae6fc92f828be948ae40ea17d78fd",
+    "e3f1fba4f84696425c70058d770f5beb16393c4f3107e11fe4876ef59bfc3365",
+    "310d818f698aac73013fb37d2b0fbb857a135c6b798441ce3d5753e22f55b0e9",
+    "d03f3fd4fc235a1a3ff160b785ab7da0c3851d94cc308c02a693aa6b6f82afc7"
+  ],
+  "replicate_simulation_state_hashes": [
+    "b227ff5af35f34d41de5e61c3450b4dddef4f2205912cbb93c03d90c3c6a24f0",
+    "42049dc80065ffbc85265c9ba272fe47dc947e5a28d90931b8ef21f0f6545edc",
+    "2d17c6465188960a4516aa00dd91ea8dff6f16e5ae61b58e7b796e26fed5d89c",
+    "d422cec8c940b7064939cbc53f79ed35b86a61e4274074ec0c303d37409ae6b2"
+  ],
+  "seed": 405,
+  "senescence_deaths": 112.0
+}

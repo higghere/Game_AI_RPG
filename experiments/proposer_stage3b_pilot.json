@@ -1,0 +1,351 @@
+{
+  "arm_a_chat_sha256": "3afbe9ac8c7d15644866d56fc59a931396a6bcf20303e013a4d898b1a1590374",
+  "arm_b_chat_sha256": "7bc3cd27ebbc92780248863b37fa87ee18fa20ac97e0a2231fda6a20d9d448e7",
+  "ctx_size": 8192,
+  "final_g1_pass": 10,
+  "first_attempt_g1_pass": 9,
+  "first_attempt_truncations": 1,
+  "g4b_fail_counts": {
+    "UNBOUND_VAR_IN_PRECONDITIONS": 1,
+    "UNGUARDED_FIND_RESULT_USE": 1
+  },
+  "g4b_pass_count": 2,
+  "gbnf_sha256": "8f828f0b2efca0548656a96300086eb18e0b65a581660a6df3d1f223d7678858",
+  "max_ctx_used": 4416,
+  "max_prompt_n": 2368,
+  "mode": "stage3b_pilot",
+  "model_sha256": "65b8fcd92af6b4fefa935c625d1ac27ea29dcb6ee14589c55a8f115ceaaa1423",
+  "n_predict": 2048,
+  "params_v6_sha256": "7046cd3ed91bfaf3585604f28e30e693beeb1f7cc8ace7c5dfbddc3feb261125",
+  "prompt_file_sha256": "3eb40f0ab1b5e806d006b0f31960c6fb7667f25bf446b6d3d18d2f166ceba499",
+  "records": [
+    {
+      "attempts": [
+        {
+          "attempt": 0,
+          "failing_code": null,
+          "failing_gate": null,
+          "g1_passed": true,
+          "g1_reason_code": "OK",
+          "g4b_passed": true,
+          "g4b_reason_code": "OK",
+          "predicted_n": 745,
+          "prompt_n": 2368,
+          "raw_output": "{ \"rule_id\": \"LLM_SPAWN_FEEDER_AGENT\", \"name\": \"Spawn Feeder Agent to Reduce Starvation Deaths\", \"version\": \"1.0.0\", \"priority\": 65, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"preconditions\": [], \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"cell_entities\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}}, \"right\": { \"op\": \"EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"100.000000\"}}} , \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 1}, { \"op\": \"IF\", \"condition\": { \"op\": \"NOT_EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"then\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_2\", \"collection_source\": \"cell_entities\", \"entity_type\": \"autotroph\", \"filter\": { \"op\": \"GREATER_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"cell_x\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 1}, { \"op\": \"IF\", \"condition\": { \"op\": \"NOT_EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"id\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"biomass\", \"delta\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-10.000000\"}}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\", \"delta\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"40.000000\"}}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"hunger\", \"delta\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-40.000000\"}}]}]}]}",
+          "seed": 20272101,
+          "stop_type": "eos",
+          "total_ctx_used": 3113,
+          "truncated": false
+        }
+      ],
+      "base_seed": 20272101,
+      "final_g1": true,
+      "final_g4b_code": "OK",
+      "final_g4b_passed": true,
+      "final_truncated": false,
+      "first_attempt_g1": true,
+      "first_attempt_stop": "eos",
+      "index": 1,
+      "max_ctx_used": 3113,
+      "n_attempts": 1
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 0,
+          "failing_code": "UNGUARDED_FIND_RESULT_USE",
+          "failing_gate": "G4B_STATIC_BINDING_SAFETY",
+          "g1_passed": true,
+          "g1_reason_code": "OK",
+          "g4b_passed": false,
+          "g4b_reason_code": "UNGUARDED_FIND_RESULT_USE",
+          "predicted_n": 685,
+          "prompt_n": 2368,
+          "raw_output": "{ \"rule_id\": \"LLM_FOOD_SHARE_BABIES\", \"name\": \"Food Sharing for Newborns\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": true}, \"preconditions\": [], \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"outgoing_relationships\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}} , \"max_scan\": 12, \"limit\": 12}, { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_2\", \"collection_source\": \"outgoing_relationships\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}}, \"max_scan\": 12, \"limit\": 12}, { \"op\": \"IF\", \"condition\": { \"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-2.000000\"}}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"2.000000\"}}], \"else\": []}, { \"op\": \"IF\", \"condition\": { \"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-2.000000\"}}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"2.000000\"}}], \"else\": []} ]}",
+          "seed": 20272102,
+          "stop_type": "eos",
+          "total_ctx_used": 3053,
+          "truncated": false
+        }
+      ],
+      "base_seed": 20272102,
+      "final_g1": true,
+      "final_g4b_code": "UNGUARDED_FIND_RESULT_USE",
+      "final_g4b_passed": false,
+      "final_truncated": false,
+      "first_attempt_g1": true,
+      "first_attempt_stop": "eos",
+      "index": 2,
+      "max_ctx_used": 3053,
+      "n_attempts": 1
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 0,
+          "failing_code": "UNBACKED_HUNGER_ERASURE",
+          "failing_gate": "G2_POLICY",
+          "g1_passed": true,
+          "g1_reason_code": "OK",
+          "g4b_passed": null,
+          "g4b_reason_code": "UNBACKED_HUNGER_ERASURE",
+          "predicted_n": 546,
+          "prompt_n": 2368,
+          "raw_output": "{ \"rule_id\": \"LLM_NURSERY_PROTECTION\", \"name\": \"Nursery Protection Against Starvation\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"preconditions\": [ { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, { \"op\": \"EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"100.000000\"} } ], \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"outgoing_relationships\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, \"right\": { \"op\": \"EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"hunger\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.000000\"} } } , \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 3, \"limit\": 1}, { \"op\": \"IF\", \"condition\": { \"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"} }, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-10.000000\"} } ] } ] }",
+          "seed": 20272103,
+          "stop_type": "eos",
+          "total_ctx_used": 2914,
+          "truncated": false
+        }
+      ],
+      "base_seed": 20272103,
+      "final_g1": true,
+      "final_g4b_code": "UNBACKED_HUNGER_ERASURE",
+      "final_g4b_passed": null,
+      "final_truncated": false,
+      "first_attempt_g1": true,
+      "first_attempt_stop": "eos",
+      "index": 3,
+      "max_ctx_used": 2914,
+      "n_attempts": 1
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 0,
+          "failing_code": null,
+          "failing_gate": null,
+          "g1_passed": true,
+          "g1_reason_code": "OK",
+          "g4b_passed": true,
+          "g4b_reason_code": "OK",
+          "predicted_n": 488,
+          "prompt_n": 2368,
+          "raw_output": "{ \"rule_id\": \"LLM_SUSTAIN_NEWBORN_BIO\", \"name\": \"Sustain Newborns with Nearby Autotrophs\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"preconditions\": [], \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"outgoing_relationships\", \"entity_type\": \"autotroph\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}} , \"right\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.100000\"}}} , \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 4, \"limit\": 1}, { \"op\": \"IF\", \"condition\": { \"op\": \"NOT_EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.050000\"}}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"biomass\", \"delta\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-0.050000\"}}]}]}",
+          "seed": 20272104,
+          "stop_type": "eos",
+          "total_ctx_used": 2856,
+          "truncated": false
+        }
+      ],
+      "base_seed": 20272104,
+      "final_g1": true,
+      "final_g4b_code": "OK",
+      "final_g4b_passed": true,
+      "final_truncated": false,
+      "first_attempt_g1": true,
+      "first_attempt_stop": "eos",
+      "index": 4,
+      "max_ctx_used": 2856,
+      "n_attempts": 1
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 0,
+          "failing_code": "UNBACKED_ENERGY_INJECTION",
+          "failing_gate": "G2_POLICY",
+          "g1_passed": true,
+          "g1_reason_code": "OK",
+          "g4b_passed": null,
+          "g4b_reason_code": "UNBACKED_ENERGY_INJECTION",
+          "predicted_n": 552,
+          "prompt_n": 2368,
+          "raw_output": "{ \"rule_id\": \"LLM_NURSERY_PROTECTION\", \"name\": \"Nursery Protection\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"preconditions\": [ { \"op\": \"AND\", \"left\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}} , \"right\": { \"op\": \"EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"100.000000\"}}} ], \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"outgoing_relationships\", \"rel_type\": \"parent_of\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"age_ticks\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}} , \"order_by\": \"age_ticks\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 1}, { \"op\": \"IF\", \"condition\": { \"op\": \"NOT_EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}} , \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"2.000000\"}}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\", \"delta\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-2.000000\"}}], \"else\": []}] }",
+          "seed": 20272105,
+          "stop_type": "eos",
+          "total_ctx_used": 2920,
+          "truncated": false
+        }
+      ],
+      "base_seed": 20272105,
+      "final_g1": true,
+      "final_g4b_code": "UNBACKED_ENERGY_INJECTION",
+      "final_g4b_passed": null,
+      "final_truncated": false,
+      "first_attempt_g1": true,
+      "first_attempt_stop": "eos",
+      "index": 5,
+      "max_ctx_used": 2920,
+      "n_attempts": 1
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 0,
+          "failing_code": "UNBACKED_ENERGY_INJECTION",
+          "failing_gate": "G2_POLICY",
+          "g1_passed": true,
+          "g1_reason_code": "OK",
+          "g4b_passed": null,
+          "g4b_reason_code": "UNBACKED_ENERGY_INJECTION",
+          "predicted_n": 1010,
+          "prompt_n": 2368,
+          "raw_output": "{ \"rule_id\": \"LLM_NURSERY_PROTECTION\", \"name\": \"Nursery Protection Against Starvation\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"preconditions\": [], \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"outgoing_relationships\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}}, \"right\": { \"op\": \"EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"100.000000\"}}} , \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 12}, { \"op\": \"IF\", \"condition\": { \"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"then\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_2\", \"collection_source\": \"outgoing_relationships\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"cell_x\"}, \"right\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"cell_x\"}}, \"right\": { \"op\": \"EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"cell_y\"}, \"right\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"cell_y\"}}}, \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 12}, { \"op\": \"IF\", \"condition\": { \"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"4.000000\"}}]}, { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_3\", \"collection_source\": \"outgoing_relationships\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"cell_x\"}, \"right\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"cell_x\"}}, \"right\": { \"op\": \"EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"cell_y\"}, \"right\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"cell_y\"}}}, \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 12}, { \"op\": \"IF\", \"condition\": { \"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_3\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_3\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"4.000000\"}}] }] }] }",
+          "seed": 20272106,
+          "stop_type": "eos",
+          "total_ctx_used": 3378,
+          "truncated": false
+        }
+      ],
+      "base_seed": 20272106,
+      "final_g1": true,
+      "final_g4b_code": "UNBACKED_ENERGY_INJECTION",
+      "final_g4b_passed": null,
+      "final_truncated": false,
+      "first_attempt_g1": true,
+      "first_attempt_stop": "eos",
+      "index": 6,
+      "max_ctx_used": 3378,
+      "n_attempts": 1
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 0,
+          "g1_passed": false,
+          "g1_reason_code": "TRUNCATED_AT_TOKEN_LIMIT",
+          "g4b_passed": null,
+          "g4b_reason_code": null,
+          "predicted_n": 2048,
+          "prompt_n": 2368,
+          "raw_output": "{ \"rule_id\": \"LLM_SUSTAIN_NEWBORN\", \"name\": \"Sustain Newborns with Nearby Autotrophs\", \"version\": \"1.0.0\", \"priority\": 65, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"preconditions\": [], \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"cell_entities\", \"entity_type\": \"autotroph\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, \"right\": { \"op\": \"GREATER_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.000000\"} } } , \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 4, \"limit\": 1}, { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_2\", \"collection_source\": \"cell_entities\", \"entity_type\": \"autotroph\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, \"right\": { \"op\": \"GREATER_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.000000\"} } } , \"order_by\": \"cell_y\", \"order_direction\": \"ASC\", \"max_scan\": 4, \"limit\": 1}, { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_3\", \"collection_source\": \"cell_entities\", \"entity_type\": \"autotroph\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, \"right\": { \"op\": \"GREATER_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.000000\"} } } , \"order_by\": \"cell_x\", \"order_direction\": \"DESC\", \"max_scan\": 4, \"limit\": 1}, { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"cell_entities\", \"entity_type\": \"autotroph\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, \"right\": { \"op\": \"GREATER_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.000000\"} } } , \"order_by\": \"cell_y\", \"order_direction\": \"DESC\", \"max_scan\": 4, \"limit\": 1}, { \"op\": \"IF\", \"condition\": { \"op\": \"NOT_EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"} }, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"biomass\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-0.250000\"} }, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.250000\"} }, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-25.000000\"} } ] }, { \"op\": \"IF\", \"condition\": { \"op\": \"NOT_EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"} }, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"biomass\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-0.250000\"} }, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.250000\"} }, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-25.000000\"} } ] }, { \"op\": \"IF\", \"condition\": { \"op\": \"NOT_EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_3\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"} }, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_3\", \"property\": \"biomass\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-0.250000\"} }, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.250000\"} }, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-25.000000\"} } ] }, { \"op\": \"IF\", \"condition\": { \"op\": \"NOT_EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"} }, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"biomass\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-0.250000\"} }, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.250000\"} }, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-25.000000\"} } ] }, { \"op\": \"IF\", \"condition\": { \"op\": \"NOT_EQUALS\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"} }, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"biomass\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-0.250000\"} }, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value",
+          "seed": 20272107,
+          "stop_type": "limit",
+          "total_ctx_used": 4416,
+          "truncated": true
+        },
+        {
+          "attempt": 1,
+          "failing_code": "UNBACKED_THIRST_ERASURE",
+          "failing_gate": "G2_POLICY",
+          "g1_passed": true,
+          "g1_reason_code": "OK",
+          "g4b_passed": null,
+          "g4b_reason_code": "UNBACKED_THIRST_ERASURE",
+          "predicted_n": 1238,
+          "prompt_n": 3154,
+          "raw_output": "{ \"rule_id\": \"LLM_SUSTAIN_NEWBORN\", \"name\": \"Sustain Newborns with Nearby Autotrophs\", \"version\": \"1.0.0\", \"priority\": 65, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"preconditions\": [], \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"cell_entities\", \"entity_type\": \"autotroph\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, \"right\": { \"op\": \"GREATER_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.000000\"} } } , \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 4, \"limit\": 1}, { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_2\", \"collection_source\": \"cell_entities\", \"entity_type\": \"autotroph\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, \"right\": { \"op\": \"GREATER_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.000000\"} } } , \"order_by\": \"cell_y\", \"order_direction\": \"ASC\", \"max_scan\": 4, \"limit\": 1}, { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_3\", \"collection_source\": \"cell_entities\", \"entity_type\": \"autotroph\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, \"right\": { \"op\": \"GREATER_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": { \"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.000000\"} } } , \"order_by\": \"cell_x\", \"order_direction\": \"DESC\", \"max_scan\": 4, \"limit\": 1}, { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"cell_entities\", \"entity_type\": \"autotroph\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, \"right\": { \"op\": \"LESS_THAN\", \"left\": { \"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"5.000000\"} } } , \"order_by\": \"cell_y\", \"order_direction\": \"DESC\", \"max_scan\": 4, \"limit\": 1}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"10.000000\"}}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-7.000000\"}}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"biomass\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-10.000000\"}}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"biomass\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"7.000000\"}}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"fatigue\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-3.000000\"}}, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"thirst\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-2.000000\"}}] }",
+          "seed": 20272207,
+          "stop_type": "eos",
+          "total_ctx_used": 4392,
+          "truncated": false
+        }
+      ],
+      "base_seed": 20272107,
+      "final_g1": true,
+      "final_g4b_code": "UNBACKED_THIRST_ERASURE",
+      "final_g4b_passed": null,
+      "final_truncated": false,
+      "first_attempt_g1": false,
+      "first_attempt_stop": "limit",
+      "index": 7,
+      "max_ctx_used": 4416,
+      "n_attempts": 2
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 0,
+          "failing_code": "UNBOUND_VAR_IN_PRECONDITIONS",
+          "failing_gate": "G4B_STATIC_BINDING_SAFETY",
+          "g1_passed": true,
+          "g1_reason_code": "OK",
+          "g4b_passed": false,
+          "g4b_reason_code": "UNBOUND_VAR_IN_PRECONDITIONS",
+          "predicted_n": 2007,
+          "prompt_n": 2368,
+          "raw_output": "{ \"rule_id\": \"LLM_FEED_NEWBORNS\", \"name\": \"Feed Newborns to Reduce Starvation Deaths\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"preconditions\": [ { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, { \"op\": \"EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"repro_ready_male\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"BOOLEAN\", \"value\": true} }, { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.100000\"} } ], \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"outgoing_relationships\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"cell_x\"}, \"right\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"cell_x\"} }, \"right\": { \"op\": \"EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"cell_y\"}, \"right\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"cell_y\"} } } , \"order_by\": \"cell_x\", \"order_direction\": \"ASC\",\"max_scan\": 4, \"limit\": 1}, { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_2\", \"collection_source\": \"outgoing_relationships\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"cell_x\"}, \"right\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"cell_x\"} }, \"right\": { \"op\": \"EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"cell_y\"}, \"right\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"cell_y\"} } } , \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 4, \"limit\": 1}, { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_3\", \"collection_source\": \"outgoing_relationships\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"cell_x\"}, \"right\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_3\", \"property\": \"cell_x\"} }, \"right\": { \"op\": \"EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"cell_y\"}, \"right\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_3\", \"property\": \"cell_y\"} } } , \"order_by\": \"cell_x\", \"order_direction\": \"ASC\", \"max_scan\": 4, \"limit\": 1}, { \"op\": \"FOR_EACH\", \"iterator_var\": \"ent_1\", \"collection_source\": \"cell_entities\", \"rel_type\": \"parent_of\", \"max_iterations\": 1, \"body\": [ { \"op\": \"IF\", \"condition\": { \"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"} }, \"then\": [ { \"op\": \"IF\", \"condition\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, \"then\": [ { \"op\": \"IF\", \"condition\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.100000\"} }, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-4.000000\"} }, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"4.000000\"} } ] } ] } ] } ] }, { \"op\": \"FOR_EACH\", \"iterator_var\": \"ent_2\", \"collection_source\": \"cell_entities\", \"rel_type\": \"parent_of\", \"max_iterations\": 1, \"body\": [ { \"op\": \"IF\", \"condition\": { \"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"} }, \"then\": [ { \"op\": \"IF\", \"condition\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, \"then\": [ { \"op\": \"IF\", \"condition\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.100000\"} }, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_2\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-4.000000\"} }, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"4.000000\"} } ] } ] } ] } ] }, { \"op\": \"FOR_EACH\", \"iterator_var\": \"ent_3\", \"collection_source\": \"cell_entities\", \"rel_type\": \"parent_of\", \"max_iterations\": 1, \"body\": [ { \"op\": \"IF\", \"condition\": { \"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_3\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"} }, \"then\": [ { \"op\": \"IF\", \"condition\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_3\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, \"then\": [ { \"op\": \"IF\", \"condition\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_3\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.100000\"} }, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_3\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-4.000000\"} }, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"4.000000\"} } ] } ] } ] } ] } ] }",
+          "seed": 20272108,
+          "stop_type": "eos",
+          "total_ctx_used": 4375,
+          "truncated": false
+        }
+      ],
+      "base_seed": 20272108,
+      "final_g1": true,
+      "final_g4b_code": "UNBOUND_VAR_IN_PRECONDITIONS",
+      "final_g4b_passed": false,
+      "final_truncated": false,
+      "first_attempt_g1": true,
+      "first_attempt_stop": "eos",
+      "index": 8,
+      "max_ctx_used": 4375,
+      "n_attempts": 1
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 0,
+          "failing_code": "UNBACKED_ENERGY_INJECTION",
+          "failing_gate": "G2_POLICY",
+          "g1_passed": true,
+          "g1_reason_code": "OK",
+          "g4b_passed": null,
+          "g4b_reason_code": "UNBACKED_ENERGY_INJECTION",
+          "predicted_n": 472,
+          "prompt_n": 2368,
+          "raw_output": "{ \"rule_id\": \"LLM_NURSERY_PROTECTION\", \"name\": \"Nursery Protection Against Starvation\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": { \"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": false}, \"preconditions\": [], \"effects\": [ { \"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"outgoing_relationships\", \"entity_type\": \"agent\", \"filter\": { \"op\": \"AND\", \"left\": { \"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"} }, \"right\": { \"op\": \"EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"cell_x\"}, \"right\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"cell_x\"} } }, \"order_by\": \"cell_y\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 12}, { \"op\": \"IF\", \"condition\": { \"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"} }, \"then\": [ { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"1.000000\"} }, { \"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-1.000000\"} } ] } ] }",
+          "seed": 20272109,
+          "stop_type": "eos",
+          "total_ctx_used": 2840,
+          "truncated": false
+        }
+      ],
+      "base_seed": 20272109,
+      "final_g1": true,
+      "final_g4b_code": "UNBACKED_ENERGY_INJECTION",
+      "final_g4b_passed": null,
+      "final_truncated": false,
+      "first_attempt_g1": true,
+      "first_attempt_stop": "eos",
+      "index": 9,
+      "max_ctx_used": 2840,
+      "n_attempts": 1
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 0,
+          "failing_code": "AUTOTROPH_BIOMASS_NOT_DECREMENT",
+          "failing_gate": "G2_POLICY",
+          "g1_passed": true,
+          "g1_reason_code": "OK",
+          "g4b_passed": null,
+          "g4b_reason_code": "AUTOTROPH_BIOMASS_NOT_DECREMENT",
+          "predicted_n": 483,
+          "prompt_n": 2368,
+          "raw_output": "{\"rule_id\":\"LLM_SAPLING_FEEDING_AID\",\"name\":\"Sapling Feeding Aid for Newborns\",\"version\":\"1.0.0\",\"priority\":55,\"spatial_partitioned\":true,\"target_selector\":{\"entity_type\":\"agent\",\"limit\":12,\"shuffle\":false},\"preconditions\":[],\"effects\":[{\"op\":\"FIND_ENTITY\",\"result_var\":\"ent_2\",\"collection_source\":\"cell_entities\",\"entity_type\":\"autotroph\",\"filter\":{\"op\":\"LESS_THAN\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"ent_2\",\"property\":\"biomass\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"5.000000\"}}, \"order_by\":\"biomass\",\"order_direction\":\"DESC\",\"max_scan\":12,\"limit\":1},{\"op\":\"IF\",\"condition\":{\"op\":\"NOT_EQUALS\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"target\",\"property\":\"age_ticks\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"INT64\",\"value\": \"365\"}}, \"then\":[{\"op\":\"IF\",\"condition\":{\"op\":\"LESS_THAN\",\"left\":{\"op\":\"GET_PROPERTY\",\"entity\":\"target\",\"property\":\"energy\"},\"right\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"10.000000\"}}, \"then\":[{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"target\",\"property\":\"energy\",\"delta\":{\"op\":\"GET_PROPERTY\",\"entity\":\"ent_2\",\"property\":\"biomass\"}}, {\"op\":\"ADJUST_PROPERTY\",\"entity\":\"target\",\"property\":\"hunger\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"-20.000000\"}}, {\"op\":\"ADJUST_PROPERTY\",\"entity\":\"ent_2\",\"property\":\"biomass\",\"delta\":{\"op\":\"NEG\",\"operand\":{\"op\":\"GET_PROPERTY\",\"entity\":\"ent_2\",\"property\":\"biomass\"}}}]},{\"op\":\"ADJUST_PROPERTY\",\"entity\":\"target\",\"property\":\"energy\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"-1.000000\"}}, {\"op\":\"ADJUST_PROPERTY\",\"entity\":\"target\",\"property\":\"hunger\",\"delta\":{\"op\":\"LITERAL\",\"type\":\"FIXED_POINT\",\"value\":\"10.000000\"}}]}]}",
+          "seed": 20272110,
+          "stop_type": "eos",
+          "total_ctx_used": 2851,
+          "truncated": false
+        }
+      ],
+      "base_seed": 20272110,
+      "final_g1": true,
+      "final_g4b_code": "AUTOTROPH_BIOMASS_NOT_DECREMENT",
+      "final_g4b_passed": null,
+      "final_truncated": false,
+      "first_attempt_g1": true,
+      "first_attempt_stop": "eos",
+      "index": 10,
+      "max_ctx_used": 2851,
+      "n_attempts": 1
+    }
+  ],
+  "seeds": [
+    20272101,
+    20272102,
+    20272103,
+    20272104,
+    20272105,
+    20272106,
+    20272107,
+    20272108,
+    20272109,
+    20272110
+  ],
+  "temperature": 0.7,
+  "top_p": 0.9
+}

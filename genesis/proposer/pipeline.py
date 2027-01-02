@@ -31,6 +31,7 @@ from genesis.proposer.policy import (
     gate_g2_policy,
     gate_g3_ops_n12,
     gate_g4_structural,
+    gate_g4b_binding_safety,
 )
 
 
@@ -51,6 +52,7 @@ def evaluate_proposal(
     run_fn: Optional[Callable[[int, Dict[str, Any], Optional[RuleDefinition]], Dict[str, Any]]] = None,
     control_fn: Optional[Callable[[int, Dict[str, Any]], Dict[str, Any]]] = None,
     allow_non_spatial_noop: bool = False,
+    enable_binding_safety_gate: bool = False,
 ) -> Dict[str, Any]:
     """Run G1-G10 in strict order, stopping at the first failure (or stop_after_gate)."""
     gates: List[Dict[str, Any]] = []
@@ -74,45 +76,54 @@ def evaluate_proposal(
         # G2
         g2 = gate_g2_policy(parsed_rule, proposer_params, allow_non_spatial_noop=allow_non_spatial_noop)
         if _record(g2) and stop_after_gate != "G2_POLICY":
-            # G3
-            g3 = gate_g3_ops_n12(parsed_rule, proposer_params)
-            if _record(g3) and stop_after_gate != "G3_STATIC_AND_MEASURED_OPS_N12":
-                # G4
-                g4 = gate_g4_structural(parsed_rule, proposer_params)
-                if _record(g4) and stop_after_gate != "G4_STRUCTURAL_LOOPS_NO_RECURSION":
-                    # G5
-                    g5 = gate_g5_existing_tests(parsed_rule, proposer_params, skip_subprocess=skip_g5_subprocess)
-                    if _record(g5) and stop_after_gate != "G5_EXISTING_TESTS_GREEN":
-                        # G6
-                        g6 = gate_g6_non_vacuity(parsed_rule, proposer_params)
-                        if _record(g6) and stop_after_gate != "G6_NON_VACUITY_FIXTURE":
-                            # G7
-                            g7 = gate_g7_mass_conservation(parsed_rule, proposer_params)
-                            if _record(g7) and stop_after_gate != "G7_MASS_CONSERVATION_EXACT":
-                                # G8
-                                g8 = gate_g8_determinism(parsed_rule, proposer_params)
-                                if _record(g8) and stop_after_gate != "G8_DETERMINISM_AND_SAVE_RELOAD":
-                                    # G9
-                                    g9 = gate_g9_screening(parsed_rule, proposer_params, run_fn=run_fn, control_fn=control_fn)
-                                    if _record(g9) and stop_after_gate != "G9_SCREENING_30Y_3SEEDS":
-                                        # G10
-                                        g10 = gate_g10_confirmation(parsed_rule, proposer_params, run_fn=run_fn, control_fn=control_fn)
-                                        if _record(g10):
-                                            verdict = "ACCEPTED_CANDIDATE"
-                                    elif stop_after_gate == "G9_SCREENING_30Y_3SEEDS" and g9.passed:
-                                        verdict = "PASSED_TO_STOP_GATE"
-                                elif stop_after_gate == "G8_DETERMINISM_AND_SAVE_RELOAD" and g8.passed:
-                                    verdict = "PASSED_TO_STOP_GATE"
-                            elif stop_after_gate == "G7_MASS_CONSERVATION_EXACT" and g7.passed:
-                                verdict = "PASSED_TO_STOP_GATE"
-                        elif stop_after_gate == "G6_NON_VACUITY_FIXTURE" and g6.passed:
-                            verdict = "PASSED_TO_STOP_GATE"
-                    elif stop_after_gate == "G5_EXISTING_TESTS_GREEN" and g5.passed:
-                        verdict = "PASSED_TO_STOP_GATE"
-                elif stop_after_gate == "G4_STRUCTURAL_LOOPS_NO_RECURSION" and g4.passed:
+            # Optional NEW Stage 3b static binding-safety rejection condition (before G3 runtime fixture)
+            binding_ok = True
+            if enable_binding_safety_gate:
+                g4b = gate_g4b_binding_safety(parsed_rule)
+                binding_ok = _record(g4b)
+                if binding_ok and stop_after_gate == "G4B_STATIC_BINDING_SAFETY":
                     verdict = "PASSED_TO_STOP_GATE"
-            elif stop_after_gate == "G3_STATIC_AND_MEASURED_OPS_N12" and g3.passed:
-                verdict = "PASSED_TO_STOP_GATE"
+                    binding_ok = False
+            if binding_ok:
+                # G3
+                g3 = gate_g3_ops_n12(parsed_rule, proposer_params)
+                if _record(g3) and stop_after_gate != "G3_STATIC_AND_MEASURED_OPS_N12":
+                    # G4
+                    g4 = gate_g4_structural(parsed_rule, proposer_params)
+                    if _record(g4) and stop_after_gate != "G4_STRUCTURAL_LOOPS_NO_RECURSION":
+                        # G5
+                        g5 = gate_g5_existing_tests(parsed_rule, proposer_params, skip_subprocess=skip_g5_subprocess)
+                        if _record(g5) and stop_after_gate != "G5_EXISTING_TESTS_GREEN":
+                            # G6
+                            g6 = gate_g6_non_vacuity(parsed_rule, proposer_params)
+                            if _record(g6) and stop_after_gate != "G6_NON_VACUITY_FIXTURE":
+                                # G7
+                                g7 = gate_g7_mass_conservation(parsed_rule, proposer_params)
+                                if _record(g7) and stop_after_gate != "G7_MASS_CONSERVATION_EXACT":
+                                    # G8
+                                    g8 = gate_g8_determinism(parsed_rule, proposer_params)
+                                    if _record(g8) and stop_after_gate != "G8_DETERMINISM_AND_SAVE_RELOAD":
+                                        # G9
+                                        g9 = gate_g9_screening(parsed_rule, proposer_params, run_fn=run_fn, control_fn=control_fn)
+                                        if _record(g9) and stop_after_gate != "G9_SCREENING_30Y_3SEEDS":
+                                            # G10
+                                            g10 = gate_g10_confirmation(parsed_rule, proposer_params, run_fn=run_fn, control_fn=control_fn)
+                                            if _record(g10):
+                                                verdict = "ACCEPTED_CANDIDATE"
+                                        elif stop_after_gate == "G9_SCREENING_30Y_3SEEDS" and g9.passed:
+                                            verdict = "PASSED_TO_STOP_GATE"
+                                    elif stop_after_gate == "G8_DETERMINISM_AND_SAVE_RELOAD" and g8.passed:
+                                        verdict = "PASSED_TO_STOP_GATE"
+                                elif stop_after_gate == "G7_MASS_CONSERVATION_EXACT" and g7.passed:
+                                    verdict = "PASSED_TO_STOP_GATE"
+                            elif stop_after_gate == "G6_NON_VACUITY_FIXTURE" and g6.passed:
+                                verdict = "PASSED_TO_STOP_GATE"
+                        elif stop_after_gate == "G5_EXISTING_TESTS_GREEN" and g5.passed:
+                            verdict = "PASSED_TO_STOP_GATE"
+                    elif stop_after_gate == "G4_STRUCTURAL_LOOPS_NO_RECURSION" and g4.passed:
+                        verdict = "PASSED_TO_STOP_GATE"
+                elif stop_after_gate == "G3_STATIC_AND_MEASURED_OPS_N12" and g3.passed:
+                    verdict = "PASSED_TO_STOP_GATE"
         elif stop_after_gate == "G2_POLICY" and g2.passed:
             verdict = "PASSED_TO_STOP_GATE"
     elif stop_after_gate == "G1_SCHEMA_PARSE" and g1.passed:

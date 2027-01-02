@@ -654,6 +654,7 @@ def run_window_from_snapshot(
         oob_ticks = 0
         skipped_ticks = 0
         quota_failures = 0
+        runtime_errors = 0
         max_energy_raw = 0
         pop_samples: List[int] = []
         t0 = time.time()
@@ -685,7 +686,11 @@ def run_window_from_snapshot(
 
             prev_seg_count = len(world.event_journal._committed_segments)
             prev_rec_count = len(world.event_journal._records)
-            world.advance_tick()
+            try:
+                world.advance_tick()
+            except Exception as exc:
+                runtime_errors += 1
+                break
             tick = world.clock.current_tick
 
             # Check journal for rule_execution_failed / internal_runtime_error and death rule priority
@@ -699,8 +704,14 @@ def run_window_from_snapshot(
                 new_events = world.event_journal._records[prev_rec_count:]
             destroy_rule_priority: Dict[int, int] = {}
             for ev in new_events:
-                if ev.event_type in ("rule_execution_failed", "internal_runtime_error"):
-                    quota_failures += 1
+                if ev.event_type == "internal_runtime_error":
+                    runtime_errors += 1
+                elif ev.event_type == "rule_execution_failed":
+                    err_type = str(ev.payload.get("error_type", ""))
+                    if err_type == "QuotaExceededError":
+                        quota_failures += 1
+                    else:
+                        runtime_errors += 1
                 elif ev.event_type == "entity_destroyed" and ev.payload.get("entity_type") == "agent":
                     destroy_rule_priority[int(ev.payload["entity_id"])] = ev.priority
 
@@ -791,6 +802,7 @@ def run_window_from_snapshot(
             "oob_ticks": oob_ticks,
             "skipped_ticks": skipped_ticks,
             "quota_failures": quota_failures,
+            "runtime_errors": runtime_errors,
             "max_energy": FixedPoint.from_raw(max_energy_raw).to_decimal_string(),
             "audit": audit.__dict__,
             "simulation_state_hash": compute_simulation_state_hash(world),
@@ -981,6 +993,8 @@ def ensure_control_run(seed: int, proposer_params: Dict[str, Any]) -> Dict[str, 
 
 def _check_single_run_invariants(res: Dict[str, Any], proposer_params: Dict[str, Any]) -> Optional[str]:
     g = proposer_params["evaluation"]["guard_metrics"]
+    if res.get("runtime_errors", 0) > 0:
+        return "SCREENING_RUNTIME_ERROR"
     if res["quota_failures"] > int(g["quota_failures_max"]):
         return "SCREENING_QUOTA_FAILURE"
     if res["skipped_ticks"] > int(g["skipped_agent_ticks_max"]):

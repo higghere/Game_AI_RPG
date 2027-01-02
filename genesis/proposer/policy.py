@@ -614,3 +614,296 @@ def gate_g4_structural(rule: RuleDefinition, proposer_params: Dict[str, Any]) ->
     except GRLValidationError as exc:
         return GateResult("G4_STRUCTURAL_LOOPS_NO_RECURSION", False, "STRUCTURAL_BOUND_EXCEEDED", {"error": str(exc)})
     return GateResult("G4_STRUCTURAL_LOOPS_NO_RECURSION", True, "OK", {"max_loop_depth": proposer_params["policy"]["max_loop_depth"]})
+
+
+def _extract_id_guards(cond: GRLNode) -> Tuple[Set[str], Set[str]]:
+    """Return (vars_guaranteed_non_null_when_true, vars_guaranteed_non_null_when_false)."""
+    non_null_true: Set[str] = set()
+    non_null_false: Set[str] = set()
+    if isinstance(cond, BinaryOpNode):
+        if cond.op == "AND":
+            lt, _ = _extract_id_guards(cond.left)
+            rt, _ = _extract_id_guards(cond.right)
+            non_null_true |= lt | rt
+        elif cond.op in ("NOT_EQUALS", "GREATER_THAN"):
+            if isinstance(cond.left, GetPropertyNode) and cond.left.property_name == "id":
+                lv = _literal_numeric_value(cond.right)
+                if lv is not None and lv == FixedPoint.from_int(0):
+                    non_null_true.add(cond.left.entity_var)
+            if cond.op == "NOT_EQUALS" and isinstance(cond.right, GetPropertyNode) and cond.right.property_name == "id":
+                rv = _literal_numeric_value(cond.left)
+                if rv is not None and rv == FixedPoint.from_int(0):
+                    non_null_true.add(cond.right.entity_var)
+        elif cond.op == "EQUALS":
+            if isinstance(cond.left, GetPropertyNode) and cond.left.property_name == "id":
+                lv = _literal_numeric_value(cond.right)
+                if lv is not None and lv == FixedPoint.from_int(0):
+                    non_null_false.add(cond.left.entity_var)
+            if isinstance(cond.right, GetPropertyNode) and cond.right.property_name == "id":
+                rv = _literal_numeric_value(cond.left)
+                if rv is not None and rv == FixedPoint.from_int(0):
+                    non_null_false.add(cond.right.entity_var)
+    elif isinstance(cond, UnaryOpNode) and cond.op == "NOT":
+        it, if_ = _extract_id_guards(cond.operand)
+        return if_, it
+    return non_null_true, non_null_false
+
+
+def _check_expr_bindings(
+    node: GRLNode,
+    path: str,
+    bound_non_null: Set[str],
+    nullable_vars: Set[str],
+    phase: str,
+    *,
+    allow_vars: Optional[Set[str]] = None,
+) -> Optional[GateResult]:
+    from genesis.grl.ast import HasRelationshipNode
+
+    if isinstance(node, GetPropertyNode):
+        var = node.entity_var
+        if phase == "preconditions":
+            return GateResult(
+                "G4B_STATIC_BINDING_SAFETY",
+                False,
+                "UNBOUND_VAR_IN_PRECONDITIONS",
+                {
+                    "path": path,
+                    "variable": var,
+                    "property": node.property_name,
+                    "phase": "preconditions",
+                    "hint": f"'{var}' is unbound in preconditions (evaluated before target_selector binds 'target'); move check to target_selector.filter or effects.",
+                },
+            )
+        if allow_vars is not None and var not in allow_vars:
+            return GateResult(
+                "G4B_STATIC_BINDING_SAFETY",
+                False,
+                "UNBOUND_VAR_IN_SELECTOR_FILTER",
+                {
+                    "path": path,
+                    "variable": var,
+                    "property": node.property_name,
+                    "phase": phase,
+                    "hint": f"Only {sorted(allow_vars)} may be referenced in {phase}; '{var}' is unbound here.",
+                },
+            )
+        if var in nullable_vars and var not in bound_non_null and node.property_name != "id":
+            return GateResult(
+                "G4B_STATIC_BINDING_SAFETY",
+                False,
+                "UNGUARDED_FIND_RESULT_USE",
+                {
+                    "path": path,
+                    "variable": var,
+                    "property": node.property_name,
+                    "phase": phase,
+                    "hint": f"'{var}' comes from FIND_ENTITY and may be None; guard inside IF with NOT_EQUALS(GET_PROPERTY({var}, 'id'), '0') before reading '{node.property_name}'.",
+                },
+            )
+        if var not in bound_non_null and var not in nullable_vars:
+            return GateResult(
+                "G4B_STATIC_BINDING_SAFETY",
+                False,
+                "UNBOUND_VAR_REF",
+                {
+                    "path": path,
+                    "variable": var,
+                    "phase": phase,
+                    "hint": f"Variable '{var}' has not been bound by target_selector or an enclosing FIND_ENTITY/FOR_EACH/AGGREGATE.",
+                },
+            )
+        return None
+
+    if isinstance(node, HasRelationshipNode):
+        for field_name, var in (("source", node.source_var), ("target", node.target_var)):
+            if phase == "preconditions":
+                return GateResult(
+                    "G4B_STATIC_BINDING_SAFETY",
+                    False,
+                    "UNBOUND_VAR_IN_PRECONDITIONS",
+                    {
+                        "path": f"{path}.{field_name}",
+                        "variable": var,
+                        "phase": "preconditions",
+                        "hint": f"'{var}' is unbound in preconditions (evaluated before target_selector binds 'target'); move HAS_RELATIONSHIP to target_selector.filter or effects.",
+                    },
+                )
+            if allow_vars is not None and var not in allow_vars:
+                return GateResult(
+                    "G4B_STATIC_BINDING_SAFETY",
+                    False,
+                    "UNBOUND_VAR_IN_SELECTOR_FILTER",
+                    {
+                        "path": f"{path}.{field_name}",
+                        "variable": var,
+                        "phase": phase,
+                        "hint": f"Only {sorted(allow_vars)} may be referenced in {phase}; '{var}' is unbound here.",
+                    },
+                )
+            if var in nullable_vars and var not in bound_non_null:
+                return GateResult(
+                    "G4B_STATIC_BINDING_SAFETY",
+                    False,
+                    "UNGUARDED_FIND_RESULT_USE",
+                    {
+                        "path": f"{path}.{field_name}",
+                        "variable": var,
+                        "phase": phase,
+                        "hint": f"'{var}' comes from FIND_ENTITY and may be None; guard HAS_RELATIONSHIP inside IF with NOT_EQUALS(GET_PROPERTY({var}, 'id'), '0').",
+                    },
+                )
+            if var not in bound_non_null and var not in nullable_vars:
+                return GateResult(
+                    "G4B_STATIC_BINDING_SAFETY",
+                    False,
+                    "UNBOUND_VAR_REF",
+                    {
+                        "path": f"{path}.{field_name}",
+                        "variable": var,
+                        "phase": phase,
+                        "hint": f"Variable '{var}' is unbound in HAS_RELATIONSHIP.{field_name}.",
+                    },
+                )
+        return None
+
+    if isinstance(node, BinaryOpNode):
+        err = _check_expr_bindings(node.left, f"{path}.left", bound_non_null, nullable_vars, phase, allow_vars=allow_vars)
+        if err:
+            return err
+        return _check_expr_bindings(node.right, f"{path}.right", bound_non_null, nullable_vars, phase, allow_vars=allow_vars)
+
+    if isinstance(node, UnaryOpNode):
+        return _check_expr_bindings(node.operand, f"{path}.operand", bound_non_null, nullable_vars, phase, allow_vars=allow_vars)
+
+    if isinstance(node, AggregateNode):
+        inner_nn = set(bound_non_null) | {node.element_var}
+        if node.filter_expr is not None:
+            err = _check_expr_bindings(node.filter_expr, f"{path}.filter", inner_nn, nullable_vars, "aggregate_filter")
+            if err:
+                return err
+        if node.expr is not None:
+            err = _check_expr_bindings(node.expr, f"{path}.expr", inner_nn, nullable_vars, "aggregate_expr")
+            if err:
+                return err
+        return None
+
+    return None
+
+
+def _check_effect_list_bindings(
+    effects: List[GRLNode],
+    path_prefix: str,
+    bound_non_null: Set[str],
+    nullable_vars: Set[str],
+) -> Tuple[Optional[GateResult], Set[str], Set[str]]:
+    nn = set(bound_non_null)
+    nu = set(nullable_vars)
+    for idx, eff in enumerate(effects):
+        p = f"{path_prefix}[{idx}]"
+        if isinstance(eff, FindEntityNode):
+            if eff.filter_expr is not None:
+                f_nn = set(nn) | {"candidate"}
+                err = _check_expr_bindings(eff.filter_expr, f"{p}.filter", f_nn, nu, "find_entity_filter")
+                if err:
+                    return err, nn, nu
+            nu.add(eff.result_var)
+            nn.discard(eff.result_var)
+        elif isinstance(eff, (SetPropertyNode, AdjustPropertyNode)):
+            var = eff.entity_var
+            if var in nu and var not in nn:
+                return (
+                    GateResult(
+                        "G4B_STATIC_BINDING_SAFETY",
+                        False,
+                        "UNGUARDED_FIND_RESULT_USE",
+                        {
+                            "path": p,
+                            "variable": var,
+                            "property": eff.property_name,
+                            "phase": "effects",
+                            "hint": f"'{var}' comes from FIND_ENTITY and may be None; guard inside IF with NOT_EQUALS(GET_PROPERTY({var}, 'id'), '0') before modifying '{eff.property_name}'.",
+                        },
+                    ),
+                    nn,
+                    nu,
+                )
+            if var not in nn and var not in nu:
+                return (
+                    GateResult(
+                        "G4B_STATIC_BINDING_SAFETY",
+                        False,
+                        "UNBOUND_VAR_REF",
+                        {
+                            "path": p,
+                            "variable": var,
+                            "phase": "effects",
+                            "hint": f"Variable '{var}' has not been bound before {p}.",
+                        },
+                    ),
+                    nn,
+                    nu,
+                )
+            val_expr = eff.value_expr if isinstance(eff, SetPropertyNode) else eff.delta_expr
+            err = _check_expr_bindings(val_expr, f"{p}.value", nn, nu, "effects")
+            if err:
+                return err, nn, nu
+        elif isinstance(eff, IfNode):
+            err = _check_expr_bindings(eff.condition, f"{p}.condition", nn, nu, "effects")
+            if err:
+                return err, nn, nu
+            t_guards, f_guards = _extract_id_guards(eff.condition)
+            err_t, _, _ = _check_effect_list_bindings(eff.then_effects, f"{p}.then", nn | t_guards, nu)
+            if err_t:
+                return err_t, nn, nu
+            err_e, _, _ = _check_effect_list_bindings(eff.else_effects, f"{p}.else", nn | f_guards, nu)
+            if err_e:
+                return err_e, nn, nu
+        elif isinstance(eff, ForEachNode):
+            err_b, _, _ = _check_effect_list_bindings(eff.body, f"{p}.body", nn | {eff.iterator_var}, nu)
+            if err_b:
+                return err_b, nn, nu
+        elif isinstance(eff, AggregateNode):
+            inner_nn = set(nn) | {eff.element_var}
+            if eff.filter_expr is not None:
+                err = _check_expr_bindings(eff.filter_expr, f"{p}.filter", inner_nn, nu, "aggregate_filter")
+                if err:
+                    return err, nn, nu
+            if eff.expr is not None:
+                err = _check_expr_bindings(eff.expr, f"{p}.expr", inner_nn, nu, "aggregate_expr")
+                if err:
+                    return err, nn, nu
+            if eff.result_var:
+                # Aggregate result is numeric, not an entity
+                pass
+    return None, nn, nu
+
+
+def gate_g4b_binding_safety(rule: RuleDefinition) -> GateResult:
+    """NEW Stage 3b rejection condition: static unbound-reference & FIND_ENTITY null-guard check.
+
+    Explicitly recorded as a new rejection condition (NOT an unchanged Stage 2/3 gate).
+    """
+    for i, pre in enumerate(rule.preconditions):
+        err = _check_expr_bindings(pre, f"preconditions[{i}]", set(), set(), "preconditions")
+        if err:
+            return err
+
+    if rule.target_selector and rule.target_selector.filter_expr is not None:
+        err = _check_expr_bindings(
+            rule.target_selector.filter_expr,
+            "target_selector.filter",
+            {"target"},
+            set(),
+            "target_selector.filter",
+            allow_vars={"target"},
+        )
+        if err:
+            return err
+
+    init_nn = {"target"} if rule.target_selector is not None else set()
+    err_eff, _, _ = _check_effect_list_bindings(rule.effects, "effects", init_nn, set())
+    if err_eff:
+        return err_eff
+
+    return GateResult("G4B_STATIC_BINDING_SAFETY", True, "OK", {"checked": "preconditions,selector_filter,effects"})

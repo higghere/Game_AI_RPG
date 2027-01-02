@@ -342,6 +342,10 @@ class GRLInterpreter:
         elif isinstance(node, HasRelationshipNode):
             src = ctx.variables.get(node.source_var)
             tgt = ctx.variables.get(node.target_var)
+            if src is None or tgt is None:
+                raise GRLExecutionError(
+                    f"HAS_RELATIONSHIP received None operand (source='{node.source_var}'={src!r}, target='{node.target_var}'={tgt!r})"
+                )
             src_id = src.id if isinstance(src, Entity) else int(src)
             tgt_id = tgt.id if isinstance(tgt, Entity) else int(tgt)
             ctx.touch_entity(src_id, world)
@@ -414,12 +418,28 @@ class GRLInterpreter:
             elif node.op == "NOT_EQUALS":
                 return left_val != right_val
             elif node.op == "LESS_THAN":
+                if left_val is None or right_val is None:
+                    raise GRLExecutionError(
+                        f"Ordered comparison 'LESS_THAN' received None operand (left={left_val!r}, right={right_val!r})"
+                    )
                 return left_val < right_val
             elif node.op == "LESS_THAN_OR_EQUAL":
+                if left_val is None or right_val is None:
+                    raise GRLExecutionError(
+                        f"Ordered comparison 'LESS_THAN_OR_EQUAL' received None operand (left={left_val!r}, right={right_val!r})"
+                    )
                 return left_val <= right_val
             elif node.op == "GREATER_THAN":
+                if left_val is None or right_val is None:
+                    raise GRLExecutionError(
+                        f"Ordered comparison 'GREATER_THAN' received None operand (left={left_val!r}, right={right_val!r})"
+                    )
                 return left_val > right_val
             elif node.op == "GREATER_THAN_OR_EQUAL":
+                if left_val is None or right_val is None:
+                    raise GRLExecutionError(
+                        f"Ordered comparison 'GREATER_THAN_OR_EQUAL' received None operand (left={left_val!r}, right={right_val!r})"
+                    )
                 return left_val >= right_val
             elif node.op == "AND":
                 return bool(left_val) and bool(right_val)

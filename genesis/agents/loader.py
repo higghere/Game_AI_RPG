@@ -179,7 +179,10 @@ def _apply_params_to_rule_dict(rule_dict: dict, params_data: dict) -> dict:
 def load_agent_schemas(registry: SchemaRegistry, version: str = "v4_1") -> None:
     """Load and register the agent entity schema from JSON declaration."""
     norm_ver = _normalize_version(version)
-    schema_dir_name = "schemas" if norm_ver == "v3" else ("schemas_v4" if norm_ver in ("v4_1", "v4_2", "v4_2_1") else f"schemas_{norm_ver}")
+    schema_dir_name = (
+        "schemas" if norm_ver == "v3"
+        else ("schemas_v4" if norm_ver in ("v4_1", "v4_2", "v4_2_1") or norm_ver.startswith("v4_2_1_llm_") else f"schemas_{norm_ver}")
+    )
     schemas_dir = DATA_DIR / schema_dir_name
     schema_files = sorted(schemas_dir.glob("*.json"), key=lambda p: p.name)
     for file_path in schema_files:
@@ -230,7 +233,7 @@ def load_agent_rules(
         load_agents_params("v4_1", verify_hash=True)
     elif norm_ver == "v4_2":
         load_agents_params("v4_2", verify_hash=True)
-    elif norm_ver == "v4_2_1":
+    elif norm_ver == "v4_2_1" or norm_ver.startswith("v4_2_1_llm_"):
         load_agents_params("v4_2_1", verify_hash=True)
     rule_files = sorted(rules_dir.glob("*.json"), key=lambda p: p.name)
     parser = GRLParser()

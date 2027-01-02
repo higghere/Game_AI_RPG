@@ -1,0 +1,93 @@
+{
+  "active_from_tick": "0",
+  "effects": [
+    {
+      "collection_source": "incoming_relationships",
+      "filter": {
+        "left": {
+          "left": {
+            "entity": "target",
+            "op": "GET_PROPERTY",
+            "property": "energy"
+          },
+          "op": "LESS_THAN",
+          "right": {
+            "op": "LITERAL",
+            "type": "FIXED_POINT",
+            "value": "50000000"
+          }
+        },
+        "op": "AND",
+        "right": {
+          "left": {
+            "entity": "candidate",
+            "op": "GET_PROPERTY",
+            "property": "energy"
+          },
+          "op": "GREATER_THAN",
+          "right": {
+            "op": "LITERAL",
+            "type": "FIXED_POINT",
+            "value": "100000000"
+          }
+        }
+      },
+      "limit": 1,
+      "max_scan": 1,
+      "op": "FIND_ENTITY",
+      "order_by": "energy",
+      "order_direction": "DESC",
+      "result_var": "ent_1"
+    },
+    {
+      "condition": {
+        "left": {
+          "entity": "ent_1",
+          "op": "GET_PROPERTY",
+          "property": "id"
+        },
+        "op": "NOT_EQUALS",
+        "right": {
+          "op": "LITERAL",
+          "type": "INT64",
+          "value": "0"
+        }
+      },
+      "else": [],
+      "op": "IF",
+      "then": [
+        {
+          "delta": {
+            "op": "LITERAL",
+            "type": "FIXED_POINT",
+            "value": "-50000000"
+          },
+          "entity": "ent_1",
+          "op": "ADJUST_PROPERTY",
+          "property": "energy"
+        },
+        {
+          "delta": {
+            "op": "LITERAL",
+            "type": "FIXED_POINT",
+            "value": "50000000"
+          },
+          "entity": "target",
+          "op": "ADJUST_PROPERTY",
+          "property": "energy"
+        }
+      ]
+    }
+  ],
+  "name": "Newborn Nutrition Transfer From Parent",
+  "preconditions": [],
+  "priority": 45,
+  "rule_id": "LLM_NEWBORN_NUTRITION_TRANSFER",
+  "spatial_partitioned": true,
+  "target_selector": {
+    "entity_type": "agent",
+    "limit": 1,
+    "shuffle": true
+  },
+  "version": "1.0.0"
+}

@@ -1,0 +1,86 @@
+{
+  "author": "genesis_phase3g",
+  "effects": [
+    {
+      "condition": {
+        "left": {
+          "entity": "target",
+          "op": "GET_PROPERTY",
+          "property": "biomass"
+        },
+        "op": "GREATER_THAN_OR_EQUAL",
+        "right": {
+          "op": "LITERAL",
+          "type": "FIXED_POINT",
+          "value": "0.100000"
+        }
+      },
+      "else": [
+        {
+          "amount": {
+            "entity": "target",
+            "op": "GET_PROPERTY",
+            "property": "biomass"
+          },
+          "op": "PRODUCE_RESOURCE",
+          "pool": "detritus"
+        },
+        {
+          "entity": "target",
+          "op": "SET_PROPERTY",
+          "property": "biomass",
+          "value": {
+            "op": "LITERAL",
+            "type": "FIXED_POINT",
+            "value": "0.000000"
+          }
+        }
+      ],
+      "op": "IF",
+      "then": [
+        {
+          "delta": {
+            "op": "LITERAL",
+            "type": "FIXED_POINT",
+            "value": "-0.100000"
+          },
+          "entity": "target",
+          "op": "ADJUST_PROPERTY",
+          "property": "biomass"
+        },
+        {
+          "amount": {
+            "op": "LITERAL",
+            "type": "FIXED_POINT",
+            "value": "0.100000"
+          },
+          "op": "PRODUCE_RESOURCE",
+          "pool": "detritus"
+        }
+      ]
+    }
+  ],
+  "name": "Agent Basal Biomass Turnover",
+  "preconditions": [],
+  "priority": 93,
+  "rule_id": "AR_01C_BIOMASS",
+  "spatial_partitioned": true,
+  "target_selector": {
+    "entity_type": "agent",
+    "filter": {
+      "left": {
+        "entity": "target",
+        "op": "GET_PROPERTY",
+        "property": "is_alive"
+      },
+      "op": "EQUALS",
+      "right": {
+        "op": "LITERAL",
+        "type": "INT64",
+        "value": "1"
+      }
+    },
+    "limit": 12
+  },
+  "version": "2.0.0"
+}

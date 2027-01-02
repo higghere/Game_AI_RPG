@@ -68,4 +68,38 @@ Three invocations of `experiments/run_proposer_sealed_401_408.py` occurred on `2
   - **All ages:** `303.25 → 264` (`-39.25`, **`-12.94%`**)
   - **Mean age at death:** `33.06y → 36.10y` (`+3.04y`, **`+9.20%`**)
 
-Under fixed `K`, the rule strongly reduces newborn starvation and lowers total starvation while shifting part of the starvation load from `< 1y` newborns onto `1–14y` and `15+y` adults. **Human merge review pending; rule has not been exported or merged.**
+Under fixed `K`, the rule strongly reduces newborn starvation and lowers total starvation while shifting part of the starvation load from `< 1y` newborns onto `1–14y` and `15+y` adults. **Merged as experimental opt-in derived ruleset `v4_2_1_llm_S3D_ARMB_18` (`de73ede`); default `v4_1` and baseline `v4_2_1` remain unchanged.**
+
+---
+
+## 6. Approved `loader.py` Opt-In Exception (`f5f6e64..de73ede`)
+
+Approved as a recorded Alpha exception:
+- **Exact scope ([genesis/agents/loader.py](../genesis/agents/loader.py)):** two lines updated so explicit `version` strings starting with `"v4_2_1_llm_"` reuse `schemas_v4` and trigger `load_agents_params("v4_2_1", verify_hash=True)`. Baseline branches (`v3`, `v4_1`, `v4_2`, `v4_2_1`) and default `"v4_1"` are unchanged.
+- **Pre-merge vs post-merge verification (`seed=106`, `200` ticks, `v4_2_1`):** both `f5f6e64` (detached worktree) and `de73ede` (`test_02`) produced identical hashes:
+  - State SHA-256: `f89822dbf385baa1b8fba59636da2d2834ec7b2a70b66550512ce163da358617`
+  - Journal SHA-256: `b6ba9d71bcbb10edbbc9523dd5d4a9e1b4b0ea54ff8b0460233c445d5a84d035`
+- **Load-time hash-pinning limitation:** `load_agent_rules` verifies the **baseline** `agents_params_v4_2_1.json` hash when loading `v4_2_1_llm_*`. The derived params/metadata file (`agents_params_v4_2_1_llm_S3D_ARMB_18.json`, SHA-256 `084f0ecb35a32025bbbe6beed4eab245bd7df3f1568c1f2452accf2898e110af`) is **not hash-pinned at load time**; its metadata and the exported rule AST hash (`3b91582c...`) are verified in `tests/test_derived_s3d_armb_18.py` (`test_01`).
+
+---
+
+## 7. Locked Six Alpha Capabilities (Evidence on `de73ede`)
+
+Local suite: `Ran 223 tests in 301.798s — OK`. CI run `53324125419` (`de73ede`): `windows-latest` **`success`**, `ubuntu-latest` **`success`**.
+
+| # | Locked Alpha Capability | Primary Evidence on `de73ede` | Status / Known Gaps |
+|:---:|:---|:---|:---|
+| 1 | **Generic substrate** | `tests/test_acceptance_phase1.py` (`test_01_create_entity_type_not_hardcoded`, `test_02_add_dynamically_defined_properties`, `test_03_create_relationships_between_entities`); `tests/test_spatial.py`; `tests/test_arithmetic.py`; `tests/test_agents_phase3.py` (`test_310_regression_guard` asserts zero organism-specific Python classes / empty `Entity` subclassing). | **Partially proven.** Dynamic registration of new entity types and bounded properties without runtime edits is proven via the Python API (`test_01`, `test_02`), and JSON data-file loading is proven for `autotroph`/`agent`. **Gap:** no test loads a novel arbitrary entity type and properties purely from a fresh JSON data file end-to-end without Python schema construction. |
+| 2 | **GRL interpreter** | `tests/test_grl_phase2a.py` (`24` tests), `tests/test_grl_limits.py` (`8`), `tests/test_acceptance_phase1.py` (`test_04`–`test_09`, `test_14`), `tests/test_audit_levels.py`, `tests/test_grl_expressiveness_audit.py`. | **Proven.** Gaps: schema/rule migration is unsupported in Alpha; authorized `None`-comparison exception (`6c6a912`); Python host cannot enforce OS-level sandboxing (`docs/runtime-boundaries.md`). |
+| 3 | **Simple ecosystem** | `tests/test_ecosystem.py` (`9` tests, incl. `test_207_golden_hash_ecosystem_reproducibility` over `365` ticks). | **Proven.** Gap: uniform `20×20` plant replenishment in `v4_2_1` is a deterministic Python harness step, not a GRL rule. |
+| 4 | **Agents with traits/needs** | `tests/test_agents_phase3.py` (`14` tests, `test_301`–`test_310`), `tests/test_life_history_phase3g.py` (`32` tests), sealed `v4_2_1` hold-out (`301–305`: `4/5` under revised `1.0–12%` 60+ gate, `2/5` under original `2.0%` floor). | **Proven with caveats.** Gaps: no heritable selection demonstrated, no metabolic-rate cost, no social behavior, uniform food, juveniles forage alone (`docs/agents-design.md`). |
+| 5 | **Persistence + determinism** | `tests/test_acceptance_phase1.py` (`test_10`–`test_13`, `test_15`), `tests/test_determinism.py` (`8` tests), `tests/test_rule_streams.py`, `tests/test_journal_segments.py`, `tests/test_agents_phase3.py` (`test_301`), `tests/test_ecosystem.py` (`test_207`), `tests/test_derived_s3d_armb_18.py` (`test_02`, `test_03` save/reload). | **Proven.** Golden hashes verified on both `windows-latest` and `ubuntu-latest` CI. |
+| 6 | **One LLM-proposed rule that passes testing** | Sealed record `experiments/proposer_sealed_401_408_S3D_ARMB_18.json` (`PASS`, `8/8` same direction, `-87.534199%`, `p = 0.00390625`, `0` guard/invariant/qf/rt failures) **+** merge tests `tests/test_derived_s3d_armb_18.py` (`3` tests) **+** gate/grammar tests (`test_proposer_stage2.py`, `test_proposer_gbnf.py`, `test_proposer_stage3b_fixes.py`). | **Proven at `1/80` with explicit gaps.** Arm A `0/40` / Arm B `1/40` (lever hint); bundled Stage 3d changes; age-band trade-off (`<1y -87.98%`, `1–14y +19.30%`, `15+y +136.28%`, `All -12.94%`); omitted `rel_type`, no `age_ticks < 365` filter, `max_scan=1`; 2 pre-flight sealed-driver crashes relaunched without approval (no seeds/metrics exposed); derived params/metadata file not hash-pinned at load (§6). |
+
+---
+
+## 8. Extra Work (Outside the Locked Six): Emergence Measurement
+
+- **Evidence:** `tests/test_emergence_definitions_v2.py` (`27` tests), `tests/test_emergence_definitions.py`, `test_308_read_only_emergence_measurement_invariance`.
+- **Status:** Detector logic and positive/negative controls are proven read-only. In the uniform-food `20×20` baseline worlds, persistence passes while settlement fails enrichment and group/culture are `NOT_APPLICABLE` (v2 settlement requires ~25% of `N=150` in one scan window).
+

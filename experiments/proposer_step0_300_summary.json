@@ -1,0 +1,43 @@
+{
+  "after_up_to_3_retries": {
+    "attempts_histogram": {
+      "1": 297,
+      "2": 3
+    },
+    "g1_pass": 300,
+    "g1_pass_rate_pct": 100.0,
+    "parse_error_count": 0,
+    "reason_code_counts": {
+      "OK": 300
+    },
+    "truncated_count": 0
+  },
+  "elapsed_seconds": 1155.7,
+  "first_attempt": {
+    "g1_pass": 297,
+    "g1_pass_rate_pct": 99.0,
+    "parse_error_count": 0,
+    "reason_code_counts": {
+      "INVALID_JSON": 3,
+      "OK": 297
+    },
+    "stop_type_counts": {
+      "eos": 297,
+      "limit": 3
+    },
+    "truncated_count": 3
+  },
+  "first_attempt_predicted_n_max": 2048,
+  "first_attempt_predicted_n_mean": 320.0,
+  "first_attempt_tps_mean": 94.22,
+  "gpu_offload_lines": [],
+  "grammar_sha256": "e60069e506ad55d9cf0c0192336d31330157f333d701a43817e20e06f0c1532b",
+  "jsonl_path": "experiments\\proposer_step0_300.jsonl",
+  "max_retries": 3,
+  "mode": "full",
+  "n_outputs": 300,
+  "n_predict": 2048,
+  "prompt_sha256": "31ce0dd2f6b6e1d007609e7430a68c20d651e96f68f7e6260ad0676872dfc162",
+  "temperature": 0.7,
+  "top_p": 0.9
+}

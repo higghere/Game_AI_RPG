@@ -1,7 +1,8 @@
-# GENESIS Phase 4 — Pre-Registered Stage 3 LLM Prompt Arms & Sampling Spec (v2)
+# GENESIS Phase 4 — Pre-Registered Stage 3 LLM Prompt Arms & Sampling Spec (v3)
 
 **Status:** Pre-registered before any Stage 3 LLM call.  
-**Active Params Spec:** `genesis/proposer/data/proposer_params_v5.json`  
+**Active Params Spec:** `genesis/proposer/data/proposer_params_v6.json`  
+**GBNF Grammar:** `8f828f0b2efca0548656a96300086eb18e0b65a581660a6df3d1f223d7678858` (v2, audited against `parser.py` & `interpreter.py`)  
 **Transport:** Localhost HTTP (`127.0.0.1`) via Python stdlib `urllib.request` only. No internet, no API keys.
 
 ---
@@ -84,6 +85,13 @@ LIVE VOCABULARY:
 - Entity types (lookup): agent, autotroph
 - Resource pools: detritus, soil_minerals, soil_water, solar_flux
 - Read-only relationship types: parent_of
+- Variables: target (selected entity), candidate (FIND_ENTITY filter element), item (AGGREGATE default element_var), ent_1, ent_2, ent_3 (result/iterator vars).
+- Readable entity properties include autotroph properties and "id" (returns entity id when bound, or 0 if variable is unbound/None).
+- Supported rule/selector fields: optional author, active_from_tick, preconditions (0+); target_selector optional filter and shuffle (bool).
+- Supported effect ops: SET_PROPERTY, ADJUST_PROPERTY, IF (optional then/else), FIND_ENTITY (optional rel_type, entity_type, filter, order_by, order_direction; max_scan/limit 1..12), FOR_EACH (optional rel_type; max_iterations 1..12), AGGREGATE (COUNT/SUM/MIN/MAX; optional rel_type, entity_type, element_var, expr, filter, result_var; max_elements 1..12), CONSUME_RESOURCE, PRODUCE_RESOURCE, TRANSFER_RESOURCE.
+- Supported expression ops: binary arithmetic/comparison/AND/OR, unary NOT/NEG, HAS_RELATIONSHIP, GET_PROPERTY, GET_RESOURCE, LITERAL, RANDOM_INT, RANDOM_FIXED, AGGREGATE.
+- Relationship direction mechanics (relative to target): in FIND_ENTITY, FOR_EACH, and AGGREGATE, collection_source "incoming_relationships" follows directed edges x --[rel_type]--> target and returns each edge's source entity x; "outgoing_relationships" follows directed edges target --[rel_type]--> x and returns each edge's target entity x; "cell_entities" returns active entities in target's cell and ignores rel_type. If rel_type is omitted, all edge types in that direction match.
+- HAS_RELATIONSHIP argument order: {"op": "HAS_RELATIONSHIP", "source": <var>, "target": <var>, "rel_type": <type>} returns true iff a directed edge exists from source to target with type rel_type (source --[rel_type]--> target).
 - All agent properties (readable): action_taken, age, age_ticks, biomass, birth_tick, boldness, cell_x, cell_y, energy, fatigue, fertility, foraging_range, gene_boldness, gene_fertility, gene_foraging_range, gene_longevity, gene_metabolic_rate, generation, hazard_ppm, hunger, is_agent, is_alive, is_fert_female, longevity, metabolic_rate, mut_scratch, mutated, natal_dispersed, repro_ready, repro_ready_male, reproduction_cooldown, reproduction_drive, sex, thirst
 
 UNRELATED TOY EXAMPLE (syntax illustration only — does NOT address the task):

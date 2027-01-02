@@ -358,3 +358,17 @@ Saved in `experiments/proposer_replicated_controls/` and summarized in [`experim
   - **Canonical AST uniqueness:** raw `294/300`, full JSON `282/300`, ignoring `rule_id`/`name`/`version`/`author` **`254/300`**, also ignoring `priority` **`232/300`**.
   - **`FIND_ENTITY` & new-op usage:** `FIND_ENTITY = 21` (`with_filter = 21/21`, `with_rel_type = 0/21`, `with_both = 0/21`, `with_order_by = 0/21`), `HAS_RELATIONSHIP = 8`, `NOT = 7`, `NEG = 2`, `FOR_EACH = 0`, `AGGREGATE = 0`, `RANDOM_INT = 0`, `RANDOM_FIXED = 0`.
 - **Stage 3 approved protocol (updated grammar hash):** `proposer_params_v6.json` (`7046cd3ed91bfaf3585604f28e30e693beeb1f7cc8ace7c5dfbddc3feb261125`), **GBNF v2 hash `8f828f0b2efca0548656a96300086eb18e0b65a581660a6df3d1f223d7678858`**, Arm A (`1–10`) / Arm B (`11–20`), seeds `20270301..20270320` (retry stride `100`, max `3` retries), `temperature = 0.7`, `top_p = 0.9`, `n_predict = 2048`; duplicates count as 1 of 10 in their arm, evaluated once, not resampled; sealed seeds `401–408` unused.
+
+---
+
+## 15. Prompt v3 Neutral Mechanics Addition & `10`-Output Pilot (Pre-Stage-3 Lock)
+
+- **Prompt v3 ([`docs/proposer-stage3-prompt.md`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/docs/proposer-stage3-prompt.md)):**
+  - `prompt_file_sha256` (LF): **`394b92892d41c30eafe4da32093f09c5ceb4bb2d7bda97cf8ab77269ab778f2d`**
+  - `arm_a_chat_sha256`: `3068de2c179a121641b2aef31926a2a70912f481f242b89e10b9479e725af675` (`7,156` chars)
+  - `arm_b_chat_sha256`: `82c6dad15234159c929330590872e5f24ff68e26d24c337c9a6f3be059f39929` (`7,243` chars; exact base + single pre-registered Arm B sentence)
+  - Every line verified against `genesis/grl/interpreter.py`, `genesis/grl/parser.py`, and `genesis/substrate/entities.py` (`incoming_relationships`: `x --[rel_type]--> target` returning `x`; `outgoing_relationships`: `target --[rel_type]--> x` returning `x`; `HAS_RELATIONSHIP`: `source --[rel_type]--> target`; `Entity.get_property("id")` returns `self.id` or `0` when unbound). Zero examples naming `parent_of`, zero use hints.
+- **`10`-output pilot ([`experiments/proposer_prompt_v3_pilot.json`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/experiments/proposer_prompt_v3_pilot.json), seeds `20271001..20271010`, outside `20270301–20270620`):**
+  - First-attempt `G1`: **`9 / 10`** (`1` truncation: `seed = 20271010`, `prompt_n = 2,069`, `pred_n = 2,027`, hit `ctx = 4,096 / 4,096`).
+  - Final `G1` within retry limit: **`10 / 10`** (`seed = 20271010` recovered on attempt `2`).
+  - Server context sized to `--ctx-size 8192` for Stage 3 so prompt + retries + `n_predict = 2,048` never clip against `n_ctx`. No further prompt or grammar edits allowed after this lock.

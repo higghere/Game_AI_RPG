@@ -193,6 +193,7 @@ def main() -> None:
     ap.add_argument("--temperature", type=float, default=0.7)
     ap.add_argument("--top-p", type=float, default=0.9)
     ap.add_argument("--max-retries", type=int, default=3)
+    ap.add_argument("--out-prefix", default="proposer_step0")
     ap.add_argument("--exe", default=DEFAULT_EXE)
     ap.add_argument("--model", default=DEFAULT_MODEL)
     ap.add_argument("--port", type=int, default=DEFAULT_PORT)
@@ -211,7 +212,7 @@ def main() -> None:
     chat_prompt = format_qwen_chat(sys_prompt, user_arm_a)
     prompt_hash = sha256_text(chat_prompt)
 
-    log_path = Path(f"experiments/proposer_step0_server_{args.mode}.log")
+    log_path = Path(f"experiments/{args.out_prefix}_server_{args.mode}.log")
     stop_tokens = ["<|im_end|>"]
 
     print(f"GBNF: {len(gbnf)} chars, {len(gbnf.splitlines())} lines, sha256={gbnf_hash[:16]}...", flush=True)
@@ -304,7 +305,7 @@ def main() -> None:
             return
 
         # FULL >= 300 mode
-        jsonl_path = Path(f"experiments/proposer_step0_{args.count}.jsonl")
+        jsonl_path = Path(f"experiments/{args.out_prefix}_{args.count}.jsonl")
         done_indices = set()
         existing_rows = []
         if jsonl_path.is_file():
@@ -435,7 +436,7 @@ def main() -> None:
             "jsonl_path": str(jsonl_path),
             "elapsed_seconds": round(time.time() - t_start, 1),
         }
-        sum_path = Path(f"experiments/proposer_step0_{args.count}_summary.json")
+        sum_path = Path(f"experiments/{args.out_prefix}_{args.count}_summary.json")
         sum_path.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         print("\n=== FULL STEP 0 SUMMARY ===", flush=True)
         print(json.dumps(summary, indent=2), flush=True)

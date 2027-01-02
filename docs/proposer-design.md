@@ -340,3 +340,21 @@ Saved in `experiments/proposer_replicated_controls/` and summarized in [`experim
   - `LLM_GOOD_PARENT_HUNGER_SHARE`: `G9 = 0/3`, `Nb = +60.79%` (`p = 1.00000000`), `All = +14.26%`, `Sen = +0.36%`, `Pop = 173.75` → `REJECTED (G9)`
   - `LLM_GOOD_BOUNDARY_PRIO30_DISP2`: `G9 = 0/3`, `Nb = +1661.94%`, `All = +28798.68%`, `Sen = -94.53%`, `Pop = 4.02` → `REJECTED (G9)`
   - `LLM_GOOD_BOUNDARY_PRIO79_LOOP4`: `G9 = 3/3`, `Nb = +1.90%` (`p = 0.58593750`), `All = -1.15%`, `Sen = +2.48%`, `Pop = 176.32` → `REJECTED (EFFECT_TOO_SMALL)`
+
+---
+
+## 14. GBNF Grammar v2 Audit, Variable Neutralization & Step 0 v2 Rerun
+
+- **Why changed:** Pre-Stage-3 inspection of the v1 `emit_gbnf()` (`SHA-256 = e60069e506ad55d9cf0c0192336d31330157f333d701a43817e20e06f0c1532b`) uncovered two defects: (a) **`eff-find` omitted `rel_type` and `filter`**, making **neither** Stage 2 oracle rule expressible under grammar-constrained decoding, and (b) **`ent-var`/`res-var` contained role-like names (`parent`, `donor`, `plant`, `peer`)** that mirrored oracle variable names.
+- **Full audit against `genesis/grl/parser.py`, `genesis/grl/interpreter.py`, and pinned policy (zero frozen code modified):**
+  - **Added missing fields/ops:** optional `author`, `active_from_tick` on rule root; optional `filter` and `shuffle` on `target_selector`; multi-element `preconditions`; optional `rel_type`, `entity_type`, `filter`, `order_by`, `order_direction` on `FIND_ENTITY`; `FOR_EACH` (`max_iterations ∈ [1,12]`); `AGGREGATE` effect & expression (`max_elements ∈ [1,12]`); optional `else` branch on `IF`; `NOT` / `NEG` unary ops; `RANDOM_INT` / `RANDOM_FIXED`; nested boolean `any-expr` inside comparison/logical ops; readable `"id"` property (`interpreter.py:320` returns `0` when unbound) and autotroph readable properties (incl. `hydration`).
+  - **Neutralized variable names:** replaced `parent`, `donor`, `plant`, `peer` with **`ent_1`, `ent_2`, `ent_3`**. Kept **`target`** (`interpreter.py:211,227`), **`candidate`** (`interpreter.py:705`), and **`item`** (`parser.py` default `AGGREGATE.element_var`) because the frozen interpreter/parser require or default to them.
+- **New GBNF grammar hash:**
+  - `8,128` chars, `61` lines — **`SHA-256 = 8f828f0b2efca0548656a96300086eb18e0b65a581660a6df3d1f223d7678858`**
+  - **Tests ([`tests/test_proposer_gbnf.py`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/tests/test_proposer_gbnf.py)):** forbidden ops/writes & role-like names absent; **both Stage 2 oracle rules (with `parent`/`donor` renamed to `ent_1`) accepted verbatim by the actual emitted GBNF text and pass `G1_SCHEMA_PARSE`**; `2,500 / 2,500` random derivations pass `G1`.
+- **Full `300`-output Step 0 v2 rerun ([`experiments/proposer_step0_v2_300.jsonl`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/experiments/proposer_step0_v2_300.jsonl), [`experiments/proposer_step0_v2_300_summary.json`](file:///c:/Users/VANSH/Documents/gameworld_ai_model/experiments/proposer_step0_v2_300_summary.json), `1,499.0s`, `90.4 tok/s`, zero rejected grammar features):**
+  - **First-attempt `G1_SCHEMA_PARSE`:** **`295 / 300` (`98.33%`)** (`5` truncations at `n_predict=2048`: `index = 7, 12, 87, 89, 160`; **`0 / 300` non-truncation parse errors**).
+  - **After up to `3` retries:** **`300 / 300` (`100.00%`)** (all `5` truncations recovered on attempt `2`).
+  - **Canonical AST uniqueness:** raw `294/300`, full JSON `282/300`, ignoring `rule_id`/`name`/`version`/`author` **`254/300`**, also ignoring `priority` **`232/300`**.
+  - **`FIND_ENTITY` & new-op usage:** `FIND_ENTITY = 21` (`with_filter = 21/21`, `with_rel_type = 0/21`, `with_both = 0/21`, `with_order_by = 0/21`), `HAS_RELATIONSHIP = 8`, `NOT = 7`, `NEG = 2`, `FOR_EACH = 0`, `AGGREGATE = 0`, `RANDOM_INT = 0`, `RANDOM_FIXED = 0`.
+- **Stage 3 approved protocol (updated grammar hash):** `proposer_params_v6.json` (`7046cd3ed91bfaf3585604f28e30e693beeb1f7cc8ace7c5dfbddc3feb261125`), **GBNF v2 hash `8f828f0b2efca0548656a96300086eb18e0b65a581660a6df3d1f223d7678858`**, Arm A (`1–10`) / Arm B (`11–20`), seeds `20270301..20270320` (retry stride `100`, max `3` retries), `temperature = 0.7`, `top_p = 0.9`, `n_predict = 2048`; duplicates count as 1 of 10 in their arm, evaluated once, not resampled; sealed seeds `401–408` unused.

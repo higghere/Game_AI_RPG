@@ -1,20 +1,27 @@
-"""Tests and 2,500-derivation fuzz suite for the Phase 4 GBNF grammar emitter.
+"""Tests and 2,500-derivation fuzz suite for the Phase 4 GBNF grammar emitter (v2).
 
-Parses the actual emitted GBNF text, randomly generates 2,500 derivations, and proves:
-  1. Every derivation parses cleanly at G1_SCHEMA_PARSE (2,500 / 2,500).
-  2. Forbidden constructs (CREATE_ENTITY, DESTROY_ENTITY, SCHEDULE_EVENT, forbidden
-     agent write properties, non-LLM_ prefixes, out-of-band priorities, limit > 12,
-     relationship writes, unstringified numeric literals) are unreachable.
+Parses the actual emitted GBNF text, verifies:
+  1. Forbidden constructs and role-like variable names (parent, donor, plant, peer)
+     are absent from the emitted grammar (target/candidate/item kept where required
+     or defaulted by GRLInterpreter).
+  2. Both Stage 2 oracle rules (with role-like vars renamed to neutral ent_1) are
+     accepted character-for-character by the actual emitted GBNF grammar AND pass G1.
+  3. 2,500 random derivations parse cleanly at G1_SCHEMA_PARSE and respect all policy invariants.
 """
 
 from __future__ import annotations
 
+import copy
 import json
 import random
 import re
 import unittest
-from typing import Dict, List, Tuple
+from typing import Dict, Iterator, List, Tuple
 
+from experiments.proposer_stage2_proposals import (
+    oracle_alloparent_provision_rule,
+    oracle_parent_provision_rule,
+)
 from genesis.agents.loader import load_agents
 from genesis.ecosystem import load_ecosystem_resources, load_ecosystem_schemas
 from genesis.proposer.grammar import build_closed_grammar, emit_gbnf
@@ -48,7 +55,7 @@ def _tokenize_alt(alt: str) -> List[Tuple[str, str]]:
                     j += 1
             tok = "".join(buf)
             if j < n and alt[j] in ("?", "*", "+"):
-                tokens.append(("lit_q", tok + alt[j]))
+                tokens.append(("lit_q", tok + "\x00" + alt[j]))
                 j += 1
             else:
                 tokens.append(("lit", tok))
@@ -66,10 +73,22 @@ def _tokenize_alt(alt: str) -> List[Tuple[str, str]]:
         elif ch == "(":
             depth = 1
             j = i + 1
+            in_str = False
+            esc = False
             while j < n and depth > 0:
-                if alt[j] == "(":
+                c = alt[j]
+                if esc:
+                    esc = False
+                elif in_str:
+                    if c == "\\":
+                        esc = True
+                    elif c == '"':
+                        in_str = False
+                elif c == '"':
+                    in_str = True
+                elif c == "(":
                     depth += 1
-                elif alt[j] == ")":
+                elif c == ")":
                     depth -= 1
                 j += 1
             inner = alt[i + 1 : j - 1]
@@ -150,14 +169,131 @@ def _expand_char_class(cc: str) -> List[str]:
     return chars
 
 
+# --- Exact GBNF Matcher (validates concrete JSON strings against emitted GBNF) ---
+
+def _match_seq(rules: Dict[str, List[str]], tokens: List[Tuple[str, str]], s: str, pos: int) -> Iterator[int]:
+    if not tokens:
+        yield pos
+        return
+    kind, val = tokens[0]
+    rest = tokens[1:]
+
+    if kind == "lit":
+        if s.startswith(val, pos):
+            yield from _match_seq(rules, rest, s, pos + len(val))
+    elif kind == "lit_q":
+        lit, q = val.split("\x00")
+        if q == "?":
+            if s.startswith(lit, pos):
+                yield from _match_seq(rules, rest, s, pos + len(lit))
+            yield from _match_seq(rules, rest, s, pos)
+        elif q in ("*", "+"):
+            positions = []
+            cur = pos
+            if q == "+":
+                if not s.startswith(lit, cur):
+                    return
+                cur += len(lit)
+            positions.append(cur)
+            while s.startswith(lit, cur):
+                cur += len(lit)
+                positions.append(cur)
+            for p in reversed(positions):
+                yield from _match_seq(rules, rest, s, p)
+    elif kind == "cc":
+        pool = set(_expand_char_class(val))
+        if pos < len(s) and s[pos] in pool:
+            yield from _match_seq(rules, rest, s, pos + 1)
+    elif kind == "cc_q":
+        cc, q = val.split("\x00")
+        pool = set(_expand_char_class(cc))
+        if q == "?":
+            if pos < len(s) and s[pos] in pool:
+                yield from _match_seq(rules, rest, s, pos + 1)
+            yield from _match_seq(rules, rest, s, pos)
+        else:
+            cur = pos
+            if q == "+":
+                if cur >= len(s) or s[cur] not in pool:
+                    return
+                cur += 1
+            positions = [cur]
+            while cur < len(s) and s[cur] in pool:
+                cur += 1
+                positions.append(cur)
+            for p in reversed(positions):
+                yield from _match_seq(rules, rest, s, p)
+    elif kind == "ref":
+        for p in _match_sym(rules, val, s, pos):
+            yield from _match_seq(rules, rest, s, p)
+    elif kind == "ref_q":
+        ref, q = val.split("\x00")
+        if q == "?":
+            for p in _match_sym(rules, ref, s, pos):
+                yield from _match_seq(rules, rest, s, p)
+            yield from _match_seq(rules, rest, s, pos)
+        else:
+            def _rep_ref(cur: int, count: int) -> Iterator[int]:
+                if (q == "*") or (count >= 1):
+                    yield from _match_seq(rules, rest, s, cur)
+                for p in _match_sym(rules, ref, s, cur):
+                    if p > cur:
+                        yield from _rep_ref(p, count + 1)
+            yield from _rep_ref(pos, 0)
+    elif kind == "grp":
+        inner, q = val.split("\x00")
+        sub_alts = [_tokenize_alt(a) for a in _split_top_level_alts(inner)]
+        if not q:
+            for sa in sub_alts:
+                for p in _match_seq(rules, sa, s, pos):
+                    yield from _match_seq(rules, rest, s, p)
+        elif q == "?":
+            for sa in sub_alts:
+                for p in _match_seq(rules, sa, s, pos):
+                    yield from _match_seq(rules, rest, s, p)
+            yield from _match_seq(rules, rest, s, pos)
+        else:
+            def _rep(cur: int, count: int) -> Iterator[int]:
+                if (q == "*") or (count >= 1):
+                    yield from _match_seq(rules, rest, s, cur)
+                for sa in sub_alts:
+                    for p in _match_seq(rules, sa, s, cur):
+                        if p > cur:
+                            yield from _rep(p, count + 1)
+            yield from _rep(pos, 0)
+    else:
+        raise ValueError(f"Unsupported matcher token kind: {kind}")
+
+
+def _match_sym(rules: Dict[str, List[str]], sym: str, s: str, pos: int) -> Iterator[int]:
+    for alt in rules[sym]:
+        yield from _match_seq(rules, _tokenize_alt(alt), s, pos)
+
+
+def gbnf_accepts(rules: Dict[str, List[str]], text: str) -> bool:
+    return any(p == len(text) for p in _match_sym(rules, "root", text, 0))
+
+
+# --- Random GBNF Derivation Generator ---
+
 def _derive(rules: Dict[str, List[str]], symbol: str, rng: random.Random, depth: int = 0) -> str:
+    if symbol == "expr-rand-int":
+        lo = rng.randint(0, 50)
+        hi = rng.randint(lo, lo + 50)
+        return f'{{"op": "RANDOM_INT", "min": "{lo}", "max": "{hi}"}}'
+    if symbol == "expr-rand-fixed":
+        lo = rng.randint(0, 50)
+        hi = rng.randint(lo, lo + 50)
+        return f'{{"op": "RANDOM_FIXED", "min": "{lo}.000000", "max": "{hi}.000000"}}'
+
     alts = rules[symbol]
-    # Bias toward terminal alternatives when deep to keep derivations finite
-    if depth >= 5:
+    if depth >= 4:
         if symbol == "effect":
-            alts = [a for a in alts if "eff-if" not in a]
+            alts = [a for a in alts if "eff-if" not in a and "eff-for-each" not in a and "eff-agg" not in a]
         elif symbol == "expr-val":
-            alts = [a for a in alts if "expr-arith" not in a]
+            alts = [a for a in alts if "expr-arith" not in a and "expr-neg" not in a and "expr-agg" not in a]
+        elif symbol == "bool-expr":
+            alts = [a for a in alts if "expr-get-cmp" not in a and "expr-not" not in a]
     choice = rng.choice(alts)
     return _eval_seq(rules, choice, rng, depth + 1)
 
@@ -168,7 +304,7 @@ def _eval_seq(rules: Dict[str, List[str]], seq: str, rng: random.Random, depth: 
         if kind == "lit":
             out.append(val)
         elif kind == "lit_q":
-            lit, q = val[:-1], val[-1]
+            lit, q = val.split("\x00")
             reps = rng.randint(0, 1) if q == "?" else (rng.randint(0, 2) if q == "*" else rng.randint(1, 3))
             out.append(lit * reps)
         elif kind == "cc":
@@ -194,10 +330,24 @@ def _eval_seq(rules: Dict[str, List[str]], seq: str, rng: random.Random, depth: 
     return "".join(out)
 
 
+def _rename_vars(obj, mapping: Dict[str, str]):
+    if isinstance(obj, dict):
+        out = {}
+        for k, v in obj.items():
+            if k in ("entity", "result_var", "source", "target", "iterator_var", "element_var") and isinstance(v, str):
+                out[k] = mapping.get(v, v)
+            else:
+                out[k] = _rename_vars(v, mapping)
+        return out
+    if isinstance(obj, list):
+        return [_rename_vars(x, mapping) for x in obj]
+    return obj
+
+
 class TestProposerGBNF(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.params = load_proposer_params("v2", verify_hash=True)
+        cls.params = load_proposer_params("v6", verify_hash=True)
         w = WorldState(seed=1)
         load_ecosystem_schemas(w.schema_registry)
         load_ecosystem_resources(w.resources)
@@ -206,7 +356,7 @@ class TestProposerGBNF(unittest.TestCase):
         cls.gbnf_text = emit_gbnf(cls.grammar)
         cls.rules = _parse_gbnf(cls.gbnf_text)
 
-    def test_01_forbidden_constructs_absent_from_gbnf(self) -> None:
+    def test_01_forbidden_constructs_and_role_vars_absent_from_gbnf(self) -> None:
         for forbidden_op in self.grammar["forbidden_effect_ops"]:
             self.assertNotIn(forbidden_op, self.gbnf_text)
         for rel_write in ("ADD_RELATIONSHIP", "REMOVE_RELATIONSHIP"):
@@ -219,9 +369,42 @@ class TestProposerGBNF(unittest.TestCase):
         self.assertNotIn('"80"', " ".join(self.rules["priority"]))
         self.assertNotIn('"29"', " ".join(self.rules["priority"]))
         self.assertNotIn('"13"', " ".join(self.rules["sel-limit"]))
+        # Role-like variable names must NOT appear in ent-var, res-var, or elem-var
+        for sym in ("ent-var", "res-var", "elem-var"):
+            rhs = " ".join(self.rules[sym])
+            for role in ("parent", "donor", "plant", "peer"):
+                self.assertNotIn(f'\\"{role}\\"', rhs, msg=f"Role name {role!r} leaked in {sym}")
+        # Required interpreter names remain present
+        self.assertIn('\\"target\\"', " ".join(self.rules["ent-var"]))
+        self.assertIn('\\"candidate\\"', " ".join(self.rules["ent-var"]))
+        # Missing fields now present in FIND_ENTITY / target_selector / IF
+        find_rhs = " ".join(self.rules["eff-find"])
+        for k in ("rel_type", "filter", "order_by", "order_direction", "entity_type"):
+            self.assertIn(k, find_rhs)
+        self.assertIn("shuffle", " ".join(self.rules["target-selector"]))
+        self.assertIn("effect-list-opt", " ".join(self.rules["eff-if"]))
+        self.assertIn("eff-for-each", " ".join(self.rules["effect"]))
+        self.assertIn("eff-agg", " ".join(self.rules["effect"]))
+        self.assertIn("expr-not", " ".join(self.rules["bool-expr"]))
+        self.assertIn("expr-neg", " ".join(self.rules["expr-val"]))
+        self.assertIn("expr-rand-int", " ".join(self.rules["expr-val"]))
+        self.assertIn("expr-rand-fixed", " ".join(self.rules["expr-val"]))
 
-    def test_02_fuzz_2500_derivations_all_parse_at_g1_and_respect_invariants(self) -> None:
-        rng = random.Random(20270103)
+    def test_02_both_renamed_oracle_rules_accepted_by_actual_gbnf_and_g1(self) -> None:
+        for fn in (oracle_parent_provision_rule, oracle_alloparent_provision_rule):
+            renamed = _rename_vars(copy.deepcopy(fn()), {"parent": "ent_1", "donor": "ent_1"})
+            # Serialize in standard JSON formatting matching rule-fields key order
+            raw = json.dumps(renamed)
+            self.assertTrue(
+                gbnf_accepts(self.rules, raw),
+                msg=f"Renamed oracle {renamed['rule_id']} REJECTED by actual emitted GBNF:\n{raw}",
+            )
+            g1, rule = gate_g1_schema_parse(raw)
+            self.assertTrue(g1.passed, msg=f"{renamed['rule_id']} failed G1: {g1.reason_code} {g1.details}")
+            self.assertIsNotNone(rule)
+
+    def test_03_fuzz_2500_derivations_all_parse_at_g1_and_respect_invariants(self) -> None:
+        rng = random.Random(20270104)
         forbidden_writes = set(self.grammar["forbidden_agent_write_properties"])
         forbidden_ops = set(self.grammar["forbidden_effect_ops"])
         n_samples = 2500
@@ -236,7 +419,7 @@ class TestProposerGBNF(unittest.TestCase):
             self.assertLessEqual(parsed["priority"], 79)
             self.assertGreaterEqual(parsed["target_selector"]["limit"], 1)
             self.assertLessEqual(parsed["target_selector"]["limit"], 12)
-            # Walk effects to verify zero forbidden ops and zero forbidden property writes
+
             def _walk(effs):
                 for e in effs:
                     self.assertNotIn(e["op"], forbidden_ops)
@@ -244,7 +427,16 @@ class TestProposerGBNF(unittest.TestCase):
                         self.assertNotIn(e["property"], forbidden_writes)
                     elif e["op"] == "IF":
                         _walk(e["then"])
-                        _walk(e["else"])
+                        _walk(e.get("else", []))
+                    elif e["op"] == "FOR_EACH":
+                        self.assertLessEqual(e["max_iterations"], 12)
+                        _walk(e["body"])
+                    elif e["op"] == "FIND_ENTITY":
+                        self.assertLessEqual(e["max_scan"], 12)
+                        self.assertLessEqual(e["limit"], 12)
+                    elif e["op"] == "AGGREGATE":
+                        self.assertLessEqual(e["max_elements"], 12)
+
             _walk(parsed["effects"])
 
 

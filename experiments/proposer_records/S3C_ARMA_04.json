@@ -1,0 +1,121 @@
+{
+  "arm": "A",
+  "attempts": [
+    {
+      "attempt": 0,
+      "failing_code": "UNBACKED_HUNGER_ERASURE",
+      "failing_details": {
+        "debit_vars": [],
+        "relief_vars": [
+          "target"
+        ]
+      },
+      "failing_gate": "G2_POLICY",
+      "parsed_rule_ast_hash": "507d6d752433bfc1833089e2decc11a0fd13e426410cc569059f349c8025984c",
+      "predicted_n": 279,
+      "prompt_n": 2368,
+      "prompt_sha256": "3afbe9ac8c7d15644866d56fc59a931396a6bcf20303e013a4d898b1a1590374",
+      "raw_output": "{\"rule_id\": \"LLM_HUNGER_THRESHOLD_ADJUSTMENT\", \"name\": \"Adjust Hunger Threshold for Agents Below Average Biomass\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": {\"entity_type\": \"agent\", \"limit\": 6, \"shuffle\": true}, \"preconditions\": [{\"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"biomass\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"20.000000\"}}], \"effects\": [{\"op\": \"IF\", \"condition\": {\"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"biomass\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"15.000000\"}}, \"then\": [{\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-5.000000\"}}]}]}",
+      "seed": 20273004,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 1,
+      "failing_code": "UNBACKED_HUNGER_ERASURE",
+      "failing_details": {
+        "debit_vars": [],
+        "relief_vars": [
+          "target"
+        ]
+      },
+      "failing_gate": "G2_POLICY",
+      "parsed_rule_ast_hash": "36c27e7c9c23247e218e36d00c60f924dab188032fd476905aab7a273da65840",
+      "predicted_n": 266,
+      "prompt_n": 2711,
+      "prompt_sha256": "dfd48ca0561849a6f615b5de1dbc07b8538ae08304bd77c04b02e016fd14a067",
+      "raw_output": "{\"rule_id\": \"LLM_HUNGER_THRESHOLD_ADJUSTMENT\", \"name\": \"Adjust Hunger Threshold for Agents Below Average Biomass\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": {\"entity_type\": \"agent\", \"limit\": 6, \"shuffle\": true}, \"preconditions\": [{\"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"biomass\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"20.000000\"}}, {\"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"biomass\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"15.000000\"}}], \"effects\": [{\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-5.000000\"}}]}",
+      "seed": 20273104,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 2,
+      "failing_code": "UNBACKED_HUNGER_ERASURE",
+      "failing_details": {
+        "debit_vars": [],
+        "relief_vars": [
+          "target"
+        ]
+      },
+      "failing_gate": "G2_POLICY",
+      "parsed_rule_ast_hash": "7e346f260e2ec56a21ea839b7df90977f9aca3b7349592a50a99c3bca9fac83a",
+      "predicted_n": 315,
+      "prompt_n": 2698,
+      "prompt_sha256": "524096f1cb8da61155cd381a6486a344b8fc4f3ae0e769132c1389bd073ce010",
+      "raw_output": "{\"rule_id\": \"LLM_HUNGER_THRESHOLD_ADJUSTMENT\", \"name\": \"Adjust Hunger Threshold for Agents Below Average Biomass\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": {\"entity_type\": \"agent\", \"limit\": 6, \"shuffle\": true}, \"preconditions\": [{\"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"biomass\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"20.000000\"}}, {\"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"biomass\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"15.000000\"}}], \"effects\": [{\"op\": \"CONSUME_RESOURCE\", \"pool\": \"soil_water\", \"amount\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.100000\"}}, {\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-5.000000\"}}]}",
+      "seed": 20273204,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 3,
+      "failing_code": "UNBACKED_HUNGER_ERASURE",
+      "failing_details": {
+        "debit_vars": [],
+        "relief_vars": [
+          "target"
+        ]
+      },
+      "failing_gate": "G2_POLICY",
+      "parsed_rule_ast_hash": "7e61c099b0f57b0f70fd97fa7c4a33baea6526961c93ee1c0c9b7a6f52900ae5",
+      "predicted_n": 430,
+      "prompt_n": 2747,
+      "prompt_sha256": "a03670a6cb3ae7e7c9154c66f4ddb7a122091b9abc01cbac6b646a3fa3473a37",
+      "raw_output": "{\"rule_id\": \"LLM_HUNGER_THRESHOLD_ADJUSTMENT\", \"name\": \"Adjust Hunger Threshold for Agents Below Average Biomass\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": {\"entity_type\": \"agent\", \"limit\": 6, \"shuffle\": true}, \"preconditions\": [{\"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"biomass\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"20.000000\"}}, {\"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"biomass\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"15.000000\"}}, {\"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"10.000000\"}}], \"effects\": [{\"op\": \"CONSUME_RESOURCE\", \"pool\": \"soil_water\", \"amount\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.100000\"}}, {\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-5.000000\"}}, {\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-1.000000\"}}]}",
+      "seed": 20273304,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    }
+  ],
+  "base_prompt_sha256": "3afbe9ac8c7d15644866d56fc59a931396a6bcf20303e013a4d898b1a1590374",
+  "base_seed": 20273004,
+  "cache_type_k": "f16",
+  "cache_type_v": "f16",
+  "ctx_size": 8192,
+  "duplicate_exact_of": null,
+  "duplicate_label_free_of": null,
+  "evaluation_summary": {
+    "G1_SCHEMA_PARSE": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G2_POLICY": {
+      "passed": false,
+      "reason_code": "UNBACKED_HUNGER_ERASURE"
+    }
+  },
+  "failing_code": "UNBACKED_HUNGER_ERASURE",
+  "failing_gate": "G2_POLICY",
+  "grammar_sha256": "8f828f0b2efca0548656a96300086eb18e0b65a581660a6df3d1f223d7678858",
+  "human_review": null,
+  "is_duplicate_exact": false,
+  "is_duplicate_label_free": false,
+  "label_free_ast_hash": null,
+  "model_sha256": "e47ad95dad6ff848b431053b375adb5d39321290ea2c638682577dafca87c008",
+  "n_attempts": 4,
+  "n_predict": 2048,
+  "params_v6_sha256": "7046cd3ed91bfaf3585604f28e30e693beeb1f7cc8ace7c5dfbddc3feb261125",
+  "parsed_rule_ast_hash": null,
+  "prompt_file_sha256": "3eb40f0ab1b5e806d006b0f31960c6fb7667f25bf446b6d3d18d2f166ceba499",
+  "proposal_id": "S3C_ARMA_04",
+  "proposal_index": 4,
+  "rule_id": null,
+  "temperature": 0.7,
+  "top_p": 0.9,
+  "verdict": "REJECTED"
+}

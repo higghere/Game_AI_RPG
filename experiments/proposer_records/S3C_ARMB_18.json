@@ -1,0 +1,121 @@
+{
+  "arm": "B",
+  "attempts": [
+    {
+      "attempt": 0,
+      "failing_code": "UNBOUND_VAR_IN_PRECONDITIONS",
+      "failing_details": {
+        "hint": "'target' is unbound in preconditions (evaluated before target_selector binds 'target'); move check to target_selector.filter or effects.",
+        "path": "preconditions[0].left.left",
+        "phase": "preconditions",
+        "property": "energy",
+        "variable": "target"
+      },
+      "failing_gate": "G4B_STATIC_BINDING_SAFETY",
+      "parsed_rule_ast_hash": "99504d0d23b3bcf2ac301108addfadc4b5b064897ae943022828072008fe5185",
+      "predicted_n": 418,
+      "prompt_n": 2385,
+      "prompt_sha256": "7bc3cd27ebbc92780248863b37fa87ee18fa20ac97e0a2231fda6a20d9d448e7",
+      "raw_output": "{\"rule_id\": \"LLM_NEWBORN_FEEDING_PRIORITY\", \"name\": \"Newborns Prioritize Energy Transfer from Parents\", \"version\": \"1.0.0\", \"priority\": 45, \"spatial_partitioned\": true, \"target_selector\": {\"entity_type\": \"agent\", \"limit\": 1, \"shuffle\": true}, \"preconditions\": [{\"op\": \"AND\", \"left\": {\"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"50.000000\"}}, \"right\": {\"op\": \"HAS_RELATIONSHIP\", \"source\": \"target\", \"target\": \"ent_1\", \"rel_type\": \"parent_of\"}}], \"effects\": [{\"op\": \"FOR_EACH\", \"iterator_var\": \"ent_1\", \"collection_source\": \"incoming_relationships\", \"max_iterations\": 1, \"body\": [{\"op\": \"IF\", \"condition\": {\"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"50.000000\"}}, \"then\": [{\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"10.000000\"}}, {\"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-10.000000\"}}], \"else\": []}]}]}",
+      "seed": 20273018,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 1,
+      "failing_code": "VACUOUS_NO_EFFECT",
+      "failing_details": {
+        "before_hash": "98e25810ee6fb184"
+      },
+      "failing_gate": "G6_NON_VACUITY_FIXTURE",
+      "parsed_rule_ast_hash": "b2aeb2ab8e0cd295270383db08e6031e906017aa6e536c3621b209a32fe069bc",
+      "predicted_n": 386,
+      "prompt_n": 2919,
+      "prompt_sha256": "f108ade726798fa62f6c44973afb96227eccfd333a0503ef0c8467fb019c6ffd",
+      "raw_output": "{\"rule_id\": \"LLM_NEWBORN_FEEDING_PRIORITY\", \"name\": \"Newborns Prioritize Energy Transfer from Parents\", \"version\": \"1.0.0\", \"priority\": 45, \"spatial_partitioned\": true, \"target_selector\": {\"entity_type\": \"agent\", \"limit\": 1, \"shuffle\": true}, \"preconditions\": [], \"effects\": [{\"op\": \"FOR_EACH\", \"iterator_var\": \"ent_1\", \"collection_source\": \"incoming_relationships\", \"max_iterations\": 1, \"body\": [{\"op\": \"IF\", \"condition\": {\"op\": \"AND\", \"left\": {\"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"50.000000\"}}, \"right\": {\"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"50.000000\"}}}, \"then\": [{\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"10.000000\"}}, {\"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-10.000000\"}}], \"else\": []}]}]}",
+      "seed": 20273118,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 2,
+      "failing_code": "VACUOUS_NO_EFFECT",
+      "failing_details": {
+        "before_hash": "98e25810ee6fb184"
+      },
+      "failing_gate": "G6_NON_VACUITY_FIXTURE",
+      "parsed_rule_ast_hash": "5b8a203f36623bcabc174daa70107ec850ed18fa5e399b45dc7254ed697e920e",
+      "predicted_n": 454,
+      "prompt_n": 2846,
+      "prompt_sha256": "8afaf72c9e672616f15b75133de73f76f215e00155eb215cb27b60e281533e2d",
+      "raw_output": "{\"rule_id\": \"LLM_NEWBORN_FEEDING_PRIORITY\", \"name\": \"Newborns Prioritize Energy Transfer from Parents\", \"version\": \"1.0.0\", \"priority\": 45, \"spatial_partitioned\": true, \"target_selector\": {\"entity_type\": \"agent\", \"limit\": 1, \"shuffle\": true}, \"preconditions\": [], \"effects\": [{\"op\": \"FOR_EACH\", \"iterator_var\": \"ent_1\", \"collection_source\": \"incoming_relationships\", \"max_iterations\": 1, \"body\": [{\"op\": \"IF\", \"condition\": {\"op\": \"AND\", \"left\": {\"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"50.000000\"}}, \"right\": {\"op\": \"AND\", \"left\": {\"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"50.000000\"}}, \"right\": {\"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}}}, \"then\": [{\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"10.000000\"}}, {\"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-10.000000\"}}], \"else\": []}]}]}",
+      "seed": 20273218,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 3,
+      "failing_code": "UNBOUND_VAR_IN_PRECONDITIONS",
+      "failing_details": {
+        "hint": "'target' is unbound in preconditions (evaluated before target_selector binds 'target'); move check to target_selector.filter or effects.",
+        "path": "preconditions[0].left.left",
+        "phase": "preconditions",
+        "property": "energy",
+        "variable": "target"
+      },
+      "failing_gate": "G4B_STATIC_BINDING_SAFETY",
+      "parsed_rule_ast_hash": "f6ac1522480216a9ec47a98d84d2f4ed997496c73a0a8d659eb0d325bb47a379",
+      "predicted_n": 509,
+      "prompt_n": 2914,
+      "prompt_sha256": "d8c65f7248e72020aa7d698869596f1f36614510d6583eb67643eb9a6963f621",
+      "raw_output": "{\"rule_id\": \"LLM_NEWBORN_FEEDING_PRIORITY\", \"name\": \"Newborns Prioritize Energy Transfer from Parents\", \"version\": \"1.0.0\", \"priority\": 45, \"spatial_partitioned\": true, \"target_selector\": {\"entity_type\": \"agent\", \"limit\": 1, \"shuffle\": true}, \"preconditions\": [{\"op\": \"AND\", \"left\": {\"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"50.000000\"}}, \"right\": {\"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}}], \"effects\": [{\"op\": \"FOR_EACH\", \"iterator_var\": \"ent_1\", \"collection_source\": \"incoming_relationships\", \"max_iterations\": 1, \"body\": [{\"op\": \"IF\", \"condition\": {\"op\": \"AND\", \"left\": {\"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"50.000000\"}}, \"right\": {\"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}}, \"then\": [{\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"10.000000\"}}, {\"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-10.000000\"}}], \"else\": []}]}]}",
+      "seed": 20273318,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    }
+  ],
+  "base_prompt_sha256": "7bc3cd27ebbc92780248863b37fa87ee18fa20ac97e0a2231fda6a20d9d448e7",
+  "base_seed": 20273018,
+  "cache_type_k": "f16",
+  "cache_type_v": "f16",
+  "ctx_size": 8192,
+  "duplicate_exact_of": null,
+  "duplicate_label_free_of": null,
+  "evaluation_summary": {
+    "G1_SCHEMA_PARSE": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G2_POLICY": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G4B_STATIC_BINDING_SAFETY": {
+      "passed": false,
+      "reason_code": "UNBOUND_VAR_IN_PRECONDITIONS"
+    }
+  },
+  "failing_code": "UNBOUND_VAR_IN_PRECONDITIONS",
+  "failing_gate": "G4B_STATIC_BINDING_SAFETY",
+  "grammar_sha256": "8f828f0b2efca0548656a96300086eb18e0b65a581660a6df3d1f223d7678858",
+  "human_review": null,
+  "is_duplicate_exact": false,
+  "is_duplicate_label_free": false,
+  "label_free_ast_hash": null,
+  "model_sha256": "e47ad95dad6ff848b431053b375adb5d39321290ea2c638682577dafca87c008",
+  "n_attempts": 4,
+  "n_predict": 2048,
+  "params_v6_sha256": "7046cd3ed91bfaf3585604f28e30e693beeb1f7cc8ace7c5dfbddc3feb261125",
+  "parsed_rule_ast_hash": null,
+  "prompt_file_sha256": "3eb40f0ab1b5e806d006b0f31960c6fb7667f25bf446b6d3d18d2f166ceba499",
+  "proposal_id": "S3C_ARMB_18",
+  "proposal_index": 18,
+  "rule_id": null,
+  "temperature": 0.7,
+  "top_p": 0.9,
+  "verdict": "REJECTED"
+}

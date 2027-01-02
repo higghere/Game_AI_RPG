@@ -1,0 +1,313 @@
+{
+  "all_layers_on_gpu": true,
+  "arm_a_chat_sha256": "a308157e49e080e057759f7c0aab5eab13f9f3468ef500184508eae94b7a40a7",
+  "arm_b_chat_sha256": "7f71ce8dd5587894dc5567de1db6cbcf6b4cfbb82fe942c37dd5990dc19a4be3",
+  "cache_type_k": "f16",
+  "cache_type_v": "f16",
+  "ctx_size": 8192,
+  "driver_path": "experiments/run_proposer_stage3d.py",
+  "driver_sha256": "179424bd060b84e827aa45757e867258da54fbfc93eb16e9498eaf2c6a39dd25",
+  "final_g1_pass": 10,
+  "first_attempt_g1_pass": 10,
+  "first_attempt_truncations": 0,
+  "gbnf_sha256": "8f828f0b2efca0548656a96300086eb18e0b65a581660a6df3d1f223d7678858",
+  "gpu_offload_lines": [
+    "0.02.569.496 I load_tensors: offloading 47 repeating layers to GPU",
+    "0.02.569.496 I load_tensors: offloaded 49/49 layers to GPU",
+    "0.02.569.501 I load_tensors:        CUDA0 model buffer size =  8148.38 MiB",
+    "0.06.113.015 I llama_kv_cache:      CUDA0 KV buffer size =  1536.00 MiB",
+    "0.06.126.928 I sched_reserve:      CUDA0 compute buffer size =    92.01 MiB"
+  ],
+  "layers_offloaded": "49/49",
+  "locked_commit": "92e5e8251deac8d4be92a2489b57f5d404c0747c",
+  "max_ctx_used": 3047,
+  "mean_tps_first_attempt": 47.59,
+  "mode": "stage3d_pilot",
+  "model_path": "C:\\Users\\VANSH\\llama\\models\\Qwen2.5-14B-Instruct-Q4_K_M.gguf",
+  "model_sha256": "e47ad95dad6ff848b431053b375adb5d39321290ea2c638682577dafca87c008",
+  "n_parallel": 1,
+  "n_predict": 2048,
+  "nvidia_smi_samples": [
+    "9956 MiB, 12227 MiB, 29 %",
+    "9968 MiB, 12227 MiB, 98 %"
+  ],
+  "params_v6_sha256": "7046cd3ed91bfaf3585604f28e30e693beeb1f7cc8ace7c5dfbddc3feb261125",
+  "prompt_file_sha256": "d37b1448ba2c5d8f7d5062cffd31f1361b4430832dd77a74fb5f0bebe1119fad",
+  "quantized_kv_second_diff": false,
+  "records": [
+    {
+      "attempts": [
+        {
+          "attempt": 0,
+          "g1_passed": true,
+          "g1_reason_code": "OK",
+          "predicted_n": 271,
+          "prompt_n": 2454,
+          "raw_output": "{\"rule_id\": \"LLM_HUNGER_THRESHOLD_ADJUST\", \"name\": \"Hunger Threshold Adjustment for Energy Management\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": {\"entity_type\": \"agent\", \"limit\": 6, \"shuffle\": true}, \"preconditions\": [{\"op\": \"AND\", \"left\": {\"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"50.000000\"}}, \"right\": {\"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"10.000000\"}}}], \"effects\": [{\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-5.000000\"}}]}",
+          "seed": 20274101,
+          "stop_type": "eos",
+          "total_ctx_used": 2725,
+          "tps": 48.89,
+          "truncated": false,
+          "wall_seconds": 6.802
+        }
+      ],
+      "base_seed": 20274101,
+      "final_g1": true,
+      "final_truncated": false,
+      "first_attempt_g1": true,
+      "first_attempt_stop": "eos",
+      "index": 1,
+      "max_ctx_used": 2725,
+      "n_attempts": 1
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 0,
+          "g1_passed": true,
+          "g1_reason_code": "OK",
+          "predicted_n": 263,
+          "prompt_n": 2454,
+          "raw_output": "{\"rule_id\": \"LLM_HUNGER_THRESHOLD_ADJ\", \"name\": \"Adjust Hunger Threshold for Starvation Prevention\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": {\"entity_type\": \"agent\", \"limit\": 3, \"shuffle\": true}, \"preconditions\": [], \"effects\": [{\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-5.000000\"}}, {\"op\": \"IF\", \"condition\": {\"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"20.000000\"}}, \"then\": [{\"op\": \"SET_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\", \"value\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"40.000000\"}}]}]}",
+          "seed": 20274102,
+          "stop_type": "eos",
+          "total_ctx_used": 2717,
+          "tps": 47.64,
+          "truncated": false,
+          "wall_seconds": 6.691
+        }
+      ],
+      "base_seed": 20274102,
+      "final_g1": true,
+      "final_truncated": false,
+      "first_attempt_g1": true,
+      "first_attempt_stop": "eos",
+      "index": 2,
+      "max_ctx_used": 2717,
+      "n_attempts": 1
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 0,
+          "g1_passed": true,
+          "g1_reason_code": "OK",
+          "predicted_n": 576,
+          "prompt_n": 2454,
+          "raw_output": "{\"rule_id\": \"LLM_NEWBORN_FEEDING_PRIORITY\", \"name\": \"Newborn Agents Prioritize Feeding\", \"version\": \"1.0.0\", \"priority\": 45, \"spatial_partitioned\": true, \"target_selector\": {\"entity_type\": \"agent\", \"limit\": 6, \"shuffle\": true}, \"preconditions\": [{\"op\": \"AND\", \"left\": {\"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}}, \"right\": {\"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"50.000000\"}}}], \"effects\": [{\"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"cell_entities\", \"entity_type\": \"autotroph\", \"filter\": {\"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"candidate\", \"property\": \"biomass\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.000000\"}}, \"order_by\": \"biomass\", \"order_direction\": \"DESC\", \"max_scan\": 12, \"limit\": 1}, {\"op\": \"IF\", \"condition\": {\"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"then\": [{\"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"biomass\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-10.000000\"}}, {\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"40.000000\"}}, {\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-40.000000\"}}]}]}",
+          "seed": 20274103,
+          "stop_type": "eos",
+          "total_ctx_used": 3030,
+          "tps": 47.45,
+          "truncated": false,
+          "wall_seconds": 13.291
+        }
+      ],
+      "base_seed": 20274103,
+      "final_g1": true,
+      "final_truncated": false,
+      "first_attempt_g1": true,
+      "first_attempt_stop": "eos",
+      "index": 3,
+      "max_ctx_used": 3030,
+      "n_attempts": 1
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 0,
+          "g1_passed": true,
+          "g1_reason_code": "OK",
+          "predicted_n": 210,
+          "prompt_n": 2454,
+          "raw_output": "{\"rule_id\": \"LLM_HUNGER_SLOW_DOWN\", \"name\": \"Hunger Slows Down Agents\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": {\"entity_type\": \"agent\", \"limit\": 5, \"shuffle\": true}, \"preconditions\": [], \"effects\": [{\"op\": \"IF\", \"condition\": {\"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"50.000000\"}}, \"then\": [{\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-1.000000\"}}]}]}",
+          "seed": 20274104,
+          "stop_type": "eos",
+          "total_ctx_used": 2664,
+          "tps": 48.87,
+          "truncated": false,
+          "wall_seconds": 5.453
+        }
+      ],
+      "base_seed": 20274104,
+      "final_g1": true,
+      "final_truncated": false,
+      "first_attempt_g1": true,
+      "first_attempt_stop": "eos",
+      "index": 4,
+      "max_ctx_used": 2664,
+      "n_attempts": 1
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 0,
+          "g1_passed": true,
+          "g1_reason_code": "OK",
+          "predicted_n": 445,
+          "prompt_n": 2454,
+          "raw_output": "{\"rule_id\": \"LLM_HUNGER_BURST\", \"name\": \"Hunger Burst for Starvation Prevention\", \"version\": \"1.0.0\", \"priority\": 45, \"spatial_partitioned\": true, \"target_selector\": {\"entity_type\": \"agent\", \"limit\": 8, \"shuffle\": true}, \"preconditions\": [], \"effects\": [{\"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"cell_entities\", \"entity_type\": \"autotroph\", \"filter\": {\"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"biomass\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.500000\"}},\"order_by\": \"biomass\", \"order_direction\": \"DESC\", \"max_scan\": 2, \"limit\": 1}, {\"op\": \"IF\", \"condition\": {\"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"then\": [{\"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"biomass\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-0.500000\"}}, {\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"20.000000\"}}, {\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-30.000000\"}}]}]}",
+          "seed": 20274105,
+          "stop_type": "eos",
+          "total_ctx_used": 2899,
+          "tps": 47.25,
+          "truncated": false,
+          "wall_seconds": 10.568
+        }
+      ],
+      "base_seed": 20274105,
+      "final_g1": true,
+      "final_truncated": false,
+      "first_attempt_g1": true,
+      "first_attempt_stop": "eos",
+      "index": 5,
+      "max_ctx_used": 2899,
+      "n_attempts": 1
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 0,
+          "g1_passed": true,
+          "g1_reason_code": "OK",
+          "predicted_n": 457,
+          "prompt_n": 2454,
+          "raw_output": "{\"rule_id\": \"LLM_HUNGER_REDUCTION_ON_EATING\", \"name\": \"Reduce Hunger When Eating\", \"version\": \"1.0.0\", \"priority\": 45, \"spatial_partitioned\": true, \"target_selector\": {\"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": true}, \"preconditions\": [{\"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"20.000000\"}}], \"effects\": [{\"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"cell_entities\", \"entity_type\": \"autotroph\", \"filter\": {\"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"candidate\", \"property\": \"biomass\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"10.000000\"}}, \"order_by\": \"biomass\", \"order_direction\": \"DESC\", \"max_scan\": 12, \"limit\": 1}, {\"op\": \"IF\", \"condition\": {\"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"then\": [{\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-40.000000\"}}, {\"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"biomass\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-10.000000\"}}]}]}",
+          "seed": 20274106,
+          "stop_type": "eos",
+          "total_ctx_used": 2911,
+          "tps": 46.8,
+          "truncated": false,
+          "wall_seconds": 10.941
+        }
+      ],
+      "base_seed": 20274106,
+      "final_g1": true,
+      "final_truncated": false,
+      "first_attempt_g1": true,
+      "first_attempt_stop": "eos",
+      "index": 6,
+      "max_ctx_used": 2911,
+      "n_attempts": 1
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 0,
+          "g1_passed": true,
+          "g1_reason_code": "OK",
+          "predicted_n": 444,
+          "prompt_n": 2454,
+          "raw_output": "{\"rule_id\": \"LLM_STARVATION_PREVENTION\", \"name\": \"Starvation Prevention Measure\", \"version\": \"1.0.0\", \"priority\": 50, \"spatial_partitioned\": true, \"target_selector\": {\"entity_type\": \"agent\", \"limit\": 8, \"shuffle\": true}, \"preconditions\": [], \"effects\": [{\"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"cell_entities\", \"entity_type\": \"autotroph\", \"filter\": {\"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"biomass\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.100000\"}},\"order_by\": \"biomass\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 1}, {\"op\": \"IF\", \"condition\": {\"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"then\": [{\"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"biomass\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-10.000000\"}}, {\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"40.000000\"}}, {\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-40.000000\"}}]}]}",
+          "seed": 20274107,
+          "stop_type": "eos",
+          "total_ctx_used": 2898,
+          "tps": 46.29,
+          "truncated": false,
+          "wall_seconds": 10.78
+        }
+      ],
+      "base_seed": 20274107,
+      "final_g1": true,
+      "final_truncated": false,
+      "first_attempt_g1": true,
+      "first_attempt_stop": "eos",
+      "index": 7,
+      "max_ctx_used": 2898,
+      "n_attempts": 1
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 0,
+          "g1_passed": true,
+          "g1_reason_code": "OK",
+          "predicted_n": 593,
+          "prompt_n": 2454,
+          "raw_output": "{\"rule_id\": \"LLM_HUNGER_RELIEF_FOR_STARVING_AGENTS\", \"name\": \"Hunger Relief for Starving Agents via Minor Autotroph Consumption\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": {\"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": true}, \"preconditions\": [{\"op\": \"AND\", \"left\": {\"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"20.000000\"}}, \"right\": {\"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"60.000000\"}}}], \"effects\": [{\"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"cell_entities\", \"entity_type\": \"autotroph\", \"filter\": {\"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"candidate\", \"property\": \"biomass\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.500000\"}}, \"order_by\": \"biomass\", \"order_direction\": \"ASC\", \"max_scan\": 12, \"limit\": 1}, {\"op\": \"IF\", \"condition\": {\"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"then\": [{\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"2.500000\"}}, {\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-2.500000\"}}, {\"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"biomass\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-0.500000\"}}]}]}",
+          "seed": 20274108,
+          "stop_type": "eos",
+          "total_ctx_used": 3047,
+          "tps": 48.31,
+          "truncated": false,
+          "wall_seconds": 13.452
+        }
+      ],
+      "base_seed": 20274108,
+      "final_g1": true,
+      "final_truncated": false,
+      "first_attempt_g1": true,
+      "first_attempt_stop": "eos",
+      "index": 8,
+      "max_ctx_used": 3047,
+      "n_attempts": 1
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 0,
+          "g1_passed": true,
+          "g1_reason_code": "OK",
+          "predicted_n": 448,
+          "prompt_n": 2454,
+          "raw_output": "{\"rule_id\": \"LLM_HUNGER_STAGNATION_PREVENTION\", \"name\": \"Hunger Stagnation Prevention\", \"version\": \"1.0.0\", \"priority\": 45, \"spatial_partitioned\": true, \"target_selector\": {\"entity_type\": \"agent\", \"limit\": 3, \"shuffle\": true}, \"preconditions\": [], \"effects\": [{\"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"cell_entities\", \"entity_type\": \"autotroph\", \"filter\": {\"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"biomass\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"1.000000\"}}, \"order_by\": \"biomass\", \"order_direction\": \"DESC\", \"max_scan\": 5, \"limit\": 1}, {\"op\": \"IF\", \"condition\": {\"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"then\": [{\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-10.000000\"}}, {\"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"biomass\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-1.000000\"}}, {\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"1.000000\"}}]}]}",
+          "seed": 20274109,
+          "stop_type": "eos",
+          "total_ctx_used": 2902,
+          "tps": 45.83,
+          "truncated": false,
+          "wall_seconds": 10.948
+        }
+      ],
+      "base_seed": 20274109,
+      "final_g1": true,
+      "final_truncated": false,
+      "first_attempt_g1": true,
+      "first_attempt_stop": "eos",
+      "index": 9,
+      "max_ctx_used": 2902,
+      "n_attempts": 1
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 0,
+          "g1_passed": true,
+          "g1_reason_code": "OK",
+          "predicted_n": 451,
+          "prompt_n": 2454,
+          "raw_output": "{\"rule_id\": \"LLM_AVOID_STARVATION_EARLY_AGE\", \"name\": \"Reduce Starvation Deaths by Early Age Avoidance\", \"version\": \"1.0.0\", \"priority\": 55, \"spatial_partitioned\": true, \"target_selector\": {\"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": true}, \"preconditions\": [], \"effects\": [{\"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"cell_entities\", \"entity_type\": \"agent\", \"filter\": {\"op\": \"AND\", \"left\": {\"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}}, \"right\": {\"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"20.000000\"}}}, \"order_by\": \"energy\", \"order_direction\": \"ASC\", \"max_scan\": 3, \"limit\": 1}, {\"op\": \"IF\", \"condition\": {\"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"then\": [{\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\"}}, {\"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-10.000000\"}}]}]}",
+          "seed": 20274110,
+          "stop_type": "eos",
+          "total_ctx_used": 2905,
+          "tps": 48.55,
+          "truncated": false,
+          "wall_seconds": 10.462
+        }
+      ],
+      "base_seed": 20274110,
+      "final_g1": true,
+      "final_truncated": false,
+      "first_attempt_g1": true,
+      "first_attempt_stop": "eos",
+      "index": 10,
+      "max_ctx_used": 2905,
+      "n_attempts": 1
+    }
+  ],
+  "seeds": [
+    20274101,
+    20274102,
+    20274103,
+    20274104,
+    20274105,
+    20274106,
+    20274107,
+    20274108,
+    20274109,
+    20274110
+  ],
+  "temperature": 0.7,
+  "top_p": 0.9
+}

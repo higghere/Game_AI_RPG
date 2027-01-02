@@ -1,0 +1,123 @@
+{
+  "arm": "B",
+  "attempts": [
+    {
+      "attempt": 0,
+      "failing_code": "UNBACKED_ENERGY_INJECTION",
+      "failing_details": {
+        "credit_vars": [
+          "target"
+        ],
+        "debit_vars": []
+      },
+      "failing_gate": "G2_POLICY",
+      "parsed_rule_ast_hash": "7ffd9a29e27acc39723eae1ff080d53b7f3685dc3d292395a38de08ec15d667a",
+      "predicted_n": 291,
+      "prompt_n": 2471,
+      "prompt_sha256": "7f71ce8dd5587894dc5567de1db6cbcf6b4cfbb82fe942c37dd5990dc19a4be3",
+      "raw_output": "{\"rule_id\": \"LLM_NEWBORN_NUTRITION_BONUS\", \"name\": \"Newborn Energy Boost for Reduced Starvation Mortality\", \"version\": \"1.0.0\", \"priority\": 45, \"spatial_partitioned\": true, \"target_selector\": {\"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": true}, \"preconditions\": [], \"effects\": [{\"op\": \"IF\", \"condition\": {\"op\": \"AND\", \"left\": {\"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}}, \"right\": {\"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"50.000000\"}}}, \"then\": [{\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"5.000000\"}}], \"else\": []}]}",
+      "seed": 20274016,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 1,
+      "failing_code": "UNBACKED_ENERGY_INJECTION",
+      "failing_details": {
+        "credit_vars": [
+          "target"
+        ],
+        "debit_vars": []
+      },
+      "failing_gate": "G2_POLICY",
+      "parsed_rule_ast_hash": "f7b568543e7048ca71b9a77a6ba757c19a715b19eb822b0223126b564f0112ee",
+      "predicted_n": 341,
+      "prompt_n": 2825,
+      "prompt_sha256": "04d5cc394bb51613aa0a779edca4326d7a91c077e23091b869b9961c182c6ad0",
+      "raw_output": "{\"rule_id\": \"LLM_NEWBORN_NUTRITION_BONUS\", \"name\": \"Newborn Energy Boost for Reduced Starvation Mortality\", \"version\": \"1.0.0\", \"priority\": 45, \"spatial_partitioned\": true, \"target_selector\": {\"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": true}, \"preconditions\": [], \"effects\": [{\"op\": \"IF\", \"condition\": {\"op\": \"AND\", \"left\": {\"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}}, \"right\": {\"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"50.000000\"}}}, \"then\": [{\"op\": \"CONSUME_RESOURCE\", \"pool\": \"soil_minerals\", \"amount\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"5.000000\"}}, {\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"5.000000\"}}], \"else\": []}]}",
+      "seed": 20274116,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 2,
+      "failing_code": "UNBACKED_ENERGY_INJECTION",
+      "failing_details": {
+        "credit_vars": [
+          "target"
+        ],
+        "debit_vars": [
+          "target"
+        ]
+      },
+      "failing_gate": "G2_POLICY",
+      "parsed_rule_ast_hash": "25f10f3829bbaed7eab55a518fd167239e55d62f241586eaa3adccf0c5c85d33",
+      "predicted_n": 445,
+      "prompt_n": 2875,
+      "prompt_sha256": "72b6ce9a6fcecd67eb033327b5894b31038354c165e7347100fb13168af584ca",
+      "raw_output": "{\"rule_id\": \"LLM_NEWBORN_NUTRITION_BONUS\", \"name\": \"Newborn Energy Boost for Reduced Starvation Mortality\", \"version\": \"1.0.0\", \"priority\": 45, \"spatial_partitioned\": true, \"target_selector\": {\"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": true}, \"preconditions\": [], \"effects\": [{\"op\": \"IF\", \"condition\": {\"op\": \"AND\", \"left\": {\"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}}, \"right\": {\"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"50.000000\"}}}, \"then\": [{\"op\": \"CONSUME_RESOURCE\", \"pool\": \"soil_minerals\", \"amount\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"5.000000\"}}, {\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-5.000000\"}}, {\"op\": \"CONSUME_RESOURCE\", \"pool\": \"soil_minerals\", \"amount\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"10.000000\"}}, {\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"10.000000\"}}], \"else\": []}]}",
+      "seed": 20274216,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 3,
+      "failing_code": "UNBACKED_ENERGY_INJECTION",
+      "failing_details": {
+        "credit_vars": [
+          "target"
+        ],
+        "debit_vars": []
+      },
+      "failing_gate": "G2_POLICY",
+      "parsed_rule_ast_hash": "3b731c4e5195cbcb0f70886ffe7b8e4de1b2c92e9262ca3a1f7269e5b3a6dcd9",
+      "predicted_n": 343,
+      "prompt_n": 2980,
+      "prompt_sha256": "9f20f05ed3df45c4d0e712d2e32e5ff36bf80367c6306c0e6f049a040733a16f",
+      "raw_output": "{\"rule_id\": \"LLM_NEWBORN_NUTRITION_BONUS\", \"name\": \"Newborn Energy Boost for Reduced Starvation Mortality\", \"version\": \"1.0.0\", \"priority\": 45, \"spatial_partitioned\": true, \"target_selector\": {\"entity_type\": \"agent\", \"limit\": 12, \"shuffle\": true}, \"preconditions\": [], \"effects\": [{\"op\": \"IF\", \"condition\": {\"op\": \"AND\", \"left\": {\"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"age_ticks\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"365\"}}, \"right\": {\"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"50.000000\"}}}, \"then\": [{\"op\": \"CONSUME_RESOURCE\", \"pool\": \"soil_minerals\", \"amount\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"15.000000\"}}, {\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"10.000000\"}}], \"else\": []}]}",
+      "seed": 20274316,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    }
+  ],
+  "base_prompt_sha256": "7f71ce8dd5587894dc5567de1db6cbcf6b4cfbb82fe942c37dd5990dc19a4be3",
+  "base_seed": 20274016,
+  "cache_type_k": "f16",
+  "cache_type_v": "f16",
+  "ctx_size": 8192,
+  "duplicate_exact_of": null,
+  "duplicate_label_free_of": null,
+  "evaluation_summary": {
+    "G1_SCHEMA_PARSE": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G2_POLICY": {
+      "passed": false,
+      "reason_code": "UNBACKED_ENERGY_INJECTION"
+    }
+  },
+  "failing_code": "UNBACKED_ENERGY_INJECTION",
+  "failing_gate": "G2_POLICY",
+  "grammar_sha256": "8f828f0b2efca0548656a96300086eb18e0b65a581660a6df3d1f223d7678858",
+  "human_review": null,
+  "is_duplicate_exact": false,
+  "is_duplicate_label_free": false,
+  "label_free_ast_hash": null,
+  "model_sha256": "e47ad95dad6ff848b431053b375adb5d39321290ea2c638682577dafca87c008",
+  "n_attempts": 4,
+  "n_predict": 2048,
+  "params_v6_sha256": "7046cd3ed91bfaf3585604f28e30e693beeb1f7cc8ace7c5dfbddc3feb261125",
+  "parsed_rule_ast_hash": null,
+  "prompt_file_sha256": "d37b1448ba2c5d8f7d5062cffd31f1361b4430832dd77a74fb5f0bebe1119fad",
+  "proposal_id": "S3D_ARMB_16",
+  "proposal_index": 16,
+  "rule_id": null,
+  "temperature": 0.7,
+  "top_p": 0.9,
+  "verdict": "REJECTED"
+}

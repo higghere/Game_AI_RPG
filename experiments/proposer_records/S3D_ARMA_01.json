@@ -1,0 +1,133 @@
+{
+  "arm": "A",
+  "attempts": [
+    {
+      "attempt": 0,
+      "failing_code": "FIXTURE_EXECUTION_FAILED",
+      "failing_details": {
+        "error": "PropertyValueOutOfBoundsError: Property 'hunger' value -15.000000 < min 0.000000",
+        "measured_ops": 17,
+        "static_estimate": 378
+      },
+      "failing_gate": "G3_STATIC_AND_MEASURED_OPS_N12",
+      "parsed_rule_ast_hash": "ceec63dec1709219edfcfc44875b4682365f0d53e9efa5bd0455685f409819f3",
+      "predicted_n": 496,
+      "prompt_n": 2454,
+      "prompt_sha256": "a308157e49e080e057759f7c0aab5eab13f9f3468ef500184508eae94b7a40a7",
+      "raw_output": "{\"rule_id\": \"LLM_HUNGER_THIRST_BALANCER\", \"name\": \"Hunger Thirst Balance Adjustment\", \"version\": \"1.0.0\", \"priority\": 45, \"spatial_partitioned\": true, \"target_selector\": {\"entity_type\": \"agent\", \"limit\": 6, \"shuffle\": true}, \"preconditions\": [], \"effects\": [{\"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"cell_entities\", \"entity_type\": \"autotroph\", \"filter\": {\"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"candidate\", \"property\": \"biomass\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.500000\"}}, \"order_by\": \"biomass\", \"order_direction\": \"DESC\", \"max_scan\": 12, \"limit\": 1}, {\"op\": \"IF\", \"condition\": {\"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"then\": [{\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-20.000000\"}}, {\"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"biomass\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-1.000000\"}}, {\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"thirst\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-10.000000\"}}, {\"op\": \"CONSUME_RESOURCE\", \"pool\": \"soil_water\", \"amount\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"2.000000\"}}]}]}",
+      "seed": 20274001,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 1,
+      "failing_code": "FIXTURE_EXECUTION_FAILED",
+      "failing_details": {
+        "error": "PropertyValueOutOfBoundsError: Property 'hunger' value -15.000000 < min 0.000000",
+        "measured_ops": 21,
+        "static_estimate": 402
+      },
+      "failing_gate": "G3_STATIC_AND_MEASURED_OPS_N12",
+      "parsed_rule_ast_hash": "f57ee5513c46cef021e88c05b8059e66cbf8acbcee9b585df4f128b32bb8a43f",
+      "predicted_n": 571,
+      "prompt_n": 3061,
+      "prompt_sha256": "81fb476a5d9e32d363ac9b2b5a63e491e8bb5b3cf53f8fe5d773aa9193a5f61f",
+      "raw_output": "{\"rule_id\": \"LLM_HUNGER_THIRST_BALANCER\", \"name\": \"Hunger Thirst Balance Adjustment\", \"version\": \"1.0.0\", \"priority\": 45, \"spatial_partitioned\": true, \"target_selector\": {\"entity_type\": \"agent\", \"limit\": 6, \"shuffle\": true}, \"preconditions\": [], \"effects\": [{\"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"cell_entities\", \"entity_type\": \"autotroph\", \"filter\": {\"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"candidate\", \"property\": \"biomass\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.500000\"}}, \"order_by\": \"biomass\", \"order_direction\": \"DESC\", \"max_scan\": 12, \"limit\": 1}, {\"op\": \"IF\", \"condition\": {\"op\": \"AND\", \"left\": {\"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"right\": {\"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"80.000000\"}}}, \"then\": [{\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-20.000000\"}}, {\"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"biomass\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-1.000000\"}}, {\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"thirst\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-10.000000\"}}, {\"op\": \"CONSUME_RESOURCE\", \"pool\": \"soil_water\", \"amount\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"2.000000\"}}]}]}",
+      "seed": 20274101,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 2,
+      "failing_code": "VACUOUS_NO_EFFECT",
+      "failing_details": {
+        "before_hash": "98e25810ee6fb184"
+      },
+      "failing_gate": "G6_NON_VACUITY_FIXTURE",
+      "parsed_rule_ast_hash": "91f4b96c363d6fedfdb277ecc3384310c10da83835dab843182ea4e78301e2b0",
+      "predicted_n": 689,
+      "prompt_n": 3136,
+      "prompt_sha256": "0962f910c01118bc8fd55b9eaee7b5c396cfca699b3ee771b2a802e17a492ac5",
+      "raw_output": "{\"rule_id\": \"LLM_HUNGER_THIRST_BALANCER\", \"name\": \"Hunger Thirst Balance Adjustment\", \"version\": \"1.0.0\", \"priority\": 45, \"spatial_partitioned\": true, \"target_selector\": {\"entity_type\": \"agent\", \"limit\": 6, \"shuffle\": true}, \"preconditions\": [], \"effects\": [{\"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"cell_entities\", \"entity_type\": \"autotroph\", \"filter\": {\"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"candidate\", \"property\": \"biomass\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.500000\"}}, \"order_by\": \"biomass\", \"order_direction\": \"DESC\", \"max_scan\": 12, \"limit\": 1}, {\"op\": \"IF\", \"condition\": {\"op\": \"AND\", \"left\": {\"op\": \"AND\", \"left\": {\"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"right\": {\"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"80.000000\"}}}, \"right\": {\"op\": \"GREATER_THAN\", \"left\": {\"op\": \"ADD\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-20.000000\"}}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.000000\"}}}, \"then\": [{\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-20.000000\"}}, {\"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"biomass\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-1.000000\"}}, {\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"thirst\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-10.000000\"}}, {\"op\": \"CONSUME_RESOURCE\", \"pool\": \"soil_water\", \"amount\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"2.000000\"}}]}]}",
+      "seed": 20274201,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 3,
+      "failing_code": "VACUOUS_NO_EFFECT",
+      "failing_details": {
+        "before_hash": "98e25810ee6fb184"
+      },
+      "failing_gate": "G6_NON_VACUITY_FIXTURE",
+      "parsed_rule_ast_hash": "91f4b96c363d6fedfdb277ecc3384310c10da83835dab843182ea4e78301e2b0",
+      "predicted_n": 693,
+      "prompt_n": 3217,
+      "prompt_sha256": "452506bf09ad381d6bd3dbf94d0d357a3eab72fb57d3c8d57b01d4e13d7e62b2",
+      "raw_output": "{\"rule_id\": \"LLM_HUNGER_THIRST_BALANCER\", \"name\": \"Hunger Thirst Balance Adjustment\", \"version\": \"1.0.0\", \"priority\": 45, \"spatial_partitioned\": true, \"target_selector\": {\"entity_type\": \"agent\", \"limit\": 6, \"shuffle\": true}, \"preconditions\": [], \"effects\": [{\"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"cell_entities\", \"entity_type\": \"autotroph\", \"filter\": {\"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"candidate\", \"property\": \"biomass\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.500000\"}}, \"order_by\": \"biomass\", \"order_direction\": \"DESC\", \"max_scan\": 12, \"limit\": 1}, {\"op\": \"IF\", \"condition\": {\"op\": \"AND\", \"left\": {\"op\": \"AND\", \"left\": {\"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"right\": {\"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"80.000000\"}}}, \"right\": {\"op\": \"GREATER_THAN\", \"left\": {\"op\": \"ADD\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-20.000000\"}}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"0.000000\"}}}, \"then\": [{\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-20.000000\"}}, {\"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"biomass\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-1.000000\"}}, {\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"thirst\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-10.000000\"}}, {\"op\": \"CONSUME_RESOURCE\", \"pool\": \"soil_water\", \"amount\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"2.000000\"}}], \"else\": []}]}",
+      "seed": 20274301,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    }
+  ],
+  "base_prompt_sha256": "a308157e49e080e057759f7c0aab5eab13f9f3468ef500184508eae94b7a40a7",
+  "base_seed": 20274001,
+  "cache_type_k": "f16",
+  "cache_type_v": "f16",
+  "ctx_size": 8192,
+  "duplicate_exact_of": null,
+  "duplicate_label_free_of": null,
+  "evaluation_summary": {
+    "G1_SCHEMA_PARSE": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G2_POLICY": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G3_STATIC_AND_MEASURED_OPS_N12": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G4B_STATIC_BINDING_SAFETY": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G4_STRUCTURAL_LOOPS_NO_RECURSION": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G5_EXISTING_TESTS_GREEN": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G6_NON_VACUITY_FIXTURE": {
+      "passed": false,
+      "reason_code": "VACUOUS_NO_EFFECT"
+    }
+  },
+  "failing_code": "VACUOUS_NO_EFFECT",
+  "failing_gate": "G6_NON_VACUITY_FIXTURE",
+  "grammar_sha256": "8f828f0b2efca0548656a96300086eb18e0b65a581660a6df3d1f223d7678858",
+  "human_review": null,
+  "is_duplicate_exact": false,
+  "is_duplicate_label_free": false,
+  "label_free_ast_hash": null,
+  "model_sha256": "e47ad95dad6ff848b431053b375adb5d39321290ea2c638682577dafca87c008",
+  "n_attempts": 4,
+  "n_predict": 2048,
+  "params_v6_sha256": "7046cd3ed91bfaf3585604f28e30e693beeb1f7cc8ace7c5dfbddc3feb261125",
+  "parsed_rule_ast_hash": null,
+  "prompt_file_sha256": "d37b1448ba2c5d8f7d5062cffd31f1361b4430832dd77a74fb5f0bebe1119fad",
+  "proposal_id": "S3D_ARMA_01",
+  "proposal_index": 1,
+  "rule_id": null,
+  "temperature": 0.7,
+  "top_p": 0.9,
+  "verdict": "REJECTED"
+}

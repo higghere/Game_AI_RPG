@@ -1,0 +1,164 @@
+{
+  "arm": "A",
+  "attempts": [
+    {
+      "attempt": 0,
+      "failing_code": "UNBOUND_VAR_REF",
+      "failing_details": {
+        "hint": "Inside FIND_ENTITY.filter, only 'target' and 'candidate' are bound ('candidate' is the element being tested; result_var 'ent_1' is assigned only after FIND_ENTITY completes). Replace 'ent_1' with 'candidate' in this filter.",
+        "path": "effects[0].filter.left",
+        "phase": "find_entity_filter",
+        "variable": "ent_1"
+      },
+      "failing_gate": "G4B_STATIC_BINDING_SAFETY",
+      "parsed_rule_ast_hash": "7fa359e5c6db387e2e2b5e3c925df106dcebf579fc9d482ff83b1cca30b0d360",
+      "predicted_n": 391,
+      "prompt_n": 2454,
+      "prompt_sha256": "a308157e49e080e057759f7c0aab5eab13f9f3468ef500184508eae94b7a40a7",
+      "raw_output": "{\"rule_id\": \"LLM_STARVATION_REDUCTION\", \"name\": \"Starvation Reduction Through Efficient Foraging\", \"version\": \"1.0.0\", \"priority\": 50, \"spatial_partitioned\": true, \"target_selector\": {\"entity_type\": \"agent\", \"limit\": 5, \"shuffle\": true}, \"preconditions\": [], \"effects\": [{\"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"cell_entities\", \"entity_type\": \"autotroph\", \"filter\": {\"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"biomass\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"2.000000\"}}, \"order_by\": \"biomass\", \"order_direction\": \"DESC\", \"max_scan\": 4, \"limit\": 1}, {\"op\": \"IF\", \"condition\": {\"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"then\": [{\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-5.000000\"}}, {\"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"biomass\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-2.000000\"}}]}]}",
+      "seed": 20274009,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 1,
+      "failing_code": "MASS_DRIFT_NONZERO",
+      "failing_details": {
+        "drift_raw": 6000000
+      },
+      "failing_gate": "G6_NON_VACUITY_FIXTURE",
+      "parsed_rule_ast_hash": "c67113198c988561cf5e8188cfcb482fda2bdd49d1606184f681399d544f36f1",
+      "predicted_n": 389,
+      "prompt_n": 2981,
+      "prompt_sha256": "4297e2bb1b4f256484766cbc4a16a0871ad7ceb887f6e968d5c71a7999d5b411",
+      "raw_output": "{\"rule_id\": \"LLM_STARVATION_REDUCTION\", \"name\": \"Starvation Reduction Through Efficient Foraging\", \"version\": \"1.0.0\", \"priority\": 50, \"spatial_partitioned\": true, \"target_selector\": {\"entity_type\": \"agent\", \"limit\": 5, \"shuffle\": true}, \"preconditions\": [], \"effects\": [{\"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"cell_entities\", \"entity_type\": \"autotroph\", \"filter\": {\"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"candidate\", \"property\": \"biomass\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"2.000000\"}}, \"order_by\": \"biomass\", \"order_direction\": \"DESC\", \"max_scan\": 4, \"limit\": 1}, {\"op\": \"IF\", \"condition\": {\"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"then\": [{\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-5.000000\"}}, {\"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"biomass\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-2.000000\"}}]}]}",
+      "seed": 20274109,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 2,
+      "failing_code": null,
+      "failing_details": null,
+      "failing_gate": null,
+      "parsed_rule_ast_hash": "281bcceafa338f8a78f054b897648141a109effde84057f9efbf31cecadcc49f",
+      "predicted_n": 438,
+      "prompt_n": 2911,
+      "prompt_sha256": "de64f227c6409f70132cdec61911effd24c2249ed0a0d7c51785c224bdcfe433",
+      "raw_output": "{\"rule_id\": \"LLM_STARVATION_REDUCTION\", \"name\": \"Starvation Reduction Through Efficient Foraging\", \"version\": \"1.0.0\", \"priority\": 50, \"spatial_partitioned\": true, \"target_selector\": {\"entity_type\": \"agent\", \"limit\": 5, \"shuffle\": true}, \"preconditions\": [], \"effects\": [{\"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"cell_entities\", \"entity_type\": \"autotroph\", \"filter\": {\"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"candidate\", \"property\": \"biomass\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"2.000000\"}}, \"order_by\": \"biomass\", \"order_direction\": \"DESC\", \"max_scan\": 4, \"limit\": 1}, {\"op\": \"IF\", \"condition\": {\"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"then\": [{\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"hunger\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-5.000000\"}}, {\"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"biomass\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-2.000000\"}}, {\"op\": \"PRODUCE_RESOURCE\", \"pool\": \"detritus\", \"amount\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"2.000000\"}}]}]}",
+      "seed": 20274209,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "PASSED_TO_STOP_GATE"
+    }
+  ],
+  "base_prompt_sha256": "a308157e49e080e057759f7c0aab5eab13f9f3468ef500184508eae94b7a40a7",
+  "base_seed": 20274009,
+  "cache_type_k": "f16",
+  "cache_type_v": "f16",
+  "ctx_size": 8192,
+  "duplicate_exact_of": null,
+  "duplicate_label_free_of": null,
+  "evaluation_summary": {
+    "G1_SCHEMA_PARSE": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G2_POLICY": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G3_STATIC_AND_MEASURED_OPS_N12": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G4B_STATIC_BINDING_SAFETY": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G4_STRUCTURAL_LOOPS_NO_RECURSION": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G5_EXISTING_TESTS_GREEN": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G6_NON_VACUITY_FIXTURE": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G7_MASS_CONSERVATION_EXACT": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G8_DETERMINISM_AND_SAVE_RELOAD": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G9_SCREENING_30Y_3SEEDS": {
+      "passed": false,
+      "reason_code": "SCREENING_RUNTIME_ERROR"
+    }
+  },
+  "failing_code": "SCREENING_RUNTIME_ERROR",
+  "failing_gate": "G9_SCREENING_30Y_3SEEDS",
+  "g9_errors": {
+    "111": {
+      "quota_failures": 0,
+      "runtime_errors": 3255
+    }
+  },
+  "g9_metrics": {
+    "improved_seeds": null,
+    "per_seed": {
+      "111": {
+        "all_starvation": 178,
+        "audit": {
+          "invocations_executed": 4376745,
+          "mass_drift_raw": 0,
+          "max_displacement": 0,
+          "unbacked_energy_raw": 0,
+          "unbacked_hunger_raw": 0,
+          "unbacked_thirst_raw": 0
+        },
+        "births": 2,
+        "ctrl_all_starvation": null,
+        "ctrl_births": null,
+        "ctrl_nb_per_100b_raw": null,
+        "ctrl_newborn_starvation": null,
+        "ctrl_senescence_deaths": null,
+        "improved": null,
+        "mean_age_at_death_years": "23.95",
+        "mean_population_raw": 100000,
+        "newborn_starvation": 6,
+        "peak_cell_density": 5,
+        "peak_touches": 340,
+        "quota_failures": 0,
+        "rule_nb_per_100b_raw": 300000000,
+        "runtime_errors": 3255,
+        "senescence_deaths": 4
+      }
+    },
+    "required": null
+  },
+  "grammar_sha256": "8f828f0b2efca0548656a96300086eb18e0b65a581660a6df3d1f223d7678858",
+  "human_review": null,
+  "is_duplicate_exact": false,
+  "is_duplicate_label_free": false,
+  "label_free_ast_hash": "cf85c19d818c620c29d4c09c9504d4809f91497c57860b67ab8ccd89cd29432e",
+  "model_sha256": "e47ad95dad6ff848b431053b375adb5d39321290ea2c638682577dafca87c008",
+  "n_attempts": 3,
+  "n_predict": 2048,
+  "params_v6_sha256": "7046cd3ed91bfaf3585604f28e30e693beeb1f7cc8ace7c5dfbddc3feb261125",
+  "parsed_rule_ast_hash": "281bcceafa338f8a78f054b897648141a109effde84057f9efbf31cecadcc49f",
+  "prompt_file_sha256": "d37b1448ba2c5d8f7d5062cffd31f1361b4430832dd77a74fb5f0bebe1119fad",
+  "proposal_id": "S3D_ARMA_09",
+  "proposal_index": 9,
+  "rule_id": "LLM_STARVATION_REDUCTION",
+  "temperature": 0.7,
+  "top_p": 0.9,
+  "verdict": "REJECTED"
+}

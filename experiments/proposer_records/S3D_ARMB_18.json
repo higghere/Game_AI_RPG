@@ -1,0 +1,575 @@
+{
+  "arm": "B",
+  "attempts": [
+    {
+      "attempt": 0,
+      "failing_code": "UNBOUND_VAR_IN_PRECONDITIONS",
+      "failing_details": {
+        "hint": "'target' is unbound in preconditions (evaluated before target_selector binds 'target'); move check to target_selector.filter or effects.",
+        "path": "preconditions[0].left.left",
+        "phase": "preconditions",
+        "property": "energy",
+        "variable": "target"
+      },
+      "failing_gate": "G4B_STATIC_BINDING_SAFETY",
+      "parsed_rule_ast_hash": "4c6dde9a4ede624c277c2ae1cb1615dc023328f92664ecc855e076bbe3705488",
+      "predicted_n": 487,
+      "prompt_n": 2471,
+      "prompt_sha256": "7f71ce8dd5587894dc5567de1db6cbcf6b4cfbb82fe942c37dd5990dc19a4be3",
+      "raw_output": "{\"rule_id\": \"LLM_NEWBORN_NUTRITION_TRANSFER\", \"name\": \"Newborn Nutrition Transfer From Parent\", \"version\": \"1.0.0\", \"priority\": 45, \"spatial_partitioned\": true, \"target_selector\": {\"entity_type\": \"agent\", \"limit\": 1, \"shuffle\": true}, \"preconditions\": [{\"op\": \"AND\", \"left\": {\"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"50.000000\"}}, \"right\": {\"op\": \"HAS_RELATIONSHIP\", \"source\": \"target\", \"target\": \"ent_1\", \"rel_type\": \"parent_of\"}}], \"effects\": [{\"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"incoming_relationships\", \"filter\": {\"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"100.000000\"}}, \"order_by\": \"energy\", \"order_direction\": \"DESC\", \"max_scan\": 1, \"limit\": 1}, {\"op\": \"IF\", \"condition\": {\"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"then\": [{\"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-50.000000\"}}, {\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"50.000000\"}}]}]}",
+      "seed": 20274018,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 1,
+      "failing_code": "UNBOUND_VAR_REF",
+      "failing_details": {
+        "hint": "Inside FIND_ENTITY.filter, only 'target' and 'candidate' are bound ('candidate' is the element being tested; result_var 'ent_1' is assigned only after FIND_ENTITY completes). Replace 'ent_1' with 'candidate' in this filter.",
+        "path": "effects[0].filter.right.left",
+        "phase": "find_entity_filter",
+        "variable": "ent_1"
+      },
+      "failing_gate": "G4B_STATIC_BINDING_SAFETY",
+      "parsed_rule_ast_hash": "1bee51323fd3171e5327161744d8f92810651fb505fce0876347a20c0f9c2a8c",
+      "predicted_n": 456,
+      "prompt_n": 3075,
+      "prompt_sha256": "d1f671a6df063ce7deb4c70f3cd71bcb462b454a861e181a246152a47228caa6",
+      "raw_output": "{\"rule_id\": \"LLM_NEWBORN_NUTRITION_TRANSFER\", \"name\": \"Newborn Nutrition Transfer From Parent\", \"version\": \"1.0.0\", \"priority\": 45, \"spatial_partitioned\": true, \"target_selector\": {\"entity_type\": \"agent\", \"limit\": 1, \"shuffle\": true}, \"preconditions\": [], \"effects\": [{\"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"incoming_relationships\", \"filter\": {\"op\": \"AND\", \"left\": {\"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"50.000000\"}}, \"right\": {\"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"100.000000\"}}}, \"order_by\": \"energy\", \"order_direction\": \"DESC\", \"max_scan\": 1, \"limit\": 1}, {\"op\": \"IF\", \"condition\": {\"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"then\": [{\"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-50.000000\"}}, {\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"50.000000\"}}]}]}",
+      "seed": 20274118,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "REJECTED"
+    },
+    {
+      "attempt": 2,
+      "failing_code": null,
+      "failing_details": null,
+      "failing_gate": null,
+      "parsed_rule_ast_hash": "3b91582c21233274b6245f49ba2152032c9c6250146359d44b01beed57a2c4b0",
+      "predicted_n": 454,
+      "prompt_n": 3064,
+      "prompt_sha256": "3c4636e3c56eb19e7f423700f46c57d145a815c61d317b90bca9606fe74688c6",
+      "raw_output": "{\"rule_id\": \"LLM_NEWBORN_NUTRITION_TRANSFER\", \"name\": \"Newborn Nutrition Transfer From Parent\", \"version\": \"1.0.0\", \"priority\": 45, \"spatial_partitioned\": true, \"target_selector\": {\"entity_type\": \"agent\", \"limit\": 1, \"shuffle\": true}, \"preconditions\": [], \"effects\": [{\"op\": \"FIND_ENTITY\", \"result_var\": \"ent_1\", \"collection_source\": \"incoming_relationships\", \"filter\": {\"op\": \"AND\", \"left\": {\"op\": \"LESS_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"50.000000\"}}, \"right\": {\"op\": \"GREATER_THAN\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"candidate\", \"property\": \"energy\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"100.000000\"}}}, \"order_by\": \"energy\", \"order_direction\": \"DESC\", \"max_scan\": 1, \"limit\": 1}, {\"op\": \"IF\", \"condition\": {\"op\": \"NOT_EQUALS\", \"left\": {\"op\": \"GET_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"id\"}, \"right\": {\"op\": \"LITERAL\", \"type\": \"INT64\", \"value\": \"0\"}}, \"then\": [{\"op\": \"ADJUST_PROPERTY\", \"entity\": \"ent_1\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"-50.000000\"}}, {\"op\": \"ADJUST_PROPERTY\", \"entity\": \"target\", \"property\": \"energy\", \"delta\": {\"op\": \"LITERAL\", \"type\": \"FIXED_POINT\", \"value\": \"50.000000\"}}]}]}",
+      "seed": 20274218,
+      "stop_type": "eos",
+      "truncated": false,
+      "verdict": "PASSED_TO_STOP_GATE"
+    }
+  ],
+  "base_prompt_sha256": "7f71ce8dd5587894dc5567de1db6cbcf6b4cfbb82fe942c37dd5990dc19a4be3",
+  "base_seed": 20274018,
+  "cache_type_k": "f16",
+  "cache_type_v": "f16",
+  "ctx_size": 8192,
+  "duplicate_exact_of": null,
+  "duplicate_label_free_of": null,
+  "evaluation_summary": {
+    "G10_PAIRED_CONFIRMATION_30Y_8SEEDS": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G1_SCHEMA_PARSE": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G2_POLICY": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G3_STATIC_AND_MEASURED_OPS_N12": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G4B_STATIC_BINDING_SAFETY": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G4_STRUCTURAL_LOOPS_NO_RECURSION": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G5_EXISTING_TESTS_GREEN": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G6_NON_VACUITY_FIXTURE": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G7_MASS_CONSERVATION_EXACT": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G8_DETERMINISM_AND_SAVE_RELOAD": {
+      "passed": true,
+      "reason_code": "OK"
+    },
+    "G9_SCREENING_30Y_3SEEDS": {
+      "passed": true,
+      "reason_code": "OK"
+    }
+  },
+  "failing_code": null,
+  "failing_gate": null,
+  "g10_metrics": {
+    "errors": {
+      "114": {
+        "quota_failures": 0,
+        "runtime_errors": 0
+      },
+      "115": {
+        "quota_failures": 0,
+        "runtime_errors": 0
+      },
+      "116": {
+        "quota_failures": 0,
+        "runtime_errors": 0
+      },
+      "117": {
+        "quota_failures": 0,
+        "runtime_errors": 0
+      },
+      "118": {
+        "quota_failures": 0,
+        "runtime_errors": 0
+      },
+      "119": {
+        "quota_failures": 0,
+        "runtime_errors": 0
+      },
+      "120": {
+        "quota_failures": 0,
+        "runtime_errors": 0
+      },
+      "121": {
+        "quota_failures": 0,
+        "runtime_errors": 0
+      }
+    },
+    "guard_failures": [],
+    "p_value": "0.00390625",
+    "per_seed": {
+      "114": {
+        "all_starvation": 38,
+        "audit": {
+          "invocations_executed": 4380000,
+          "mass_drift_raw": 0,
+          "max_displacement": 0,
+          "unbacked_energy_raw": 0,
+          "unbacked_hunger_raw": 0,
+          "unbacked_thirst_raw": 0
+        },
+        "births": 164,
+        "ctrl_all_starvation": 35.5,
+        "ctrl_births": 151.25,
+        "ctrl_nb_per_100b_raw": 11296190,
+        "ctrl_newborn_starvation": 17.5,
+        "ctrl_senescence_deaths": 124.25,
+        "improved": true,
+        "mean_age_at_death_years": "34.18",
+        "mean_population_raw": 179633333,
+        "newborn_starvation": 2,
+        "peak_cell_density": 8,
+        "peak_touches": 258,
+        "quota_failures": 0,
+        "rule_nb_per_100b_raw": 1219512,
+        "runtime_errors": 0,
+        "senescence_deaths": 123
+      },
+      "115": {
+        "all_starvation": 37,
+        "audit": {
+          "invocations_executed": 4380000,
+          "mass_drift_raw": 0,
+          "max_displacement": 0,
+          "unbacked_energy_raw": 0,
+          "unbacked_hunger_raw": 0,
+          "unbacked_thirst_raw": 0
+        },
+        "births": 157,
+        "ctrl_all_starvation": 48.75,
+        "ctrl_births": 159.25,
+        "ctrl_nb_per_100b_raw": 13653328,
+        "ctrl_newborn_starvation": 21.75,
+        "ctrl_senescence_deaths": 113.25,
+        "improved": true,
+        "mean_age_at_death_years": "34.42",
+        "mean_population_raw": 178933333,
+        "newborn_starvation": 0,
+        "peak_cell_density": 8,
+        "peak_touches": 243,
+        "quota_failures": 0,
+        "rule_nb_per_100b_raw": 0,
+        "runtime_errors": 0,
+        "senescence_deaths": 127
+      },
+      "116": {
+        "all_starvation": 30,
+        "audit": {
+          "invocations_executed": 4380000,
+          "mass_drift_raw": 0,
+          "max_displacement": 0,
+          "unbacked_energy_raw": 0,
+          "unbacked_hunger_raw": 0,
+          "unbacked_thirst_raw": 0
+        },
+        "births": 154,
+        "ctrl_all_starvation": 36.75,
+        "ctrl_births": 156.25,
+        "ctrl_nb_per_100b_raw": 12042354,
+        "ctrl_newborn_starvation": 18.75,
+        "ctrl_senescence_deaths": 110.5,
+        "improved": true,
+        "mean_age_at_death_years": "34.96",
+        "mean_population_raw": 176000000,
+        "newborn_starvation": 2,
+        "peak_cell_density": 8,
+        "peak_touches": 247,
+        "quota_failures": 0,
+        "rule_nb_per_100b_raw": 1298701,
+        "runtime_errors": 0,
+        "senescence_deaths": 112
+      },
+      "117": {
+        "all_starvation": 47,
+        "audit": {
+          "invocations_executed": 4380000,
+          "mass_drift_raw": 0,
+          "max_displacement": 0,
+          "unbacked_energy_raw": 0,
+          "unbacked_hunger_raw": 0,
+          "unbacked_thirst_raw": 0
+        },
+        "births": 156,
+        "ctrl_all_starvation": 60.0,
+        "ctrl_births": 168.5,
+        "ctrl_nb_per_100b_raw": 18571227,
+        "ctrl_newborn_starvation": 31.25,
+        "ctrl_senescence_deaths": 113.5,
+        "improved": true,
+        "mean_age_at_death_years": "34.15",
+        "mean_population_raw": 180800000,
+        "newborn_starvation": 6,
+        "peak_cell_density": 7,
+        "peak_touches": 249,
+        "quota_failures": 0,
+        "rule_nb_per_100b_raw": 3846153,
+        "runtime_errors": 0,
+        "senescence_deaths": 115
+      },
+      "118": {
+        "all_starvation": 52,
+        "audit": {
+          "invocations_executed": 4380000,
+          "mass_drift_raw": 0,
+          "max_displacement": 0,
+          "unbacked_energy_raw": 0,
+          "unbacked_hunger_raw": 0,
+          "unbacked_thirst_raw": 0
+        },
+        "births": 153,
+        "ctrl_all_starvation": 56.25,
+        "ctrl_births": 159.5,
+        "ctrl_nb_per_100b_raw": 15340748,
+        "ctrl_newborn_starvation": 24.5,
+        "ctrl_senescence_deaths": 104.0,
+        "improved": true,
+        "mean_age_at_death_years": "31.68",
+        "mean_population_raw": 181333333,
+        "newborn_starvation": 2,
+        "peak_cell_density": 8,
+        "peak_touches": 245,
+        "quota_failures": 0,
+        "rule_nb_per_100b_raw": 1307189,
+        "runtime_errors": 0,
+        "senescence_deaths": 101
+      },
+      "119": {
+        "all_starvation": 53,
+        "audit": {
+          "invocations_executed": 4380000,
+          "mass_drift_raw": 0,
+          "max_displacement": 0,
+          "unbacked_energy_raw": 0,
+          "unbacked_hunger_raw": 0,
+          "unbacked_thirst_raw": 0
+        },
+        "births": 160,
+        "ctrl_all_starvation": 44.25,
+        "ctrl_births": 152.25,
+        "ctrl_nb_per_100b_raw": 12363165,
+        "ctrl_newborn_starvation": 19.0,
+        "ctrl_senescence_deaths": 115.0,
+        "improved": true,
+        "mean_age_at_death_years": "31.93",
+        "mean_population_raw": 179900000,
+        "newborn_starvation": 4,
+        "peak_cell_density": 8,
+        "peak_touches": 252,
+        "quota_failures": 0,
+        "rule_nb_per_100b_raw": 2500000,
+        "runtime_errors": 0,
+        "senescence_deaths": 111
+      },
+      "120": {
+        "all_starvation": 38,
+        "audit": {
+          "invocations_executed": 4380000,
+          "mass_drift_raw": 0,
+          "max_displacement": 0,
+          "unbacked_energy_raw": 0,
+          "unbacked_hunger_raw": 0,
+          "unbacked_thirst_raw": 0
+        },
+        "births": 167,
+        "ctrl_all_starvation": 36.25,
+        "ctrl_births": 167.0,
+        "ctrl_nb_per_100b_raw": 10031162,
+        "ctrl_newborn_starvation": 16.75,
+        "ctrl_senescence_deaths": 116.5,
+        "improved": true,
+        "mean_age_at_death_years": "33.18",
+        "mean_population_raw": 179133333,
+        "newborn_starvation": 3,
+        "peak_cell_density": 8,
+        "peak_touches": 242,
+        "quota_failures": 0,
+        "rule_nb_per_100b_raw": 1796407,
+        "runtime_errors": 0,
+        "senescence_deaths": 120
+      },
+      "121": {
+        "all_starvation": 16,
+        "audit": {
+          "invocations_executed": 4380000,
+          "mass_drift_raw": 0,
+          "max_displacement": 0,
+          "unbacked_energy_raw": 0,
+          "unbacked_hunger_raw": 0,
+          "unbacked_thirst_raw": 0
+        },
+        "births": 135,
+        "ctrl_all_starvation": 30.25,
+        "ctrl_births": 138.5,
+        "ctrl_nb_per_100b_raw": 11699498,
+        "ctrl_newborn_starvation": 16.25,
+        "ctrl_senescence_deaths": 98.75,
+        "improved": true,
+        "mean_age_at_death_years": "38.28",
+        "mean_population_raw": 175433333,
+        "newborn_starvation": 2,
+        "peak_cell_density": 8,
+        "peak_touches": 239,
+        "quota_failures": 0,
+        "rule_nb_per_100b_raw": 1481481,
+        "runtime_errors": 0,
+        "senescence_deaths": 105
+      }
+    },
+    "permutation": {
+      "diffs_raw": [
+        10076678,
+        13653328,
+        10743653,
+        14725074,
+        14033559,
+        9863165,
+        8234755,
+        10218017
+      ],
+      "method": "exact_exhaustive",
+      "n_pairs": 8,
+      "observed_sum_diff_raw": 91548229,
+      "p_denominator": 256,
+      "p_numerator": 1,
+      "p_value_floor_fp": "0.003906",
+      "p_value_str": "0.00390625",
+      "pass_alpha_0_01": true,
+      "pass_alpha_0_05": true
+    },
+    "relative_reduction_pct": "87.190722"
+  },
+  "g9_errors": {
+    "111": {
+      "quota_failures": 0,
+      "runtime_errors": 0
+    },
+    "112": {
+      "quota_failures": 0,
+      "runtime_errors": 0
+    },
+    "113": {
+      "quota_failures": 0,
+      "runtime_errors": 0
+    }
+  },
+  "g9_metrics": {
+    "improved_seeds": 3,
+    "per_seed": {
+      "111": {
+        "all_starvation": 37,
+        "audit": {
+          "invocations_executed": 4380000,
+          "mass_drift_raw": 0,
+          "max_displacement": 0,
+          "unbacked_energy_raw": 0,
+          "unbacked_hunger_raw": 0,
+          "unbacked_thirst_raw": 0
+        },
+        "births": 150,
+        "ctrl_all_starvation": 34.5,
+        "ctrl_births": 151.25,
+        "ctrl_nb_per_100b_raw": 12293698,
+        "ctrl_newborn_starvation": 18.5,
+        "ctrl_senescence_deaths": 119.25,
+        "improved": true,
+        "mean_age_at_death_years": "35.53",
+        "mean_population_raw": 179433333,
+        "newborn_starvation": 2,
+        "peak_cell_density": 7,
+        "peak_touches": 244,
+        "quota_failures": 0,
+        "rule_nb_per_100b_raw": 1333333,
+        "runtime_errors": 0,
+        "senescence_deaths": 120
+      },
+      "112": {
+        "all_starvation": 22,
+        "audit": {
+          "invocations_executed": 4380000,
+          "mass_drift_raw": 0,
+          "max_displacement": 0,
+          "unbacked_energy_raw": 0,
+          "unbacked_hunger_raw": 0,
+          "unbacked_thirst_raw": 0
+        },
+        "births": 141,
+        "ctrl_all_starvation": 34.75,
+        "ctrl_births": 155.0,
+        "ctrl_nb_per_100b_raw": 11222194,
+        "ctrl_newborn_starvation": 17.75,
+        "ctrl_senescence_deaths": 114.0,
+        "improved": true,
+        "mean_age_at_death_years": "38.08",
+        "mean_population_raw": 177133333,
+        "newborn_starvation": 2,
+        "peak_cell_density": 8,
+        "peak_touches": 238,
+        "quota_failures": 0,
+        "rule_nb_per_100b_raw": 1418439,
+        "runtime_errors": 0,
+        "senescence_deaths": 112
+      },
+      "113": {
+        "all_starvation": 46,
+        "audit": {
+          "invocations_executed": 4380000,
+          "mass_drift_raw": 0,
+          "max_displacement": 0,
+          "unbacked_energy_raw": 0,
+          "unbacked_hunger_raw": 0,
+          "unbacked_thirst_raw": 0
+        },
+        "births": 149,
+        "ctrl_all_starvation": 42.25,
+        "ctrl_births": 153.25,
+        "ctrl_nb_per_100b_raw": 14002960,
+        "ctrl_newborn_starvation": 21.5,
+        "ctrl_senescence_deaths": 105.25,
+        "improved": true,
+        "mean_age_at_death_years": "34.49",
+        "mean_population_raw": 178633333,
+        "newborn_starvation": 4,
+        "peak_cell_density": 7,
+        "peak_touches": 247,
+        "quota_failures": 0,
+        "rule_nb_per_100b_raw": 2684563,
+        "runtime_errors": 0,
+        "senescence_deaths": 102
+      }
+    },
+    "required": null
+  },
+  "grammar_sha256": "8f828f0b2efca0548656a96300086eb18e0b65a581660a6df3d1f223d7678858",
+  "human_review": {
+    "diagnostic_table": {
+      "adult_starvation_15plus": {
+        "control": 71.25,
+        "delta": 30.75,
+        "rule": 102
+      },
+      "all_age_starvation": {
+        "control": 348.0,
+        "delta": -37.0,
+        "rule": 311
+      },
+      "births": {
+        "control": 1252.5,
+        "delta": -6.5,
+        "rule": 1246
+      },
+      "mean_age_at_death_years": {
+        "control": 32.23,
+        "delta": 1.87,
+        "rule": 34.1
+      },
+      "mean_final_population": {
+        "control": 0.0,
+        "delta": 177.12,
+        "rule": 177.12
+      },
+      "mean_population": {
+        "control": 175.9,
+        "delta": 2.99,
+        "rule": 178.9
+      },
+      "newborn_starvation_lt1y": {
+        "control": 165.75,
+        "delta": -144.75,
+        "rule": 21
+      },
+      "senescence_deaths": {
+        "control": 895.75,
+        "delta": 18.25,
+        "rule": 914
+      }
+    },
+    "note": "Adult starvation (15+) increased relative to control \u2014 inspect whether this rule reallocates mortality from newborns to adults under fixed K.",
+    "primary_metric": {
+      "p_den": 256,
+      "p_num": 1,
+      "p_value": "0.00390625",
+      "relative_reduction_pct": "87.190722"
+    },
+    "reallocation_warning": true,
+    "sealed_check_required": true,
+    "sealed_seeds": [
+      401,
+      402,
+      403,
+      404,
+      405,
+      406,
+      407,
+      408
+    ],
+    "status": "PENDING_HUMAN_MERGE_REVIEW"
+  },
+  "is_duplicate_exact": false,
+  "is_duplicate_label_free": false,
+  "label_free_ast_hash": "ea048598f5507f0584d9a487550d31fe49986f1a66322123602bb959f929db03",
+  "model_sha256": "e47ad95dad6ff848b431053b375adb5d39321290ea2c638682577dafca87c008",
+  "n_attempts": 3,
+  "n_predict": 2048,
+  "params_v6_sha256": "7046cd3ed91bfaf3585604f28e30e693beeb1f7cc8ace7c5dfbddc3feb261125",
+  "parsed_rule_ast_hash": "3b91582c21233274b6245f49ba2152032c9c6250146359d44b01beed57a2c4b0",
+  "prompt_file_sha256": "d37b1448ba2c5d8f7d5062cffd31f1361b4430832dd77a74fb5f0bebe1119fad",
+  "proposal_id": "S3D_ARMB_18",
+  "proposal_index": 18,
+  "rule_id": "LLM_NEWBORN_NUTRITION_TRANSFER",
+  "temperature": 0.7,
+  "top_p": 0.9,
+  "verdict": "ACCEPTED_CANDIDATE"
+}

@@ -1,7 +1,7 @@
 {
   "aborted_prior_launch": {
     "cause": "Windows multiprocessing spawn failed under inline 'python -' (<stdin>): OSError [Errno 22] Invalid argument: '<stdin>' -> BrokenProcessPool",
-    "extent_reached": "G1-G8 reached for 1 proposal (S3B_ARMA_01 attempt 0: LLM_AID_STARVING_NEWBORN, lf=ffc6140621fa); 0 simulation ticks ran; 0 records saved; 0 repo files modified.",
+    "extent_reached": "Simulation gates G1-G8 (including closed-world 500-tick runs in G7 and G8) ran for 1 proposal (S3B_ARMA_01 attempt 0: LLM_AID_STARVING_NEWBORN, lf=ffc6140621fa); no G9 ticks ran; 0 records saved; 0 repo files modified.",
     "task_id": "baffde4f-08ff-4626-87a9-aa52f9824819/task-12725"
   },
   "arm_a_chat_sha256": "3afbe9ac8c7d15644866d56fc59a931396a6bcf20303e013a4d898b1a1590374",
